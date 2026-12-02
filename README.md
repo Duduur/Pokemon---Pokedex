@@ -2,7 +2,7 @@
 
 Uma Pokédex web feita com Python e Flask. Explore o catálogo, encontre Pokémon por nome ou número e monte sua lista de favoritos.
 
-**[Abrir a Pokédex no Render](https://pokemon-pokedex-weld.vercel.app)**
+**[Abrir a Pokédex](https://pokemon-pokedex-weld.vercel.app)**
 
 ![Interface da Pokédex com busca, filtros e cards dos Pokémon](docs/images/pokedex.png)
 

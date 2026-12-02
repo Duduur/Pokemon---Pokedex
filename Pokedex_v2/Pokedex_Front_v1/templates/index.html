@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pokédex</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='13') }}">
+</head>
+<body>
+
+    <!-- Cabeçalho: metade de cima da Pokédex -->
+    <header class="cabecalho">
+        <div class="cabecalho-barra">
+            <a href="/" class="marca">
+                <span class="marca-icone" aria-hidden="true"></span>
+                <span class="titulo">Pokédex</span>
+            </a>
+            <span class="topo-selo">Catálogo Nacional</span>
+        </div>
+
+        <div class="pesquisa-conteudo">
+            <h1 class="pesquisa-titulo">Encontre seu <span>Pokémon</span></h1>
+            <p class="pesquisa-sub">Busque pelo nome ou pelo número da Pokédex Nacional.</p>
+
+            <div class="pesquisa-linha">
+                <form class="pesquisa-barra" role="search" onsubmit="return false">
+                    <svg class="pesquisa-lupa" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                        <circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="2.5"/>
+                        <line x1="15" y1="15" x2="21" y2="21" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                    </svg>
+                    <label for="campo-busca" class="visualmente-oculto">Nome ou número</label>
+                    <input type="search" id="campo-busca" autocomplete="off" placeholder="Ex.: Pikachu ou 25">
+                    <button type="button" id="botao-limpar-busca" class="pesquisa-limpar" aria-label="Limpar busca" hidden>&times;</button>
+                    <button type="button" id="botao-buscar" class="botao-buscar">Buscar</button>
+                </form>
+
+                <div class="dropdown dropdown-filtro" data-rotulo="Região" data-icone="regiao">
+                    <select id="filtro-regiao" class="dropdown-nativo" tabindex="-1" aria-hidden="true">
+                        <option value="" data-detalhe="Mostrar todas">Todas</option>
+                    </select>
+                </div>
+                <div class="dropdown dropdown-filtro" data-rotulo="Geração" data-icone="geracao">
+                    <select id="filtro-geracao" class="dropdown-nativo" tabindex="-1" aria-hidden="true">
+                        <option value="" data-detalhe="Mostrar todas">Todas</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="tipos-painel">
+                <div class="tipos-topo">
+                    <span class="tipos-titulo" id="tipos-titulo">
+                        <span class="tipos-titulo-icone" aria-hidden="true"></span>
+                        Filtrar por tipo
+                        <span id="tipo-ativo" class="tipo-ativo" hidden></span>
+                    </span>
+                </div>
+                <div id="atalhos-tipos" class="atalhos-tipos" role="group" aria-labelledby="tipos-titulo"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Lista de Pokémon -->
+    <main class="conteudo">
+        <div class="barra-acoes">
+            <div class="acoes-esquerda">
+                <button type="button" id="botao-cadastrar" class="botao botao-vermelho">
+                    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                        <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+                    </svg>
+                    Cadastrar Pokémon
+                </button>
+            </div>
+            <div class="acoes-direita">
+                <button type="button" id="atalho-favoritos" class="botao-favoritos" aria-pressed="false">
+                    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                        <path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.2l-5.9 3.3 1.3-6.6L2.5 9.3l6.6-.8z" fill="currentColor"/>
+                    </svg>
+                    Favoritos
+                </button>
+                <div class="dropdown dropdown-compacto" data-rotulo="Ordenar" data-icone="funil">
+                    <select id="ordem" class="dropdown-nativo" tabindex="-1" aria-hidden="true">
+                        <option value="numero-asc" data-detalhe="Nº 0001 → 1025">Menor número primeiro</option>
+                        <option value="numero-desc" data-detalhe="Nº 1025 → 0001">Maior número primeiro</option>
+                        <option value="nome-asc" data-detalhe="Ordem alfabética">Nome de A a Z</option>
+                        <option value="nome-desc" data-detalhe="Ordem alfabética inversa">Nome de Z a A</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="contador-linha">
+            <p id="contador" class="contador"></p>
+            <button type="button" id="botao-redefinir" class="limpar-filtros" hidden>Limpar filtros</button>
+        </div>
+        <ul id="lista-pokemons" class="grade"></ul>
+        <p id="vazio" class="vazio" hidden>Nenhum Pokémon encontrado.</p>
+    </main>
+
+    <!-- Modal de cadastro (Pokédex aberta) -->
+    <div id="modal" class="modal-fundo" hidden>
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+            <form id="form-cadastro" class="pokedex">
+
+                <!-- Metade esquerda: lente, LEDs e tela com a prévia -->
+                <div class="pokedex-esq">
+                    <div class="pokedex-topo">
+                        <span class="lente" aria-hidden="true"></span>
+                        <span class="led led-vermelho" aria-hidden="true"></span>
+                        <span class="led led-amarelo" aria-hidden="true"></span>
+                        <span class="led led-verde" aria-hidden="true"></span>
+                        <h2 id="modal-titulo">Cadastrar Pokémon</h2>
+                    </div>
+                    <div class="moldura-tela">
+                        <div class="moldura-leds" aria-hidden="true"><span></span><span></span></div>
+                        <div id="tela-previa" class="tela-branca sprite-preview">
+                            <span class="brilhos" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+                            <img id="sprite-preview" alt="Prévia do Pokémon" hidden>
+                            <p id="sprite-status" aria-live="polite">Digite o nome para visualizar a imagem.</p>
+                            <div class="previa-info" aria-hidden="true">
+                                <span id="previa-numero" class="previa-numero">Nº ????</span>
+                                <strong class="previa-nome"><span id="previa-nome">???</span></strong>
+                                <span id="previa-detalhe" class="previa-detalhe"></span>
+                                <div id="previa-tipos" class="tipos"></div>
+                            </div>
+                        </div>
+                        <div class="moldura-base">
+                            <span class="botao-redondo" aria-hidden="true"></span>
+                            <span class="alto-falante" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                        </div>
+                    </div>
+                    <label id="sprite-alternativa" class="sprite-alternativa" hidden><input type="checkbox" id="usar-numero"> Usar imagem pelo número informado (nome não verificado).</label>
+                </div>
+
+                <div class="dobradica" aria-hidden="true"></div>
+
+                <!-- Metade direita: tela verde com os campos -->
+                <div class="pokedex-dir">
+                    <button type="button" id="botao-fechar" class="botao-fechar" aria-label="Fechar">&times;</button>
+                    <div class="tela-verde">
+                        <div class="form-grade">
+                            <div class="campo campo-largo">
+                                <label for="cad-nome">Nome *</label>
+                                <input type="text" id="cad-nome" name="nome" required placeholder="Ex.: Squirtle" aria-describedby="info-status">
+                                <small id="info-status" class="campo-info" aria-live="polite"></small>
+                            </div>
+                            <div class="campo">
+                                <label for="cad-numero">Nº da Pokédex *</label>
+                                <input type="number" id="cad-numero" name="numero_pokedex" min="1" required aria-describedby="numero-aviso">
+                                <small id="numero-aviso" class="campo-aviso" aria-live="polite"></small>
+                            </div>
+                            <div class="campo">
+                                <label for="cad-estagio">Estágio de evolução *</label>
+                                <select id="cad-estagio" name="estagio_evolucao">
+                                    <option value="1">1</option>
+                                    <option value="2">2</option>
+                                    <option value="3">3</option>
+                                </select>
+                            </div>
+                            <div class="campo">
+                                <label for="cad-tipo1">Tipo 1 *</label>
+                                <select id="cad-tipo1" name="tipo1" required></select>
+                            </div>
+                            <div class="campo">
+                                <label for="cad-tipo2">Tipo 2</label>
+                                <select id="cad-tipo2" name="tipo2">
+                                    <option value="">Nenhum</option>
+                                </select>
+                            </div>
+                            <div class="campo">
+                                <label for="cad-geracao">Geração *</label>
+                                <select id="cad-geracao" name="geracao"></select>
+                            </div>
+                            <div class="campo">
+                                <label for="cad-regiao">Região *</label>
+                                <select id="cad-regiao" name="regiao"></select>
+                            </div>
+                            <div class="campo campo-largo">
+                                <label for="cad-descricao">Descrição</label>
+                                <textarea id="cad-descricao" name="descricao" rows="3" placeholder="Preenchida automaticamente pelo nome."></textarea>
+                            </div>
+                        </div>
+                        <p class="form-dica">A imagem, o número da Pokédex e a descrição são buscados automaticamente pelo nome. Os outros dados são manuais. Campos com * são obrigatórios.</p>
+                        <p id="form-erro" class="form-erro" hidden></p>
+                    </div>
+                    <div class="form-botoes">
+                        <button type="button" id="botao-cancelar" class="botao botao-cinza">Cancelar</button>
+                        <button type="submit" id="botao-salvar" class="botao botao-azul">Cadastrar</button>
+                    </div>
+                </div>
+
+                <!-- Capa da Pokédex fechada (só aparece durante a abertura/fechamento) -->
+                <div class="pokedex-capa" aria-hidden="true">
+                    <svg class="capa-recorte" viewBox="0 0 100 100" preserveAspectRatio="none">
+                        <path class="capa-recorte-luz" d="M0 87 H40 C50 87 52 44 62 44 H100"/>
+                        <path class="capa-recorte-linha" d="M0 84 H40 C50 84 52 41 62 41 H100"/>
+                    </svg>
+                    <span class="capa-lente"></span>
+                    <span class="capa-luzes"><i></i><i></i><i></i></span>
+                    <span class="capa-seta"></span>
+                    <span class="capa-fenda"></span>
+                    <span class="capa-dobradica"></span>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal de detalhes (mesma Pokédex do cadastro) -->
+    <div id="modal-detalhes" class="modal-fundo" hidden>
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="detalhes-titulo">
+            <div id="pokedex-detalhes" class="pokedex">
+
+                <!-- Metade esquerda: tela com o sprite e o botão shiny -->
+                <div class="pokedex-esq">
+                    <div class="pokedex-topo" id="detalhes-topo">
+                        <span class="lente" aria-hidden="true"></span>
+                        <span class="led led-vermelho" aria-hidden="true"></span>
+                        <span class="led led-amarelo" aria-hidden="true"></span>
+                        <span class="led led-verde" aria-hidden="true"></span>
+                        <h2 id="detalhes-titulo">Detalhes do Pokémon</h2>
+                    </div>
+                    <div class="moldura-tela">
+                        <div class="moldura-leds" aria-hidden="true"><span></span><span></span></div>
+                        <div id="detalhes-tela" class="tela-branca sprite-preview">
+                            <span class="brilhos" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+                            <!-- Efeito de transformação (Mega Evolução / Gigantamax) -->
+                            <span class="transformacao" aria-hidden="true">
+                                <span class="energia-aura"></span>
+                                <span class="energia-anel"></span>
+                                <span class="energia-anel"></span>
+                                <span id="transformacao-particulas" class="transformacao-particulas"></span>
+                                <span class="energia-clarao"></span>
+                            </span>
+                            <img id="detalhes-sprite" alt="" hidden>
+                            <p id="detalhes-status" aria-live="polite"></p>
+                            <div class="previa-info">
+                                <span id="detalhes-numero" class="previa-numero"></span>
+                                <strong class="previa-nome"><span id="detalhes-nome"></span><span id="detalhes-forma" class="selo-forma" hidden></span><span id="detalhes-shiny" class="selo-shiny" hidden>Shiny</span></strong>
+                                <div id="detalhes-tipos" class="tipos"></div>
+                            </div>
+                        </div>
+                        <div class="moldura-base">
+                            <div class="shiny-controle">
+                                <button type="button" id="detalhes-botao-shiny" class="botao-shiny" aria-pressed="false"
+                                        aria-label="Versão shiny" title="Versão shiny">
+                                    <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+                                        <path class="brilho-grande" d="M10 5.5Q10 14 18.5 14Q10 14 10 22.5Q10 14 1.5 14Q10 14 10 5.5Z"/>
+                                        <path class="brilho-pequeno" d="M18 1.5Q18 6 22.5 6Q18 6 18 10.5Q18 6 13.5 6Q18 6 18 1.5Z"/>
+                                    </svg>
+                                </button>
+                                <span class="shiny-rotulo" aria-hidden="true">Shiny<b id="detalhes-shiny-estado">OFF</b></span>
+                            </div>
+                            <span class="alto-falante" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dobradica" aria-hidden="true"></div>
+
+                <!-- Metade direita: tela verde com os atributos -->
+                <div class="pokedex-dir">
+                    <button type="button" id="detalhes-fechar" class="botao-fechar" aria-label="Fechar">&times;</button>
+                    <div id="detalhes-tela-verde" class="tela-verde">
+                        <!-- Páginas da Pokédex: só o painel direito muda; o esquerdo (sprite, nome, Shiny) fica fixo.
+                             Os dados de batalha de cada página são buscados quando ela é aberta. -->
+                        <section id="pagina-1" class="detalhes-pagina" data-pagina="1" aria-label="Página 1: Informações">
+                            <div id="detalhes-formas" class="detalhes-formas" hidden>
+                                <span class="detalhes-rotulo" id="formas-rotulo">Forma</span>
+                                <div id="formas-botoes" class="formas-botoes" role="group" aria-labelledby="formas-rotulo"></div>
+                            </div>
+                            <p id="formas-status" class="detalhes-aviso" aria-live="polite"></p>
+                            <dl class="detalhes-lista">
+                                <div><dt>Nome</dt><dd id="det-nome"></dd></div>
+                                <div><dt>Nº da Pokédex</dt><dd id="det-numero"></dd></div>
+                                <div><dt>Tipo 1</dt><dd id="det-tipo1"></dd></div>
+                                <div><dt>Tipo 2</dt><dd id="det-tipo2"></dd></div>
+                                <div><dt>Geração</dt><dd id="det-geracao"></dd></div>
+                                <div><dt>Região</dt><dd id="det-regiao"></dd></div>
+                                <div><dt>Estágio de evolução</dt><dd id="det-estagio"></dd></div>
+                                <div><dt>Favorito</dt><dd id="det-favorito"></dd></div>
+                                <div class="campo-largo"><dt>Descrição</dt><dd id="det-descricao" class="detalhes-descricao"></dd></div>
+                            </dl>
+                        </section>
+                        <section id="pagina-2" class="detalhes-pagina" data-pagina="2" aria-label="Página 2: Evolução e efetividade" hidden>
+                            <div id="painel-evolucoes" class="detalhes-secao"></div>
+                            <div id="painel-efetividade" class="detalhes-secao"></div>
+                        </section>
+                        <section id="pagina-3" class="detalhes-pagina" data-pagina="3" aria-label="Página 3: Golpes" hidden>
+                            <div id="painel-golpes" class="detalhes-secao"></div>
+                        </section>
+                        <section id="pagina-4" class="detalhes-pagina" data-pagina="4" aria-label="Página 4: Atributos e habilidades" hidden>
+                            <div id="painel-atributos" class="detalhes-secao"></div>
+                            <div id="painel-habilidades" class="detalhes-secao"></div>
+                        </section>
+                    </div>
+
+                    <!-- Setas de navegação entre as páginas e indicador discreto da página atual -->
+                    <nav id="detalhes-navegacao" class="detalhes-navegacao" aria-label="Páginas dos detalhes">
+                        <button type="button" id="pagina-anterior" class="seta-pagina" aria-label="Página anterior" aria-controls="detalhes-tela-verde">
+                            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><polyline points="15 5 8 12 15 19" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </button>
+                        <div class="paginas-indicador">
+                            <span id="paginas-pontos" class="paginas-pontos" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                            <span id="pagina-rotulo" class="pagina-rotulo" aria-live="polite"></span>
+                        </div>
+                        <button type="button" id="pagina-proxima" class="seta-pagina" aria-label="Próxima página" aria-controls="detalhes-tela-verde">
+                            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><polyline points="9 5 16 12 9 19" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </button>
+                    </nav>
+                    <div class="form-botoes">
+                        <button type="button" id="detalhes-cancelar" class="botao botao-cinza">Fechar</button>
+                        <button type="button" id="detalhes-editar" class="botao botao-azul">Editar</button>
+                    </div>
+                </div>
+
+                <!-- Capa da Pokédex fechada (só aparece durante a abertura/fechamento) -->
+                <div class="pokedex-capa" aria-hidden="true">
+                    <svg class="capa-recorte" viewBox="0 0 100 100" preserveAspectRatio="none">
+                        <path class="capa-recorte-luz" d="M0 87 H40 C50 87 52 44 62 44 H100"/>
+                        <path class="capa-recorte-linha" d="M0 84 H40 C50 84 52 41 62 41 H100"/>
+                    </svg>
+                    <span class="capa-lente"></span>
+                    <span class="capa-luzes"><i></i><i></i><i></i></span>
+                    <span class="capa-seta"></span>
+                    <span class="capa-fenda"></span>
+                    <span class="capa-dobradica"></span>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Rodapé: metade de baixo da Pokédex -->
+    <footer class="rodape">
+        <div class="rodape-conteudo">
+            <a href="/" class="marca">
+                <span class="marca-icone" aria-hidden="true"></span>
+                <span class="titulo">Pokédex</span>
+            </a>
+            <p class="rodape-texto">Imagens: PokéAPI e Pokémon Showdown. Projeto feito com Flask.</p>
+            <button type="button" id="botao-topo" class="rodape-topo">
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                    <polyline points="6 15 12 9 18 15" fill="none" stroke="currentColor" stroke-width="3"/>
+                </svg>
+                Voltar ao topo
+            </button>
+        </div>
+    </footer>
+
+    <div id="aviso" class="aviso" hidden></div>
+
+    <script src="{{ url_for('static', filename='script.js', v='13') }}"></script>
+</body>
+</html>

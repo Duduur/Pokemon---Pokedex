@@ -1,0 +1,8 @@
+nome,tipo1,tipo2,foto,numero_pokedex,estagio_evolucao,geracao,regiao,favorito,descricao
+Bulbasaur,Planta,Veneno,https://play.pokemonshowdown.com/sprites/gen5ani/bulbasaur.gif,1,1,1,Kanto,1,Possui uma semente nas costas.
+Ivysaur,Planta,Veneno,https://play.pokemonshowdown.com/sprites/gen5ani/ivysaur.gif,2,2,1,Kanto,0,O bulbo cresce durante sua evolução.
+Charizard,Fogo,Voador,https://play.pokemonshowdown.com/sprites/gen5ani/charizard.gif,6,3,1,Kanto,0,Voa e expele chamas.
+Pikachu,Elétrico,,https://play.pokemonshowdown.com/sprites/gen5ani/pikachu.gif,25,2,1,Kanto,1,Armazena energia elétrica nas bochechas.
+Chikorita,Planta,,https://play.pokemonshowdown.com/sprites/gen5ani/chikorita.gif,152,1,2,Johto,0,Possui uma folha na cabeça.
+Raichu,Elétrico,,https://play.pokemonshowdown.com/sprites/gen5ani/raichu.gif,26,3,1,Kanto,0,Usa descargas elétricas.
+Alola Raichu,Elétrico,Psíquico,https://play.pokemonshowdown.com/sprites/gen5ani/raichu-alola.gif,26,3,7,Alola,1,Usa a cauda para levitar.

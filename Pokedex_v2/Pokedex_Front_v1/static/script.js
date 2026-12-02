@@ -1392,6 +1392,7 @@ let secoesCarregadas = {}; // seção -> chave (Pokémon + forma + versão) do c
 let buscasSecoes = {};     // seção -> número da busca atual (respostas antigas são ignoradas)
 let versaoGolpes = "";     // "" = todas as versões (enviada ao back-end como "versao")
 let metodoGolpes = "";     // "" = todos os métodos (só filtra o que já veio do back-end)
+let textoGolpes = "";      // busca pelo nome do golpe (só filtra o que já veio do back-end)
 let dadosGolpes = null;
 let buscaGolpe = 0;
 
@@ -1558,6 +1559,7 @@ function reiniciarPaginas() {
     secoesCarregadas = {};
     versaoGolpes = "";
     metodoGolpes = "";
+    textoGolpes = "";
     dadosGolpes = null;
     for (const secao of SECOES_BATALHA) {
         painelSecao(secao).removeAttribute("aria-busy");
@@ -1673,7 +1675,15 @@ function renderizarEfetividade(painel, dados) {
 // ----- Atributos -----
 // O JSON chega com as chaves em ordem alfabética: a tela volta à ordem dos jogos
 const ORDEM_ATRIBUTOS = ["HP", "Ataque", "Defesa", "Ataque especial", "Defesa especial", "Velocidade"];
+const SIGLAS_ATRIBUTOS = {
+    "HP": "HP", "Ataque": "ATQ", "Defesa": "DEF",
+    "Ataque especial": "A.ESP", "Defesa especial": "D.ESP", "Velocidade": "VEL"
+};
 const MAXIMO_ATRIBUTO = 255; // maior valor-base possível (escala das barras)
+const NIVEIS_ATRIBUTO = {
+    "nivel-baixo": "Baixo", "nivel-medio": "Médio", "nivel-alto": "Alto",
+    "nivel-otimo": "Ótimo", "nivel-excelente": "Excelente"
+};
 
 function nivelAtributo(valor) {
     if (valor < 60) return "nivel-baixo";
@@ -1683,37 +1693,111 @@ function nivelAtributo(valor) {
     return "nivel-excelente";
 }
 
+// Classificação pelo total dos atributos-base
+function classificarTotal(total) {
+    if (total < 300) return "Iniciante";
+    if (total < 420) return "Mediano";
+    if (total < 500) return "Forte";
+    if (total < 580) return "Muito forte";
+    return "Lendário";
+}
+
+// Gráfico em hexágono (radar): escala até o maior atributo (mínimo 150), para a forma ficar legível
+function criarRadarAtributos(nomes, valores) {
+    const centro = 100, raio = 70;
+    const escala = Math.max(150, ...valores);
+    const ponto = (indice, fracao) => {
+        const angulo = (Math.PI * 2 * indice) / nomes.length - Math.PI / 2;
+        return [centro + Math.cos(angulo) * raio * fracao, centro + Math.sin(angulo) * raio * fracao];
+    };
+    const poligono = (fracao) => nomes.map((_, i) => ponto(i, fracao).map((n) => n.toFixed(1)).join(",")).join(" ");
+    const grades = [0.25, 0.5, 0.75, 1].map((f) => `<polygon class="radar-grade${f === 1 ? " radar-borda" : ""}" points="${poligono(f)}"/>`).join("");
+    const eixos = nomes.map((_, i) => {
+        const [x, y] = ponto(i, 1);
+        return `<line class="radar-eixo" x1="${centro}" y1="${centro}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/>`;
+    }).join("");
+    const forma = valores.map((valor, i) => ponto(i, valor / escala).map((n) => n.toFixed(1)).join(",")).join(" ");
+    const pontos = valores.map((valor, i) => {
+        const [x, y] = ponto(i, valor / escala);
+        return `<rect class="radar-ponto" x="${(x - 3).toFixed(1)}" y="${(y - 3).toFixed(1)}" width="6" height="6"/>`;
+    }).join("");
+    const rotulos = nomes.map((nome, i) => {
+        const [x, y] = ponto(i, 1.24);
+        return `<text class="radar-rotulo" x="${x.toFixed(1)}" y="${y.toFixed(1)}">${escapar(SIGLAS_ATRIBUTOS[nome] || nome)}</text>`;
+    }).join("");
+    return `
+        <svg class="atributos-radar" viewBox="0 0 200 200" role="img"
+             aria-label="Gráfico dos atributos: ${escapar(nomes.map((n, i) => `${n} ${valores[i]}`).join(", "))}">
+            ${grades}${eixos}
+            <polygon class="radar-forma" points="${forma}"/>
+            ${pontos}${rotulos}
+        </svg>`;
+}
+
 function renderizarAtributos(painel, dados) {
     const posicao = (nome) => (ORDEM_ATRIBUTOS.includes(nome) ? ORDEM_ATRIBUTOS.indexOf(nome) : ORDEM_ATRIBUTOS.length);
     const nomes = Object.keys(dados.atributos).sort((a, b) => posicao(a) - posicao(b));
-    const linhas = nomes.map((nome) => {
+    const valores = nomes.map((nome) => dados.atributos[nome]);
+    const maior = Math.max(...valores);
+    const menor = Math.min(...valores);
+    const nomeMaior = nomes[valores.indexOf(maior)];
+    const nomeMenor = nomes[valores.indexOf(menor)];
+
+    const cartoes = nomes.map((nome, indice) => {
         const valor = dados.atributos[nome];
+        const nivel = nivelAtributo(valor);
         const largura = Math.min(100, (valor / MAXIMO_ATRIBUTO) * 100).toFixed(1);
+        const destaque = valor === maior ? `<em class="atributo-marca marca-maior">Maior</em>`
+            : valor === menor ? `<em class="atributo-marca marca-menor">Menor</em>` : "";
         return `
-            <div class="atributo ${nivelAtributo(valor)}">
-                <span class="atributo-nome">${escapar(nome)}</span>
+            <li class="atributo ${nivel}" style="--i:${indice}">
+                <span class="atributo-selo" aria-hidden="true">${escapar(SIGLAS_ATRIBUTOS[nome] || nome.slice(0, 3).toUpperCase())}</span>
+                <span class="atributo-textos">
+                    <strong class="atributo-nome">${escapar(nome)}${destaque}</strong>
+                    <small>${NIVEIS_ATRIBUTO[nivel]}</small>
+                </span>
                 <span class="atributo-valor">${valor}</span>
                 <span class="atributo-barra" role="progressbar" aria-label="${escapar(nome)}"
                       aria-valuemin="0" aria-valuemax="${MAXIMO_ATRIBUTO}" aria-valuenow="${valor}">
                     <i style="--valor:${largura}%"></i>
                 </span>
-            </div>`;
+            </li>`;
     }).join("");
 
     painel.innerHTML = `
         <h3 class="aba-titulo">Atributos base</h3>
-        <div class="atributos-lista">
-            ${linhas}
-            <div class="atributo atributo-total">
-                <span class="atributo-nome">Total</span>
-                <span class="atributo-valor">${dados.total}</span>
-                <span></span>
+        <div class="atributos-resumo">
+            ${criarRadarAtributos(nomes, valores)}
+            <div class="atributos-total">
+                <span class="atributos-rotulo">Total</span>
+                <b>${dados.total}</b>
+                <span class="atributos-classe">${classificarTotal(dados.total)}</span>
+                <dl class="atributos-extremos">
+                    <div><dt>▲ Melhor</dt><dd>${escapar(nomeMaior)} <b>${maior}</b></dd></div>
+                    <div><dt>▼ Pior</dt><dd>${escapar(nomeMenor)} <b>${menor}</b></dd></div>
+                </dl>
             </div>
-        </div>`;
+        </div>
+        <ul class="atributos-lista">${cartoes}</ul>
+        <p class="atributos-escala">Barras na escala de 0 a ${MAXIMO_ATRIBUTO}, o maior valor-base possível.</p>`;
 }
 
 // ----- Golpes -----
 const METODOS_GOLPES = { "level-up": "Nível", machine: "MT / DT", egg: "Ovo", tutor: "Tutor" };
+const SIGLAS_METODOS = { machine: "MT", egg: "OVO", tutor: "TUT" };
+const ICONES_METODOS = { "": "◉", "level-up": "▲", machine: "◘", egg: "◖", tutor: "✎" };
+
+// Escala das barras do detalhe (valores máximos comuns nos jogos)
+const MAXIMOS_GOLPE = { poder: 250, precisao: 100, pp: 40 };
+
+// Ícone da categoria: Físico (impacto), Especial (ondas), Status (meio círculo)
+const ICONES_CATEGORIAS = {
+    fisico: `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 2l2.6 6.2L21 6l-3.4 5.8L22 16l-6.6.4L14 22l-2-5.4L8 22l-1.4-5.6L1 16l4.6-4.2L2 6l6.4 2.2z" fill="currentColor"/></svg>`,
+    especial: `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="currentColor"/><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="10.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 3"/></svg>`,
+    status: `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 2.5a9.5 9.5 0 0 1 0 19z" fill="currentColor"/></svg>`
+};
+const SETA_GOLPE = `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><polyline points="6 9 12 15 18 9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const LUPA_GOLPES = `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg>`;
 
 function rotuloMetodo(metodo) {
     return METODOS_GOLPES[metodo] || formatarSlug(metodo);
@@ -1730,17 +1814,39 @@ function aprendizadoFiltrado(golpe) {
     return golpe.aprendizado.filter((entrada) => !metodoGolpes || entrada.metodo === metodoGolpes);
 }
 
+// Selo à esquerda de cada golpe: o jeito "principal" de aprender
+// (menor nível > ao evoluir > MT > ovo > tutor > outros)
+function seloGolpe(entradas) {
+    const porNivel = entradas.filter((e) => e.metodo === "level-up");
+    const comNivel = porNivel.filter((e) => e.nivel > 0);
+    if (comNivel.length) {
+        const nivel = Math.min(...comNivel.map((e) => e.nivel));
+        return `<span class="golpe-selo metodo-nivel"><small>NV.</small><b>${nivel}</b></span>`;
+    }
+    if (porNivel.length) return `<span class="golpe-selo metodo-evolucao"><b>EVO</b></span>`;
+    const metodo = ["machine", "egg", "tutor"].find((m) => entradas.some((e) => e.metodo === m))
+        || entradas[0].metodo;
+    const sigla = SIGLAS_METODOS[metodo] || formatarSlug(metodo).slice(0, 3).toUpperCase();
+    return `<span class="golpe-selo metodo-${escapar(metodo)}"><b>${escapar(sigla)}</b></span>`;
+}
+
 function renderizarGolpes(painel, dados) {
     dadosGolpes = dados;
     const metodos = [...new Set(dados.golpes.flatMap((golpe) => golpe.aprendizado.map((e) => e.metodo)))];
     if (metodoGolpes && !metodos.includes(metodoGolpes)) metodoGolpes = "";
 
+    // Quantos golpes cada método tem (na versão escolhida)
+    const contarMetodo = (metodo) => dados.golpes
+        .filter((golpe) => !metodo || golpe.aprendizado.some((e) => e.metodo === metodo)).length;
+
     const opcoesVersao = [["", "Todas as versões"], ...dados.versoes.map((versao) => [versao, formatarSlug(versao)])]
         .map(([valor, texto]) => `<option value="${escapar(valor)}" ${valor === versaoGolpes ? "selected" : ""}>${escapar(texto)}</option>`)
         .join("");
     const botoesMetodo = [["", "Todos"], ...metodos.map((metodo) => [metodo, rotuloMetodo(metodo)])]
-        .map(([valor, texto]) => `<button type="button" class="forma-botao" data-metodo="${escapar(valor)}"
-            aria-pressed="${valor === metodoGolpes}">${escapar(texto)}</button>`)
+        .map(([valor, texto]) => `<button type="button" class="golpes-metodo" data-metodo="${escapar(valor)}"
+            aria-pressed="${valor === metodoGolpes}">
+                <i aria-hidden="true">${ICONES_METODOS[valor] || "•"}</i>${escapar(texto)}<b>${contarMetodo(valor)}</b>
+            </button>`)
         .join("");
 
     // Mega e Gigantamax usam os golpes da forma base (buscar_golpes informa qual foi usada)
@@ -1752,15 +1858,20 @@ function renderizarGolpes(painel, dados) {
     painel.innerHTML = `
         <h3 class="aba-titulo">Golpes</h3>
         ${formaBase}
-        <div class="golpes-filtros">
-            <div class="campo">
-                <label for="golpes-versao">Versão do jogo</label>
-                <select id="golpes-versao">${opcoesVersao}</select>
+        <div class="golpes-painel">
+            <div class="golpes-barra">
+                <label class="golpes-busca">
+                    ${LUPA_GOLPES}
+                    <span class="visualmente-oculto">Buscar golpe pelo nome</span>
+                    <input type="search" id="golpes-busca" placeholder="Buscar golpe..." autocomplete="off"
+                           spellcheck="false" value="${escapar(textoGolpes)}">
+                </label>
+                <label class="golpes-versao">
+                    <span>Versão</span>
+                    <select id="golpes-versao">${opcoesVersao}</select>
+                </label>
             </div>
-            <div class="detalhes-formas">
-                <span class="detalhes-rotulo" id="golpes-metodo-rotulo">Método de aprendizagem</span>
-                <div class="formas-botoes" role="group" aria-labelledby="golpes-metodo-rotulo">${botoesMetodo}</div>
-            </div>
+            <div class="golpes-metodos" role="group" aria-label="Método de aprendizagem">${botoesMetodo}</div>
         </div>
         <p class="golpes-contador" aria-live="polite"></p>
         <ul class="golpes-lista"></ul>`;
@@ -1769,7 +1880,11 @@ function renderizarGolpes(painel, dados) {
         versaoGolpes = evento.target.value;
         carregarSecao("golpes"); // a nova versão é filtrada pelo back-end
     });
-    painel.querySelector(".formas-botoes").addEventListener("click", (evento) => {
+    painel.querySelector("#golpes-busca").addEventListener("input", (evento) => {
+        textoGolpes = evento.target.value;
+        renderizarListaGolpes(painel);
+    });
+    painel.querySelector(".golpes-metodos").addEventListener("click", (evento) => {
         const botao = evento.target.closest("[data-metodo]");
         if (!botao || botao.dataset.metodo === metodoGolpes) return;
         metodoGolpes = botao.dataset.metodo;
@@ -1785,32 +1900,38 @@ function renderizarGolpes(painel, dados) {
 function renderizarListaGolpes(painel) {
     buscaGolpe++; // a lista nova descarta o detalhe que estava sendo carregado
     const listaGolpes = painel.querySelector(".golpes-lista");
+    const busca = normalizar(textoGolpes.trim()).replace(/[\s-]+/g, "");
     const visiveis = dadosGolpes.golpes
         .map((golpe) => ({ nome: golpe.nome, entradas: aprendizadoFiltrado(golpe) }))
-        .filter((golpe) => golpe.entradas.length);
+        .filter((golpe) => golpe.entradas.length)
+        .filter((golpe) => !busca || normalizar(golpe.nome).replace(/-/g, "").includes(busca));
 
     // Por nível: na ordem em que são aprendidos; nos demais casos, em ordem alfabética
     const menorNivel = (golpe) => Math.min(...golpe.entradas.map((e) => e.nivel));
     visiveis.sort((a, b) => (metodoGolpes === "level-up" ? menorNivel(a) - menorNivel(b) : 0)
         || a.nome.localeCompare(b.nome));
 
-    painel.querySelector(".golpes-contador").textContent = visiveis.length === 1
-        ? "1 golpe encontrado"
-        : `${visiveis.length} golpes encontrados`;
+    painel.querySelector(".golpes-contador").innerHTML = visiveis.length === 1
+        ? "<b>1</b> golpe encontrado"
+        : `<b>${visiveis.length}</b> golpes encontrados`;
 
     if (!visiveis.length) {
-        listaGolpes.innerHTML = `<li class="aba-vazio">Nenhum golpe para esse filtro.</li>`;
+        listaGolpes.innerHTML = `<li class="golpes-vazio">Nenhum golpe para esse filtro.</li>`;
         return;
     }
 
     listaGolpes.innerHTML = visiveis.map((golpe, indice) => {
         const resumo = [...new Set(golpe.entradas.map(rotuloAprendizado))].join(" · ");
         return `
-            <li>
+            <li class="golpe" style="--i:${Math.min(indice, 14)}">
                 <button type="button" class="golpe-botao" data-golpe="${escapar(golpe.nome)}"
                         aria-expanded="false" aria-controls="golpe-detalhe-${indice}">
-                    <span>${escapar(formatarSlug(golpe.nome))}</span>
-                    <span class="golpe-aprendizado">${escapar(resumo)}</span>
+                    ${seloGolpe(golpe.entradas)}
+                    <span class="golpe-textos">
+                        <strong>${escapar(formatarSlug(golpe.nome))}</strong>
+                        <small class="golpe-aprendizado">${escapar(resumo)}</small>
+                    </span>
+                    <span class="golpe-seta">${SETA_GOLPE}</span>
                 </button>
                 <div id="golpe-detalhe-${indice}" class="golpe-detalhe" hidden></div>
             </li>`;
@@ -1827,14 +1948,30 @@ function alternarDetalheGolpe(listaGolpes, botao) {
     const abrir = botao.getAttribute("aria-expanded") !== "true";
     for (const aberto of listaGolpes.querySelectorAll('.golpe-botao[aria-expanded="true"]')) {
         aberto.setAttribute("aria-expanded", "false");
+        aberto.closest(".golpe").classList.remove("aberto");
         document.getElementById(aberto.getAttribute("aria-controls")).hidden = true;
     }
     buscaGolpe++;
     if (!abrir) return;
     botao.setAttribute("aria-expanded", "true");
+    botao.closest(".golpe").classList.add("aberto");
     const caixa = document.getElementById(botao.getAttribute("aria-controls"));
     caixa.hidden = false;
     carregarDetalheGolpe(caixa, botao.dataset.golpe);
+}
+
+// Medidor do detalhe: rótulo, valor e barra em segmentos (vazia quando o golpe não tem o valor)
+function criarMedidorGolpe(rotulo, valor, maximo, sufixo = "") {
+    const temValor = valor !== null && valor !== undefined;
+    const largura = temValor ? Math.min(100, (valor / maximo) * 100).toFixed(1) : 0;
+    return `
+        <div class="golpe-medidor ${temValor ? "" : "sem-valor"}">
+            <dt>${escapar(rotulo)}</dt>
+            <dd>
+                <b>${temValor ? escapar(`${valor}${sufixo}`) : "—"}</b>
+                <span class="golpe-barra" aria-hidden="true"><i style="--valor:${largura}%"></i></span>
+            </dd>
+        </div>`;
 }
 
 async function carregarDetalheGolpe(caixa, nome) {
@@ -1849,17 +1986,19 @@ async function carregarDetalheGolpe(caixa, nome) {
     }
     if (id !== buscaGolpe) return;
 
-    const valor = (dado, sufixo = "") => (dado === null || dado === undefined ? "—" : `${dado}${sufixo}`);
+    const categoria = normalizar(golpe.categoria || "");
     caixa.removeAttribute("aria-busy");
     caixa.innerHTML = `
         <div class="golpe-topo">
             ${criarTipo(golpe.tipo)}
-            <span class="golpe-categoria">${escapar(golpe.categoria)}</span>
+            <span class="golpe-categoria categoria-${escapar(categoria)}">
+                ${ICONES_CATEGORIAS[categoria] || ""}${escapar(golpe.categoria)}
+            </span>
         </div>
         <dl class="golpe-dados">
-            <div><dt>Potência</dt><dd>${escapar(valor(golpe.poder))}</dd></div>
-            <div><dt>Precisão</dt><dd>${escapar(valor(golpe.precisao, "%"))}</dd></div>
-            <div><dt>PP</dt><dd>${escapar(valor(golpe.pp))}</dd></div>
+            ${criarMedidorGolpe("Potência", golpe.poder, MAXIMOS_GOLPE.poder)}
+            ${criarMedidorGolpe("Precisão", golpe.precisao, MAXIMOS_GOLPE.precisao, "%")}
+            ${criarMedidorGolpe("PP", golpe.pp, MAXIMOS_GOLPE.pp)}
         </dl>
         <p class="golpe-descricao">${escapar(golpe.descricao)}</p>`;
 }
@@ -1982,22 +2121,39 @@ function renderizarEvolucoes(painel, cadeia) {
 }
 
 // ----- Habilidades -----
+const ICONE_OCULTA = `<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M4 20L20 4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+
 function renderizarHabilidades(painel, habilidades) {
     if (!habilidades.length) {
         painel.innerHTML = `<h3 class="aba-titulo">Habilidades</h3><p class="aba-vazio">Nenhuma habilidade informada.</p>`;
         return;
     }
     const ocultas = habilidades.filter((habilidade) => habilidade.oculta).length;
+    const normais = habilidades.length - ocultas;
+    let posicao = 0;
+    const cartoes = habilidades.map((habilidade, indice) => {
+        const oculta = habilidade.oculta;
+        if (!oculta) posicao++;
+        return `
+            <li class="habilidade ${oculta ? "oculta" : ""}" style="--i:${indice}">
+                <span class="habilidade-slot" aria-hidden="true">${oculta ? ICONE_OCULTA : posicao}</span>
+                <span class="habilidade-textos">
+                    <small>${oculta ? "Habilidade oculta" : `Habilidade ${posicao}`}</small>
+                    <strong>${escapar(formatarSlug(habilidade.nome))}</strong>
+                </span>
+            </li>`;
+    }).join("");
+
     painel.innerHTML = `
         <h3 class="aba-titulo">Habilidades</h3>
-        <p class="aba-nota">${habilidades.length} habilidade${habilidades.length === 1 ? "" : "s"} · ${ocultas} oculta${ocultas === 1 ? "" : "s"}</p>
-        <ul class="habilidades-lista">
-            ${habilidades.map((habilidade) => `
-                <li class="habilidade ${habilidade.oculta ? "oculta" : ""}">
-                    <span>${escapar(formatarSlug(habilidade.nome))}</span>
-                    <span class="selo-habilidade">${habilidade.oculta ? "Oculta" : "Normal"}</span>
-                </li>`).join("")}
-        </ul>`;
+        <p class="habilidades-contagem">
+            <span><b>${normais}</b>${normais === 1 ? "normal" : "normais"}</span>
+            <span class="contagem-oculta"><b>${ocultas}</b>${ocultas === 1 ? "oculta" : "ocultas"}</span>
+        </p>
+        <ul class="habilidades-lista">${cartoes}</ul>
+        ${ocultas ? `<p class="habilidades-dica"><b aria-hidden="true">i</b>
+            A habilidade oculta é rara: só aparece em Pokémon obtidos de formas especiais
+            (eventos, reides ou usando um Patch de Habilidade).</p>` : ""}`;
 }
 
 const RENDERIZAR_SECOES = {

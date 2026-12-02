@@ -1358,7 +1358,7 @@ const pontosPaginas = [...document.querySelectorAll("#paginas-pontos i")];
 const paginasDisponiveis = Boolean(telaVerdeDetalhes && botaoPaginaAnterior && botaoPaginaProxima)
     && paginasDetalhes.every(Boolean);
 
-// Virada de página: a atual gira para fora e a nova entra girando, como a tampa da Pokédex
+// Troca de página digital: a atual se desfaz em pixels e a nova se monta em pixels (ver style.css)
 const DURACAO_SAIDA_PAGINA = 260;   // ms (deve acompanhar o CSS)
 const DURACAO_ENTRADA_PAGINA = 420; // ms
 const CLASSES_VIRADA = ["pagina-sai-proxima", "pagina-sai-anterior", "pagina-entra-proxima", "pagina-entra-anterior"];
@@ -1511,6 +1511,9 @@ async function irParaPagina(indice) {
     atualizarIndicadorPagina();
     carregarPagina(indice); // a busca começa junto com a animação
 
+    // A camada de pixels cobre a parte visível da tela, mesmo com a página rolada
+    telaVerdeDetalhes.style.setProperty("--rolagem", `${telaVerdeDetalhes.scrollTop}px`);
+    telaVerdeDetalhes.dataset.direcao = direcao;
     telaVerdeDetalhes.classList.add("virando");
     if (saindo && saindo !== entrando) {
         saindo.classList.add(`pagina-sai-${direcao}`);
@@ -1521,6 +1524,7 @@ async function irParaPagina(indice) {
 
     paginasDetalhes.forEach((pagina) => (pagina.hidden = pagina !== entrando));
     telaVerdeDetalhes.scrollTop = 0;
+    telaVerdeDetalhes.style.setProperty("--rolagem", "0px");
     entrando.classList.add(`pagina-entra-${direcao}`);
     await esperar(DURACAO_ENTRADA_PAGINA);
     if (id === trocaPagina) limparVirada();

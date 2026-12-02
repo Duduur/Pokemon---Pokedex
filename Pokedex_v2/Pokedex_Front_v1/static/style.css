@@ -2630,8 +2630,19 @@ body.sem-rolagem {
 }
 
 /* Lado a lado: a tela verde tem altura fixa, então trocar de página não muda o
-   tamanho da Pokédex (o lado esquerdo fica parado); o conteúdo rola por dentro */
+   tamanho da Pokédex (o lado esquerdo fica parado); o conteúdo rola por dentro.
+   Nos detalhes o lado direito é mais largo, para caber a cadeia evolutiva inteira. */
 @media (min-width: 821px) {
+    #modal-detalhes .modal {
+        max-width: 1200px;
+    }
+    #modal-detalhes .pokedex-esq {
+        flex: 1 1 0;
+        min-width: 340px;
+    }
+    #modal-detalhes .pokedex-dir {
+        flex: 1.65 1 0;
+    }
     #modal-detalhes .tela-verde {
         /* base = altura fixa (não depende do conteúdo); só cresce se o lado esquerdo for maior */
         flex: 1 0 auto;
@@ -2640,50 +2651,133 @@ body.sem-rolagem {
     }
 }
 
+/* Troca de página digital: a página se desfaz em blocos de pixel, uma faixa de
+   varredura atravessa a tela e a nova página se monta em pixels. Tudo em steps(),
+   sem suavização, como uma tela de LCD antiga. */
+@property --pixel {
+    syntax: "<percentage>";
+    inherits: false;
+    initial-value: 100%;
+}
+
 .tela-verde.virando {
+    position: relative;
     overflow: hidden;
+}
+
+/* Grade de pixels + linhas de varredura por cima da tela (--rolagem vem do script.js,
+   para a camada cobrir a parte visível mesmo com a página rolada) */
+.tela-verde.virando::after,
+.tela-verde.virando::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: var(--rolagem, 0px);
+    height: 100%;
+    pointer-events: none;
+    z-index: 2;
+}
+.tela-verde.virando::after {
+    width: 100%;
+    background:
+        repeating-linear-gradient(0deg, rgba(11, 61, 11, 0.22) 0 2px, transparent 2px 4px),
+        repeating-linear-gradient(90deg, rgba(11, 61, 11, 0.16) 0 1px, transparent 1px 8px),
+        rgba(59, 227, 59, 0.35);
+    animation: tela-ruido 0.68s steps(6, end) both;
+}
+/* Faixa de varredura em blocos, no sentido da navegação */
+.tela-verde.virando::before {
+    width: 22%;
+    background:
+        repeating-linear-gradient(0deg, transparent 0 6px, rgba(11, 61, 11, 0.55) 6px 8px),
+        linear-gradient(90deg, transparent, rgba(220, 255, 220, 0.85) 45% 55%, transparent);
+    z-index: 3;
+    animation: tela-varredura 0.68s steps(10, end) both;
+}
+.tela-verde.virando[data-direcao="anterior"]::before {
+    animation-name: tela-varredura-volta;
+}
+
+@keyframes tela-ruido {
+    0% { opacity: 0; }
+    20%, 60% { opacity: 1; }
+    100% { opacity: 0; }
+}
+@keyframes tela-varredura {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(460%); }
+}
+@keyframes tela-varredura-volta {
+    from { transform: translateX(460%); }
+    to { transform: translateX(-100%); }
+}
+
+/* Máscara de blocos de 10px: --pixel é o tamanho do quadrado visível em cada bloco */
+.pagina-sai-proxima,
+.pagina-sai-anterior,
+.pagina-entra-proxima,
+.pagina-entra-anterior {
+    -webkit-mask-image:
+        linear-gradient(90deg, transparent calc(50% - var(--pixel) / 2), #000 0 calc(50% + var(--pixel) / 2), transparent 0),
+        linear-gradient(0deg, transparent calc(50% - var(--pixel) / 2), #000 0 calc(50% + var(--pixel) / 2), transparent 0);
+    mask-image:
+        linear-gradient(90deg, transparent calc(50% - var(--pixel) / 2), #000 0 calc(50% + var(--pixel) / 2), transparent 0),
+        linear-gradient(0deg, transparent calc(50% - var(--pixel) / 2), #000 0 calc(50% + var(--pixel) / 2), transparent 0);
+    -webkit-mask-size: 10px 10px;
+    mask-size: 10px 10px;
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
 }
 
 .pagina-sai-proxima,
 .pagina-sai-anterior {
-    animation: 0.26s cubic-bezier(0.45, 0, 0.25, 1) both;
+    animation: pagina-pixel-sai 0.26s steps(5, end) both;
     pointer-events: none;
 }
-.pagina-sai-proxima {
-    transform-origin: left center;
-    animation-name: pagina-virar-sai-proxima;
-}
-.pagina-sai-anterior {
-    transform-origin: right center;
-    animation-name: pagina-virar-sai-anterior;
-}
+.pagina-sai-proxima { --desloc: -16px; }
+.pagina-sai-anterior { --desloc: 16px; }
 
 .pagina-entra-proxima,
 .pagina-entra-anterior {
-    animation: 0.42s cubic-bezier(0, 0.55, 0.45, 1) both;
+    animation: pagina-pixel-entra 0.42s steps(7, end) both;
 }
-.pagina-entra-proxima {
-    transform-origin: right center;
-    animation-name: pagina-virar-entra-proxima;
+.pagina-entra-proxima { --desloc: 16px; }
+.pagina-entra-anterior { --desloc: -16px; }
+
+@keyframes pagina-pixel-sai {
+    0% { --pixel: 100%; transform: translateX(0); filter: none; }
+    40% { filter: brightness(1.2) contrast(1.3); }
+    100% { --pixel: 0%; transform: translateX(var(--desloc)); filter: brightness(1.5) contrast(1.4); }
 }
-.pagina-entra-anterior {
-    transform-origin: left center;
-    animation-name: pagina-virar-entra-anterior;
+@keyframes pagina-pixel-entra {
+    0% { --pixel: 0%; transform: translateX(var(--desloc)); filter: brightness(1.5) contrast(1.4); }
+    30% { transform: translateX(calc(var(--desloc) * -0.25)); }
+    70% { --pixel: 100%; filter: brightness(1.1); }
+    100% { --pixel: 100%; transform: translateX(0); filter: none; }
 }
 
-@keyframes pagina-virar-sai-proxima {
-    to { opacity: 0; transform: perspective(1400px) rotateY(-90deg); }
+@media (prefers-reduced-motion: reduce) {
+    .tela-verde.virando::before,
+    .tela-verde.virando::after {
+        display: none;
+    }
+    .pagina-sai-proxima,
+    .pagina-sai-anterior,
+    .pagina-entra-proxima,
+    .pagina-entra-anterior {
+        -webkit-mask-image: none;
+        mask-image: none;
+        animation-name: pagina-pixel-fade;
+        animation-timing-function: steps(3, end);
+    }
+    .pagina-sai-proxima,
+    .pagina-sai-anterior {
+        animation-direction: reverse;
+    }
 }
-@keyframes pagina-virar-sai-anterior {
-    to { opacity: 0; transform: perspective(1400px) rotateY(90deg); }
-}
-@keyframes pagina-virar-entra-proxima {
-    from { opacity: 0; transform: perspective(1400px) rotateY(90deg); }
-    to { opacity: 1; transform: perspective(1400px) rotateY(0deg); }
-}
-@keyframes pagina-virar-entra-anterior {
-    from { opacity: 0; transform: perspective(1400px) rotateY(-90deg); }
-    to { opacity: 1; transform: perspective(1400px) rotateY(0deg); }
+@keyframes pagina-pixel-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
 }
 
 /* Setas (botões físicos, como o do Shiny) e indicador da página */
@@ -2703,17 +2797,16 @@ body.sem-rolagem {
     place-items: center;
     border: 2px solid #222;
     border-radius: 12px;
-    background: linear-gradient(160deg, #f6fbf3, #e3efdd);
+    background: #f6fbf3;
     color: #222;
-    box-shadow: 0 3px 0 #222, inset 0 1px 0 #fff;
-    transition: transform 0.12s, box-shadow 0.12s, background 0.2s, opacity 0.2s;
+    transition: transform 0.12s, background 0.2s, opacity 0.2s;
 }
 .seta-pagina:hover:not(:disabled) {
     background: #fff;
 }
 .seta-pagina:active:not(:disabled) {
-    transform: translateY(2px);
-    box-shadow: 0 1px 0 #222, inset 0 1px 0 #fff;
+    transform: scale(0.94);
+    background: #dfeeda;
 }
 .seta-pagina:focus-visible {
     outline: 3px solid #ffcb05;
@@ -2866,32 +2959,30 @@ body.sem-rolagem {
 .resumo-imunidades { --destaque: #4b5563; }
 
 .efetividade-grupo {
-    margin-bottom: 12px;
+    margin-bottom: 10px;
     border: 2px solid var(--destaque, #0b3d0b);
     border-radius: 10px;
-    background: color-mix(in srgb, var(--destaque, #0b3d0b) 7%, #fff);
-    box-shadow: 0 3px 0 color-mix(in srgb, var(--destaque, #0b3d0b) 35%, transparent);
+    background: color-mix(in srgb, var(--destaque, #0b3d0b) 6%, #fff);
     overflow: hidden;
 }
 .efetividade-cabecalho {
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 7px 10px;
-    background: linear-gradient(90deg, var(--destaque, #0b3d0b), color-mix(in srgb, var(--destaque, #0b3d0b) 70%, #000));
+    padding: 6px 10px;
+    background: var(--destaque, #0b3d0b);
     color: #fff;
 }
 .efetividade-icone {
     display: grid;
     place-items: center;
     flex-shrink: 0;
-    width: 26px;
-    height: 26px;
+    width: 24px;
+    height: 24px;
     border-radius: 50%;
     background: #fff;
     color: var(--destaque, #0b3d0b);
-    font: 900 0.9rem Consolas, "Courier New", monospace;
-    box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.15);
+    font: 900 0.85rem Consolas, "Courier New", monospace;
 }
 .efetividade-titulos {
     display: flex;
@@ -2922,12 +3013,15 @@ body.sem-rolagem {
     color: color-mix(in srgb, var(--destaque, #0b3d0b) 80%, #000);
 }
 .efetividade-grupo.vazio-grupo {
-    box-shadow: none;
-    opacity: 0.75;
+    border-style: dashed;
+    opacity: 0.7;
+}
+.efetividade-grupo.vazio-grupo .efetividade-cabecalho {
+    background: color-mix(in srgb, var(--destaque, #0b3d0b) 75%, #fff);
 }
 .efetividade-tipos {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
     gap: 6px;
     padding: 10px;
 }
@@ -2947,15 +3041,15 @@ body.sem-rolagem {
     gap: 6px;
     min-width: 0;
     padding: 4px 4px 4px 10px;
-    border-radius: 6px;
-    background: linear-gradient(180deg, color-mix(in srgb, var(--tipo-fundo) 82%, #fff), var(--tipo-fundo));
+    border-radius: 999px;
+    background: var(--tipo-fundo);
     color: var(--tipo-texto);
-    box-shadow: 0 2px 0 color-mix(in srgb, var(--tipo-fundo) 60%, #000), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-    text-shadow: 0 1px 0 rgba(0, 0, 0, 0.15);
-    transition: transform 0.15s ease;
+    text-shadow: none;
+    transition: transform 0.15s ease, filter 0.15s ease;
 }
 .tipo-efetividade:hover {
     transform: translateY(-1px);
+    filter: brightness(1.06);
 }
 .tipo-efetividade-nome {
     overflow: hidden;
@@ -2964,19 +3058,18 @@ body.sem-rolagem {
 }
 .tipo-efetividade b {
     flex-shrink: 0;
-    min-width: 28px;
-    padding: 1px 5px;
-    border-radius: 4px;
+    min-width: 30px;
+    padding: 1px 6px;
+    border-radius: 999px;
     background: rgba(0, 0, 0, 0.3);
     color: #fff;
     font: 800 0.74rem Consolas, "Courier New", monospace;
     text-align: center;
-    text-shadow: none;
 }
-.tipo-efetividade.mult-4 b { background: #b91c1c; box-shadow: 0 0 0 2px #fff; }
+.tipo-efetividade.mult-4 b { background: #b91c1c; }
 .tipo-efetividade.mult-2 b { background: #ea580c; }
 .tipo-efetividade.mult-meio b { background: #2563eb; }
-.tipo-efetividade.mult-quarto b { background: #1e3a8a; box-shadow: 0 0 0 2px #fff; }
+.tipo-efetividade.mult-quarto b { background: #1e3a8a; }
 .tipo-efetividade.mult-0 b { background: #111827; }
 /* Fraqueza dupla (4×): chip com contorno pulsando */
 .tipo-efetividade.mult-4 {
@@ -2992,9 +3085,8 @@ body.sem-rolagem {
 .efetividade-ataque {
     margin-bottom: 10px;
     padding: 10px 10px 0;
-    border-radius: 10px;
     border: 2px solid #0b3d0b;
-    border-radius: 6px;
+    border-radius: 10px;
     background: rgba(220, 255, 220, 0.35);
 }
 .efetividade-origem {
@@ -3181,7 +3273,14 @@ body.sem-rolagem {
 .evo-arvore {
     display: flex;
     overflow-x: auto;
-    padding: 10px 2px 6px;
+    padding: 16px 12px 12px;
+    border: 2px solid rgba(11, 61, 11, 0.35);
+    border-radius: 12px;
+    background:
+        radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.55), transparent 70%),
+        repeating-linear-gradient(0deg, rgba(11, 61, 11, 0.05) 0 1px, transparent 1px 6px);
+    scrollbar-width: thin;
+    scrollbar-color: #0b3d0b transparent;
 }
 .evo-arvore > .evo-ramo { margin: 0 auto; }
 .evo-ramo {
@@ -3193,62 +3292,89 @@ body.sem-rolagem {
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 10px;
+    gap: 12px;
 }
 .evo-filhos-muitos {
     display: grid;
     grid-template-columns: repeat(2, auto);
-    gap: 10px 6px;
+    gap: 12px 4px;
 }
 .evo-passo {
     display: flex;
     flex-direction: row;
     align-items: center;
 }
+
+/* Seta entre estágios: linha tracejada + condição numa etiqueta */
 .evo-seta {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 2px;
-    width: 74px;
-    margin: 0 4px;
+    gap: 4px;
+    width: 92px;
+    margin: 0 2px;
     color: #0b3d0b;
     font: 700 0.64rem Consolas, "Courier New", monospace;
-    line-height: 1.2;
+    line-height: 1.25;
     text-align: center;
 }
 .evo-seta svg {
     transform: rotate(-90deg);
+    flex-shrink: 0;
+}
+.evo-seta small {
+    max-width: 100%;
+    padding: 3px 7px;
+    border-radius: 999px;
+    background: #0b3d0b;
+    color: #dcffdc;
+    font: inherit;
+    overflow-wrap: anywhere;
 }
 
+/* Cartão de cada Pokémon da cadeia */
 .evo-no {
     position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 2px;
+    gap: 3px;
     flex-shrink: 0;
-    width: 96px;
-    padding: 8px 4px;
+    width: 116px;
+    padding: 10px 6px 9px;
     border: 2px solid #0b3d0b;
-    border-radius: 6px;
-    background: rgba(220, 255, 220, 0.85);
+    border-radius: 12px;
+    background: rgba(240, 255, 240, 0.92);
     color: #0b3d0b;
     font-family: Consolas, "Courier New", monospace;
     text-align: center;
+    transition: transform 0.15s ease, background 0.15s ease;
+}
+.evo-no:hover {
+    transform: translateY(-2px);
+    background: #fff;
 }
 .evo-no.atual {
-    background: #fff;
-    box-shadow: 0 0 0 3px #ffcb05;
+    border-color: #e0a800;
+    background: #fffbe6;
+    outline: 3px solid #ffcb05;
+    outline-offset: 0;
 }
 .evo-sprite {
     display: grid;
     place-items: center;
-    height: 64px;
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fff 0 55%, rgba(11, 61, 11, 0.1) 56% 100%);
+}
+.evo-no.atual .evo-sprite {
+    background: radial-gradient(circle, #fff 0 55%, rgba(255, 203, 5, 0.35) 56% 100%);
 }
 .evo-sprite img {
-    max-width: 64px;
-    max-height: 64px;
+    max-width: 72px;
+    max-height: 72px;
     image-rendering: pixelated;
 }
 .evo-sem-sprite {
@@ -3257,19 +3383,23 @@ body.sem-rolagem {
     opacity: 0.4;
 }
 .evo-numero {
-    font-size: 0.7rem;
+    margin-top: 2px;
+    padding: 0 7px;
+    border-radius: 999px;
+    background: rgba(11, 61, 11, 0.12);
+    font-size: 0.68rem;
     font-weight: 700;
-    opacity: 0.75;
 }
 .evo-no strong {
-    font-size: 0.85rem;
+    font-size: 0.86rem;
     overflow-wrap: anywhere;
 }
 .evo-selo {
     position: absolute;
-    top: -9px;
-    right: -6px;
-    padding: 1px 7px;
+    top: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 1px 9px;
     border-radius: 999px;
     background: #ffcb05;
     color: #3b2a00;

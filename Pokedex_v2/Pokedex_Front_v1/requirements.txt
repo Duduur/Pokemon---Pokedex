@@ -1,4 +1,1 @@
-flask
-requests
-deep-translator
-gunicorn
+-r ../../requirements.txt

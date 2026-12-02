@@ -1,10 +1,11 @@
 import sys
-from functools import lru_cache
+from functools import lru_cache, wraps
 from inspect import signature
 from pathlib import Path
 
 import requests
-from flask import Flask, jsonify, render_template, request
+from flask import Flask, g, jsonify, make_response, render_template, request
+from werkzeug.local import LocalProxy
 
 # Caminhos absolutos a partir deste arquivo, independentemente do terminal.
 PASTA_FRONT = Path(__file__).resolve().parent
@@ -20,7 +21,7 @@ for arquivo in ("jogo.py", "catalogo.py"):
 # Prioriza os módulos locais, mesmo ao executar de outra pasta.
 sys.path.insert(0, str(PASTA_CATALOGO))
 from jogo import Jogo, buscar_foto, buscar_informacoes, normalizar_nome  # noqa: E402
-from catalogo import Catalogo  # noqa: E402
+from armazenamento import criar_armazenamento, ErroArmazenamento  # noqa: E402
 from jogo import (buscar_efetividade, buscar_atributos, buscar_golpes,
                   buscar_detalhe_golpe, buscar_evolucoes, buscar_habilidades)
 
@@ -29,10 +30,36 @@ DESCRICAO_PADRAO = signature(Jogo).parameters["descricao"].default
 
 
 app = Flask(__name__)
+app.config["ARMAZENAMENTO"] = criar_armazenamento(CAMINHO_CSV)
 
-catalogo = Catalogo()
-if CAMINHO_CSV.is_file():
-    catalogo.importar_csv(CAMINHO_CSV)
+# Cada requisição recebe seu próprio catálogo. O estado compartilhado fica no
+# armazenamento, pois a Vercel pode executar várias instâncias ao mesmo tempo.
+catalogo = LocalProxy(lambda: g.sessao_catalogo.catalogo)
+
+
+def com_catalogo(funcao):
+    @wraps(funcao)
+    def executar(*args, **kwargs):
+        escrita = request.method in {"POST", "PUT", "DELETE"}
+        try:
+            with app.config["ARMAZENAMENTO"].transacao(escrita=escrita) as sessao:
+                g.sessao_catalogo = sessao
+                resposta = make_response(funcao(*args, **kwargs))
+                if resposta.status_code >= 400:
+                    sessao.alterado = False
+            return resposta
+        except ErroArmazenamento as erro:
+            app.logger.warning("Falha no armazenamento do catálogo: %s", erro)
+            return jsonify({"erro": str(erro)}), 503
+
+    return executar
+
+
+@app.after_request
+def evitar_cache_da_api(resposta):
+    if request.path.startswith("/api/"):
+        resposta.headers["Cache-Control"] = "no-store"
+    return resposta
 
 
 # Funções auxiliares
@@ -64,7 +91,7 @@ def converter_inteiro(valor, campo):
 
 
 def salvar():
-    catalogo.exportar_csv(CAMINHO_CSV)
+    g.sessao_catalogo.alterado = True
 
 
 # Cada Pokémon é identificado pelo número + nome (o nome distingue as formas regionais).
@@ -87,11 +114,15 @@ def informacoes_das_formas(nome):
 # Página
 @app.route("/")
 def index():
-    return render_template("index.html")
+    return render_template(
+        "index.html",
+        somente_leitura=app.config["ARMAZENAMENTO"].somente_leitura,
+    )
 
 
 # Listagem com busca e filtros (usa os métodos do Catalogo)
 @app.route("/api/pokemons", methods=["GET"])
+@com_catalogo
 def listar():
     busca = request.args.get("busca", "").strip().lstrip("#")
     tipo = request.args.get("tipo", "")
@@ -127,6 +158,7 @@ def listar():
 
 # Um Pokémon específico (número + nome), usado para avisar sobre duplicidade
 @app.route("/api/pokemons/<int:numero>", methods=["GET"])
+@com_catalogo
 def obter(numero):
     pokemon = buscar_pokemon(numero)
 
@@ -138,6 +170,7 @@ def obter(numero):
 
 # Detalhes: atributos + formas Mega / Gigantamax disponíveis na PokéAPI
 @app.route("/api/pokemons/<int:numero>/detalhes", methods=["GET"])
+@com_catalogo
 def detalhes(numero):
     pokemon = buscar_pokemon(numero)
 
@@ -172,6 +205,7 @@ def detalhes(numero):
 
 # Informações de batalha sob demanda. O CSV continua sendo apenas do catálogo.
 @app.route("/api/pokemons/<int:numero>/batalha/<aba>")
+@com_catalogo
 def batalha(numero, aba):
     pokemon = buscar_pokemon(numero)
     if pokemon is None:
@@ -286,6 +320,7 @@ def montar_pokemon(dados, original=None):
 
 # Cadastro (o sprite é buscado pelo nome)
 @app.route("/api/pokemons", methods=["POST"])
+@com_catalogo
 def cadastrar():
     dados = request.get_json() or {}
 
@@ -303,6 +338,7 @@ def cadastrar():
 
 # Edição (o Pokémon original é identificado por número + nome)
 @app.route("/api/pokemons/<int:numero>", methods=["PUT"])
+@com_catalogo
 def editar(numero):
     original = buscar_pokemon(numero)
 
@@ -326,6 +362,7 @@ def editar(numero):
 
 # Remoção
 @app.route("/api/pokemons/<int:numero>", methods=["DELETE"])
+@com_catalogo
 def remover(numero):
     pokemon = buscar_pokemon(numero)
 
@@ -338,6 +375,7 @@ def remover(numero):
 
 # Favoritar / desfavoritar
 @app.route("/api/pokemons/<int:numero>/favorito", methods=["POST"])
+@com_catalogo
 def alternar_favorito(numero):
     pokemon = buscar_pokemon(numero)
 

@@ -1,4 +1,6 @@
 // ---------- Dados fixos usados nos filtros e no cadastro ----------
+const SOMENTE_LEITURA = document.body.dataset.somenteLeitura === "true";
+
 const TIPOS = [
     "Normal", "Fogo", "Água", "Planta", "Elétrico", "Gelo", "Lutador", "Veneno", "Terrestre",
     "Voador", "Psíquico", "Inseto", "Pedra", "Fantasma", "Dragão", "Sombrio", "Aço", "Fada"
@@ -253,9 +255,16 @@ async function carregarPokemons() {
 
     atualizarFiltrosVisuais();
 
-    const resposta = await fetch("/api/pokemons?" + parametros);
-    pokemons = await resposta.json();
-    renderizar();
+    try {
+        const resposta = await fetch("/api/pokemons?" + parametros);
+        const dados = await resposta.json();
+        if (!resposta.ok) throw new Error(dados.erro || "Não foi possível carregar o catálogo.");
+        pokemons = dados;
+        renderizar();
+    } catch (erro) {
+        contador.textContent = "Não foi possível carregar o catálogo.";
+        mostrarAviso(erro.message || "Confira sua conexão e tente novamente.");
+    }
 }
 
 // ---------- Atalhos de tipo, favoritos e limpar ----------
@@ -800,6 +809,12 @@ function criarCard(pokemon, indice) {
             <div class="tipos">${tipos}</div>
         </div>
     `;
+
+    if (SOMENTE_LEITURA) {
+        for (const botao of item.querySelectorAll(".card-favorito, .card-editar, .card-remover")) {
+            botao.disabled = true;
+        }
+    }
 
     item.querySelector(".card-favorito")
         .addEventListener("click", () => alternarFavorito(pokemon));

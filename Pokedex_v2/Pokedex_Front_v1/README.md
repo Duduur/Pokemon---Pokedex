@@ -1,9 +1,15 @@
 # Pokédex – Front-end v1
 
 Interface web para o `Catalogo_Pokemon_2.1`. O `app.py` importa as classes
-`Jogo` e `Catalogo` e as funções `buscar_foto`, `buscar_informacoes` e `normalizar_nome`.
+`Jogo`, as funções `buscar_foto`, `buscar_informacoes` e `normalizar_nome`, e o
+armazenamento que carrega os objetos `Catalogo` para cada requisição.
 
 Use a [Pokédex online no Render](https://pokedex-46tz.onrender.com/) ou veja a [visão geral do projeto](../../README.md).
+
+Para publicar na Vercel, use o `app.py` da **raiz do repositório** e siga o
+[passo a passo de publicação](../../README.md#publicar-na-vercel). Configure
+`DATABASE_URL` para manter alterações em PostgreSQL. Sem banco, a Vercel usa o
+catálogo em modo de consulta; na execução local, as alterações continuam no CSV.
 
 ## Estrutura
 
@@ -37,7 +43,7 @@ As duas pastas devem ficar **lado a lado**. Se estiverem em outro lugar, ajuste
 | Botão Shiny (card e detalhes) | `buscar_foto(nome, True)`; só visual, não altera o CSV |
 | Favoritar (estrela) | `favoritar_pokemon` / `desfavoritar_pokemon` |
 | Remover (lixeira, aparece ao passar o mouse) | `remover_pokemon` |
-| Persistência | `importar_csv` ao iniciar, `exportar_csv` após cada alteração |
+| Persistência | CSV local; com `DATABASE_URL`, PostgreSQL com uma transação por requisição |
 
 "Surpreenda-me!" e "Organizar por" só reorganizam os cards na tela.
 

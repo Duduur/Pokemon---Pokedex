@@ -6,7 +6,7 @@ from shutil import copytree
 
 def main():
     raiz = Path(__file__).resolve().parents[1]
-    origem = raiz / "Pokedex_v2" / "Pokedex_Front_v1" / "static"
+    origem = raiz / "static"
     destino = raiz / "public" / "static"
     copytree(origem, destino, dirs_exist_ok=True)
     print("CSS e JavaScript preparados em public/static/.")

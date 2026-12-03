@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pokédex</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='14') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='19') }}">
 </head>
 <body data-somente-leitura="{{ 'true' if somente_leitura else 'false' }}">
 
@@ -99,6 +99,11 @@
         </div>
         <ul id="lista-pokemons" class="grade"></ul>
         <p id="vazio" class="vazio" hidden>Nenhum Pokémon encontrado.</p>
+        <div class="carregar-mais-linha">
+            <button type="button" id="botao-carregar-mais" class="botao botao-azul carregar-mais" aria-controls="lista-pokemons" hidden>
+                Carregar mais Pokémon
+            </button>
+        </div>
     </main>
 
     <!-- Modal de cadastro (Pokédex aberta) -->
@@ -145,7 +150,11 @@
                         <div class="form-grade">
                             <div class="campo campo-largo">
                                 <label for="cad-nome">Nome *</label>
-                                <input type="text" id="cad-nome" name="nome" required placeholder="Ex.: Squirtle" aria-describedby="info-status">
+                                <div class="autocomplete">
+                                    <input type="text" id="cad-nome" name="nome" required placeholder="Ex.: Squirtle" aria-describedby="info-status"
+                                           autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sugestoes-nome">
+                                    <ul id="sugestoes-nome" class="dropdown-lista sugestoes-lista" role="listbox" aria-label="Sugestões de Pokémon" hidden></ul>
+                                </div>
                                 <small id="info-status" class="campo-info" aria-live="polite"></small>
                             </div>
                             <div class="campo">
@@ -312,10 +321,6 @@
                             <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><polyline points="9 5 16 12 9 19" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                         </button>
                     </nav>
-                    <div class="form-botoes">
-                        <button type="button" id="detalhes-cancelar" class="botao botao-cinza">Fechar</button>
-                        <button type="button" id="detalhes-editar" class="botao botao-azul" {% if somente_leitura %}disabled{% endif %}>Editar</button>
-                    </div>
                 </div>
 
                 <!-- Capa da Pokédex fechada (só aparece durante a abertura/fechamento) -->
@@ -354,6 +359,6 @@
 
     <div id="aviso" class="aviso" hidden></div>
 
-    <script src="{{ url_for('static', filename='script.js', v='14') }}"></script>
+    <script src="{{ url_for('static', filename='script.js', v='19') }}"></script>
 </body>
 </html>

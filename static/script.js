@@ -207,7 +207,15 @@ const formCadastro = document.getElementById("form-cadastro");
 const formErro = document.getElementById("form-erro");
 const botaoSalvar = document.getElementById("botao-salvar");
 
-let pokemons = [];
+const botaoCarregarMais = document.getElementById("botao-carregar-mais");
+
+// Paginação: o back-end filtra e ordena o catálogo inteiro e devolve 24 por vez.
+const POR_PAGINA = 24;
+let pokemons = [];        // Pokémon já exibidos (páginas carregadas)
+let totalPokemons = 0;    // total que atende aos filtros, no catálogo inteiro
+let proximoInicio = 0;    // posição da próxima página no resultado do back-end
+let temMais = false;
+let consultaLista = 0;    // descarta respostas antigas (digitação rápida, filtros trocados)
 let tipoSelecionado = "";
 let somenteFavoritos = false;
 
@@ -244,7 +252,7 @@ function mostrarAviso(texto) {
 }
 
 // ---------- Comunicação com o back-end ----------
-async function carregarPokemons() {
+function parametrosLista(inicio) {
     const parametros = new URLSearchParams();
 
     if (campoBusca.value.trim()) parametros.set("busca", campoBusca.value.trim());
@@ -252,18 +260,59 @@ async function carregarPokemons() {
     if (filtroGeracao.value) parametros.set("geracao", filtroGeracao.value);
     if (filtroRegiao.value) parametros.set("regiao", filtroRegiao.value);
     if (somenteFavoritos) parametros.set("favoritos", "1");
+    parametros.set("ordem", seletorOrdem.value);
+    parametros.set("inicio", inicio);
+    parametros.set("limite", POR_PAGINA);
 
+    return parametros;
+}
+
+async function buscarPagina(inicio) {
+    const resposta = await fetch("/api/pokemons?" + parametrosLista(inicio));
+    const dados = await resposta.json();
+    if (!resposta.ok) throw new Error(dados.erro || "Não foi possível carregar o catálogo.");
+    return dados;
+}
+
+// Primeira página com os filtros atuais: recria a lista
+async function carregarPokemons() {
     atualizarFiltrosVisuais();
+    const id = ++consultaLista;
+    botaoCarregarMais.disabled = true;
 
     try {
-        const resposta = await fetch("/api/pokemons?" + parametros);
-        const dados = await resposta.json();
-        if (!resposta.ok) throw new Error(dados.erro || "Não foi possível carregar o catálogo.");
-        pokemons = dados;
-        renderizar();
+        const dados = await buscarPagina(0);
+        if (id !== consultaLista) return;
+        pokemons = [];
+        lista.innerHTML = "";
+        adicionarCards(dados.pokemons);
+        atualizarPaginacao(dados);
     } catch (erro) {
+        if (id !== consultaLista) return;
         contador.textContent = "Não foi possível carregar o catálogo.";
         mostrarAviso(erro.message || "Confira sua conexão e tente novamente.");
+    } finally {
+        if (id === consultaLista) botaoCarregarMais.disabled = false;
+    }
+}
+
+// Próxima página: só acrescenta os novos cards (os GIFs já exibidos não recarregam)
+async function carregarMais() {
+    if (!temMais || botaoCarregarMais.disabled) return;
+    const id = consultaLista;
+    botaoCarregarMais.disabled = true;
+    botaoCarregarMais.textContent = "Carregando...";
+
+    try {
+        const dados = await buscarPagina(proximoInicio);
+        if (id !== consultaLista) return;
+        adicionarCards(dados.pokemons);
+        atualizarPaginacao(dados);
+    } catch (erro) {
+        if (id === consultaLista) mostrarAviso(erro.message || "Confira sua conexão e tente novamente.");
+    } finally {
+        botaoCarregarMais.textContent = "Carregar mais Pokémon";
+        if (id === consultaLista) botaoCarregarMais.disabled = false;
     }
 }
 
@@ -303,7 +352,11 @@ function atualizarFiltrosVisuais() {
     for (const dropdown of dropdowns) dropdown.sincronizar();
 
     botaoLimparBusca.hidden = !campoBusca.value;
-    botaoRedefinir.hidden = !(campoBusca.value.trim() || tipoSelecionado || somenteFavoritos
+    botaoRedefinir.hidden = !filtrosAtivos();
+}
+
+function filtrosAtivos() {
+    return Boolean(campoBusca.value.trim() || tipoSelecionado || somenteFavoritos
         || filtroRegiao.value || filtroGeracao.value);
 }
 
@@ -348,7 +401,18 @@ async function alternarFavorito(pokemon) {
     mostrarAviso(dados.favorito
         ? `${descreverVariacao(dados)} foi adicionado aos favoritos!`
         : `${descreverVariacao(dados)} foi removido dos favoritos.`);
-    carregarPokemons();
+
+    // Atualiza só o card afetado: as páginas já carregadas continuam na tela
+    if (somenteFavoritos && !dados.favorito) {
+        retirarCard(pokemon);
+        return;
+    }
+    pokemon.favorito = dados.favorito;
+    const botao = cardDe(pokemon)?.querySelector(".card-favorito");
+    if (botao) {
+        botao.classList.toggle("ativo", dados.favorito);
+        botao.title = dados.favorito ? "Desfavoritar" : "Favoritar";
+    }
 }
 
 async function removerPokemon(pokemon) {
@@ -362,7 +426,10 @@ async function removerPokemon(pokemon) {
     mostrarAviso(resposta.ok
         ? `${descreverVariacao(pokemon)} foi removido do catálogo.`
         : dados.erro);
-    carregarPokemons();
+    if (resposta.ok) {
+        cacheSugestoes.clear();
+        retirarCard(pokemon);
+    } else carregarPokemons();
 }
 
 const cadNome = document.getElementById("cad-nome");
@@ -476,7 +543,11 @@ async function buscarInformacoes() {
         const dados = await resposta.json();
         if (id !== buscaInfo || modal.hidden) return;
         if (!resposta.ok) {
-            infoStatus.textContent = `${dados.erro} Preencha o número manualmente.`;
+            // 404: o Pokémon (ou a forma regional) não existe e não poderá ser salvo.
+            // 503: falha de conexão; o servidor valida de novo ao salvar.
+            infoStatus.textContent = resposta.status === 404
+                ? dados.erro
+                : `${dados.erro} O nome será validado novamente ao salvar.`;
             return;
         }
         cadNumero.value = dados.numero_pokedex;
@@ -499,6 +570,143 @@ cadNome.addEventListener("input", () => {
             buscarInformacoes();
         }, 450);
     }
+});
+
+// ---------- Autocomplete do nome (sugerir_pokemon do jogo.py, via /api/sugestoes) ----------
+// A lista da PokéAPI fica em cache no servidor; aqui cada termo já pesquisado também é guardado.
+const listaSugestoes = document.getElementById("sugestoes-nome");
+const cacheSugestoes = new Map();
+let sugestoes = [];
+let sugestaoAtiva = -1;
+let timerSugestoes;
+let buscaSugestoes = 0;
+
+function opcoesSugestoes() {
+    return [...listaSugestoes.querySelectorAll('[role="option"]')];
+}
+
+function fecharSugestoes() {
+    buscaSugestoes++;
+    clearTimeout(timerSugestoes);
+    listaSugestoes.hidden = true;
+    listaSugestoes.innerHTML = "";
+    sugestoes = [];
+    sugestaoAtiva = -1;
+    cadNome.setAttribute("aria-expanded", "false");
+    cadNome.removeAttribute("aria-activedescendant");
+}
+
+function marcarSugestao(indice) {
+    sugestaoAtiva = indice;
+    opcoesSugestoes().forEach((item, i) => item.setAttribute("aria-selected", String(i === indice)));
+    if (indice < 0) {
+        cadNome.removeAttribute("aria-activedescendant");
+        return;
+    }
+    cadNome.setAttribute("aria-activedescendant", `sugestao-${indice}`);
+    opcoesSugestoes()[indice].scrollIntoView({ block: "nearest" });
+}
+
+function mostrarSugestoes(lista) {
+    if (!lista.length || document.activeElement !== cadNome) {
+        fecharSugestoes();
+        return;
+    }
+    sugestoes = lista;
+    sugestaoAtiva = -1;
+    const titulo = lista.every((s) => s.aproximado) ? "Você quis dizer?" : "Pokémon da PokéAPI";
+    listaSugestoes.innerHTML = `<li class="dropdown-titulo" role="presentation">${titulo}</li>` +
+        lista.map((s, i) => `
+            <li role="option" id="sugestao-${i}" aria-selected="false" data-indice="${i}">
+                <span class="opcao-textos">
+                    <span class="opcao-nome">${escapar(s.nome)}</span>
+                    <small>${formatarNumero(s.numero_pokedex)}${/-(alola|galar|hisui|paldea)$/i.test(s.nome) ? " · forma regional" : ""}</small>
+                </span>
+                ${s.cadastrado ? '<span class="selo-cadastrado">Já cadastrado</span>' : ""}
+            </li>`).join("");
+    listaSugestoes.hidden = false;
+    cadNome.setAttribute("aria-expanded", "true");
+}
+
+async function carregarSugestoes(termo) {
+    const id = ++buscaSugestoes;
+    const chave = termo.toLowerCase();
+    try {
+        let lista = cacheSugestoes.get(chave);
+        if (!lista) {
+            const resposta = await fetch("/api/sugestoes?" + new URLSearchParams({ nome: termo }));
+            if (!resposta.ok) throw new Error();
+            lista = await resposta.json();
+            cacheSugestoes.set(chave, lista);
+        }
+        if (id === buscaSugestoes && !modal.hidden) mostrarSugestoes(lista);
+    } catch {
+        // Sem a lista da PokéAPI o cadastro continua; o servidor valida o nome ao salvar
+        if (id === buscaSugestoes) fecharSugestoes();
+    }
+}
+
+// Preenche número, sprite (buscar_foto) e descrição (buscar_informacoes), como na digitação
+function escolherSugestao(indice) {
+    const sugestao = sugestoes[indice];
+    if (!sugestao) return;
+    fecharSugestoes();
+    cadNome.value = sugestao.nome;
+    limparSprite();
+    cadNumero.value = sugestao.numero_pokedex;
+    if (usarNumero.checked) visualizarAlternativa();
+    visualizarSprite();
+    buscarInformacoes();
+    atualizarPrevia();
+    agendarVerificacaoNumero();
+}
+
+cadNome.addEventListener("input", () => {
+    const termo = cadNome.value.trim();
+    if (termo.length < 2) {
+        fecharSugestoes();
+        return;
+    }
+    clearTimeout(timerSugestoes);
+    timerSugestoes = setTimeout(() => carregarSugestoes(termo), 200);
+});
+
+cadNome.addEventListener("keydown", (evento) => {
+    if (listaSugestoes.hidden) return;
+    const total = sugestoes.length;
+    switch (evento.key) {
+        case "ArrowDown":
+            evento.preventDefault();
+            marcarSugestao((sugestaoAtiva + 1) % total);
+            break;
+        case "ArrowUp":
+            evento.preventDefault();
+            marcarSugestao((sugestaoAtiva - 1 + total) % total);
+            break;
+        case "Enter":
+            if (sugestaoAtiva >= 0) {
+                evento.preventDefault();
+                escolherSugestao(sugestaoAtiva);
+            }
+            break;
+        case "Escape":
+            // Fecha só a lista, sem fechar o formulário
+            evento.preventDefault();
+            evento.stopPropagation();
+            fecharSugestoes();
+            break;
+        case "Tab":
+            fecharSugestoes();
+            break;
+    }
+});
+
+cadNome.addEventListener("blur", fecharSugestoes);
+// mousedown sem perder o foco do campo; o clique escolhe a sugestão
+listaSugestoes.addEventListener("mousedown", (evento) => evento.preventDefault());
+listaSugestoes.addEventListener("click", (evento) => {
+    const item = evento.target.closest('[role="option"]');
+    if (item) escolherSugestao(Number(item.dataset.indice));
 });
 
 function visualizarAlternativa() {
@@ -664,11 +872,15 @@ async function cadastrarPokemon(evento) {
 
         // O nome pode ter mudado: o card editado continua com o shiny que estava
         if (editando && cardsShiny.delete(chavePokemon(editando))) cardsShiny.add(chavePokemon(resultado));
+        cacheSugestoes.clear(); // o selo "Já cadastrado" das sugestões mudou
         fecharModal();
         mostrarAviso(editando
             ? `As alterações de ${descreverVariacao(resultado)} foram salvas!`
             : `O Pokémon ${resultado.nome} foi adicionado ao catálogo!`);
-        carregarPokemons();
+        // Edição sem filtros: troca só o card, mantendo as páginas carregadas.
+        // Com filtros (o Pokémon pode deixar de atender) ou cadastro novo: recarrega.
+        if (editando && !filtrosAtivos()) substituirCard(editando, resultado);
+        else carregarPokemons();
     } catch (erro) {
         formErro.textContent = "Não foi possível conectar ao servidor.";
         formErro.hidden = false;
@@ -678,22 +890,8 @@ async function cadastrarPokemon(evento) {
     }
 }
 
-// ---------- Ordenação e exibição ----------
-function ordenar(listaPokemons) {
-    const copia = [...listaPokemons];
-
-    switch (seletorOrdem.value) {
-        case "numero-desc":
-            return copia.sort((a, b) => b.numero_pokedex - a.numero_pokedex);
-        case "nome-asc":
-            return copia.sort((a, b) => a.nome.localeCompare(b.nome));
-        case "nome-desc":
-            return copia.sort((a, b) => b.nome.localeCompare(a.nome));
-        default:
-            return copia.sort((a, b) => a.numero_pokedex - b.numero_pokedex);
-    }
-}
-
+// ---------- Exibição ----------
+// A ordenação ("Organizar por") é feita no back-end, sobre o catálogo inteiro (parâmetro "ordem").
 function criarTipo(tipo) {
     const [fundo, texto] = CORES_TIPOS[normalizar(tipo)] || ["#a4acaf", "#212121"];
     return `<span class="tipo" style="background:${fundo};color:${texto}">${escapar(tipo)}</span>`;
@@ -769,6 +967,7 @@ function criarCard(pokemon, indice) {
     const chave = chavePokemon(pokemon);
     let shinyCard = cardsShiny.has(chave);
     item.className = shinyCard ? "card card-e-shiny" : "card";
+    item.dataset.chave = chave;
     item.style.animationDelay = `${Math.min(indice, 12) * 30}ms`;
     item.tabIndex = 0;
     item.setAttribute("aria-label", `Ver detalhes de ${pokemon.nome}`);
@@ -778,7 +977,7 @@ function criarCard(pokemon, indice) {
 
     item.innerHTML = `
         <div class="card-imagem">
-            <img src="${escapar(shinyCard ? pokemon.foto_shiny : pokemon.foto)}" alt="${escapar(pokemon.nome)}" loading="lazy">
+            <img src="${escapar(shinyCard ? pokemon.foto_shiny : pokemon.foto)}" alt="${escapar(pokemon.nome)}" loading="lazy" decoding="async">
             <button type="button" class="card-favorito ${pokemon.favorito ? "ativo" : ""}"
                     title="${pokemon.favorito ? "Desfavoritar" : "Favoritar"}">
                 <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
@@ -865,16 +1064,67 @@ function criarCard(pokemon, indice) {
     return item;
 }
 
-function renderizar() {
-    const ordenados = ordenar(pokemons);
+// Acrescenta uma página de cards de uma vez (um único fragmento no DOM).
+// Os sprites usam loading="lazy": só os GIFs próximos da tela são baixados.
+function adicionarCards(novos) {
+    const exibidos = new Set(pokemons.map(chavePokemon));
+    const fragmento = document.createDocumentFragment();
+    let indice = 0;
 
-    lista.innerHTML = "";
-    ordenados.forEach((pokemon, indice) => lista.appendChild(criarCard(pokemon, indice)));
+    for (const pokemon of novos) {
+        const chave = chavePokemon(pokemon);
+        // Um card editado pode mudar de posição na ordem: não repete na próxima página
+        if (exibidos.has(chave)) continue;
+        exibidos.add(chave);
+        pokemons.push(pokemon);
+        fragmento.appendChild(criarCard(pokemon, indice++));
+    }
+    lista.appendChild(fragmento);
+}
 
-    mensagemVazio.hidden = ordenados.length > 0;
-    contador.textContent = ordenados.length === 1
+function atualizarPaginacao(dados) {
+    totalPokemons = dados.total;
+    proximoInicio = dados.inicio + dados.pokemons.length;
+    temMais = dados.tem_mais;
+    atualizarContador();
+}
+
+function atualizarContador() {
+    mensagemVazio.hidden = totalPokemons > 0;
+    contador.textContent = totalPokemons === 1
         ? "1 Pokémon encontrado"
-        : `${ordenados.length} Pokémon encontrados`;
+        : `${totalPokemons} Pokémon encontrados`;
+    if (temMais) contador.textContent += ` · exibindo ${pokemons.length}`;
+    botaoCarregarMais.hidden = !temMais;
+}
+
+function cardDe(pokemon) {
+    const chave = chavePokemon(pokemon);
+    return [...lista.children].find((item) => item.dataset.chave === chave);
+}
+
+function substituirCard(antigo, novo) {
+    const indice = pokemons.findIndex((p) => chavePokemon(p) === chavePokemon(antigo));
+    if (indice === -1) return;
+    const card = cardDe(antigo);
+    pokemons[indice] = novo;
+    if (!card) return;
+    const novoCard = criarCard(novo, 0);
+    card.replaceWith(novoCard);
+    // O foco do teclado volta para o card novo ao fechar o formulário
+    if (focoAposCadastro === card) focoAposCadastro = novoCard;
+    if (focoAposDetalhes === card) focoAposDetalhes = novoCard;
+}
+
+// Remove um card da tela sem recarregar as páginas (remoção ou desfavoritar com o filtro ativo)
+function retirarCard(pokemon) {
+    const indice = pokemons.findIndex((p) => chavePokemon(p) === chavePokemon(pokemon));
+    if (indice === -1) return;
+    pokemons.splice(indice, 1);
+    cardDe(pokemon)?.remove();
+    totalPokemons = Math.max(0, totalPokemons - 1);
+    proximoInicio = Math.max(0, proximoInicio - 1);
+    atualizarContador();
 }
 
 // ---------- Filtros ----------
@@ -994,6 +1244,7 @@ function preencherFormulario(pokemon) {
 
 function abrirModal(pokemon = null) {
     formCadastro.reset();
+    fecharSugestoes();
     limparSprite();
     pokemonEditando = pokemon;
     cadRegiao.value = REGIOES[1];
@@ -1014,6 +1265,7 @@ function abrirModal(pokemon = null) {
 
 function fecharModal() {
     if (modal.hidden || modal.classList.contains("fechando")) return;
+    fecharSugestoes();
     limparSprite();
     clearTimeout(timerNumero);
     buscaNumero++;
@@ -1334,15 +1586,8 @@ detalhesBotaoShiny.addEventListener("click", () => {
     mostrarSpriteDetalhes({ efeitoShiny: true });
 });
 
+// Os detalhes são só para consulta: fecha pelo ×, Esc ou clique fora; editar fica no lápis do card
 document.getElementById("detalhes-fechar").addEventListener("click", () => fecharDetalhes());
-document.getElementById("detalhes-cancelar").addEventListener("click", () => fecharDetalhes());
-document.getElementById("detalhes-editar").addEventListener("click", () => {
-    const pokemon = pokemonDetalhes;
-    fecharDetalhes(() => {
-        focoAposCadastro = focoAposDetalhes;
-        abrirModal(pokemon);
-    });
-});
 modalDetalhes.addEventListener("click", (evento) => {
     if (evento.target === modalDetalhes) fecharDetalhes();
 });
@@ -2082,10 +2327,33 @@ function criarNoEvolucao(etapa) {
         </div>`;
 }
 
+function criarSetaEvolucao(proxima) {
+    return `<span class="evo-seta">${SETA_EVOLUCAO}<small>${escapar(descreverCondicoes(proxima.condicoes))}</small></span>`;
+}
+
+// Sem ramificações (ex.: Bulbasaur → Ivysaur → Venusaur): os estágios ficam lado a lado
+// e quebram linha quando não cabem; cada seta acompanha o Pokémon para o qual aponta.
+function linearEvolucao(etapa) {
+    return etapa.evolucoes.length === 0
+        || (etapa.evolucoes.length === 1 && linearEvolucao(etapa.evolucoes[0]));
+}
+
+function criarCadeiaLinear(etapa) {
+    let estagios = criarNoEvolucao(etapa);
+    let quantidade = 1;
+    for (let atual = etapa; atual.evolucoes.length; atual = atual.evolucoes[0]) {
+        const proxima = atual.evolucoes[0];
+        estagios += `<div class="evo-passo">${criarSetaEvolucao(proxima)}${criarNoEvolucao(proxima)}</div>`;
+        quantidade++;
+    }
+    // 3 estágios: o último fica centralizado embaixo, com a seta descendo na diagonal (CSS)
+    return `<div class="evo-ramo evo-linear ${quantidade === 3 ? "evo-linear-3" : ""}">${estagios}</div>`;
+}
+
 function criarRamoEvolucao(etapa) {
     const filhos = etapa.evolucoes.map((proxima) => `
         <div class="evo-passo">
-            <span class="evo-seta">${SETA_EVOLUCAO}<small>${escapar(descreverCondicoes(proxima.condicoes))}</small></span>
+            ${criarSetaEvolucao(proxima)}
             ${criarRamoEvolucao(proxima)}
         </div>`).join("");
     return `
@@ -2103,7 +2371,7 @@ function renderizarEvolucoes(painel, cadeia) {
     painel.innerHTML = `
         <h3 class="aba-titulo">Cadeia evolutiva</h3>
         ${cadeia.evolucoes.length ? "" : `<p class="aba-nota">Este Pokémon não evolui.</p>`}
-        <div class="evo-arvore">${criarRamoEvolucao(cadeia)}</div>`;
+        <div class="evo-arvore">${linearEvolucao(cadeia) ? criarCadeiaLinear(cadeia) : criarRamoEvolucao(cadeia)}</div>`;
 
     // Sem GIF animado: tenta o PNG estático; sem nenhum dos dois, mostra "?"
     for (const imagem of painel.querySelectorAll(".evo-sprite img")) {
@@ -2197,17 +2465,22 @@ cadGeracao.addEventListener("change", (evento) => {
     agendarVerificacaoNumero();
 });
 
+// Debounce: a busca no catálogo inteiro só é enviada após uma pausa na digitação
 let esperaDigitacao;
+function buscarAgora() {
+    clearTimeout(esperaDigitacao);
+    carregarPokemons();
+}
 campoBusca.addEventListener("input", () => {
     botaoLimparBusca.hidden = !campoBusca.value;
     clearTimeout(esperaDigitacao);
     esperaDigitacao = setTimeout(carregarPokemons, 300);
 });
 campoBusca.addEventListener("keydown", (evento) => {
-    if (evento.key === "Enter") carregarPokemons();
+    if (evento.key === "Enter") buscarAgora();
 });
 
-document.getElementById("botao-buscar").addEventListener("click", carregarPokemons);
+document.getElementById("botao-buscar").addEventListener("click", buscarAgora);
 botaoRedefinir.addEventListener("click", redefinirFiltros);
 filtroRegiao.addEventListener("change", carregarPokemons);
 filtroGeracao.addEventListener("change", carregarPokemons);
@@ -2217,7 +2490,8 @@ document.getElementById("botao-topo").addEventListener("click", () => {
 document.getElementById("botao-cadastrar").addEventListener("click", () => abrirModal());
 document.getElementById("botao-fechar").addEventListener("click", fecharModal);
 document.getElementById("botao-cancelar").addEventListener("click", fecharModal);
-seletorOrdem.addEventListener("change", renderizar);
+seletorOrdem.addEventListener("change", carregarPokemons);
+botaoCarregarMais.addEventListener("click", carregarMais);
 formCadastro.addEventListener("submit", cadastrarPokemon);
 
 modal.addEventListener("click", (evento) => {

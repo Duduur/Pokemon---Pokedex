@@ -8,7 +8,10 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
+import requests
+
 from app import app
+from jogo import consultar_existencia
 from armazenamento import (
     ArmazenamentoCSV,
     ArmazenamentoPostgres,
@@ -19,8 +22,23 @@ from armazenamento import (
 
 
 RAIZ = Path(__file__).resolve().parents[1]
-CSV_ORIGINAL = RAIZ / "Pokedex_v2" / "Catalogo_Pokemon_2.1" / "catalogo_pokemons.csv"
-servidor = importlib.import_module("Pokedex_v2.Pokedex_Front_v1.app")
+CSV_ORIGINAL = RAIZ / "catalogo_pokemons.csv"
+servidor = importlib.import_module("app")
+
+
+def pokeapi_falsa(recurso, nome):
+    """PokéAPI simulada: os testes não dependem da internet."""
+    especies = {
+        "eevee": {"id": 133, "varieties": [{"is_default": True, "pokemon": {"name": "eevee"}}]},
+        "bulbasaur": {"id": 1, "varieties": [{"is_default": True, "pokemon": {"name": "bulbasaur"}}]},
+    }
+    if recurso == "pokemon-species" and nome in especies:
+        return especies[nome]
+    if recurso == "pokemon" and nome in especies:
+        return {"name": nome}
+    resposta = requests.Response()
+    resposta.status_code = 404
+    raise requests.HTTPError(response=resposta)
 
 
 class AplicacaoVercelTests(unittest.TestCase):
@@ -35,12 +53,22 @@ class AplicacaoVercelTests(unittest.TestCase):
         )
         app.config["ARMAZENAMENTO"] = ArmazenamentoCSV(self.csv)
         self.cliente = app.test_client()
+        consultar_existencia.cache_clear()
+        self.addCleanup(consultar_existencia.cache_clear)
+        self.enterContext(patch("jogo.consultar_api", side_effect=pokeapi_falsa))
 
     def listar(self):
-        resposta = self.cliente.get("/api/pokemons")
-        self.assertEqual(resposta.status_code, 200)
-        self.assertEqual(resposta.headers["Cache-Control"], "no-store")
-        return resposta.get_json()
+        # Todas as páginas da listagem paginada
+        pokemons = []
+        while True:
+            resposta = self.cliente.get(f"/api/pokemons?inicio={len(pokemons)}")
+            self.assertEqual(resposta.status_code, 200)
+            self.assertEqual(resposta.headers["Cache-Control"], "no-store")
+            dados = resposta.get_json()
+            pokemons += dados["pokemons"]
+            if not dados["tem_mais"]:
+                self.assertEqual(len(pokemons), dados["total"])
+                return pokemons
 
     def test_pagina_e_assets_pelo_entrypoint_da_raiz(self):
         resposta = self.cliente.get("/")
@@ -57,7 +85,7 @@ class AplicacaoVercelTests(unittest.TestCase):
         original = self.csv.read_bytes()
         resposta = self.cliente.get("/api/pokemons?busca=Bulbasaur")
         self.assertEqual(resposta.status_code, 200)
-        self.assertEqual([p["nome"] for p in resposta.get_json()], ["Bulbasaur"])
+        self.assertEqual([p["nome"] for p in resposta.get_json()["pokemons"]], ["Bulbasaur"])
         with patch.object(servidor, "informacoes_das_formas", return_value=None):
             resposta = self.cliente.get("/api/pokemons/1/detalhes?nome=Bulbasaur")
         self.assertEqual(resposta.status_code, 200)

@@ -5,7 +5,7 @@
   "functions": {
     "app.py": {
       "maxDuration": 60,
-      "excludeFiles": "{.venv/**,venv/**,tests/**,docs/**,**/*.ipynb,**/__pycache__/**}"
+      "excludeFiles": "{.venv/**,venv/**,env/**,ENV/**,.env,.env.*,.envrc,**/*.pem,**/*.key,**/*.p12,**/*.pfx,.aws/**,.ssh/**,secrets/**,tests/**,docs/**,catalogo_demonstracao.csv,requirements-dev.txt,**/*.ipynb,**/__pycache__/**,**/*.pyc,.tmp/**,tmp*/**,temp/**}"
     }
   }
 }

@@ -1008,6 +1008,26 @@ button:disabled {
     padding: 60px 0;
 }
 
+/* ---------- Paginação: "Carregar mais Pokémon" ---------- */
+.carregar-mais-linha {
+    display: flex;
+    justify-content: center;
+    margin-top: 32px;
+}
+
+.carregar-mais {
+    border-radius: 12px;
+    padding: 0 28px;
+    transition: background 0.15s;
+}
+
+.carregar-mais:focus-visible {
+    outline: 3px solid #ffcb05;
+    outline-offset: 2px;
+}
+
+.carregar-mais[hidden] { display: none; }
+
 /* ---------- Modal de cadastro (Pokédex aberta) ---------- */
 .modal-fundo {
     position: fixed;
@@ -1952,6 +1972,43 @@ body.sem-rolagem {
     font-size: 0.75rem;
     font-weight: 700;
 }
+
+/* Autocomplete do nome: mesma lista (e animação) dos dropdowns, logo abaixo do campo */
+.autocomplete {
+    position: relative;
+}
+
+.autocomplete input {
+    width: 100%;
+}
+
+.sugestoes-lista {
+    top: calc(100% + 6px);
+    z-index: 40;
+    max-height: none;
+}
+
+.sugestoes-lista [role="option"] {
+    justify-content: space-between;
+}
+
+.sugestoes-lista .opcao-textos {
+    white-space: normal;
+    min-width: 0;
+}
+
+.selo-cadastrado {
+    flex: none;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: #e3f6e3;
+    border: 2px solid #0b3d0b;
+    color: #0b3d0b;
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
 .campo-aviso:empty {
     display: none;
 }
@@ -2652,22 +2709,27 @@ body.sem-rolagem {
 
 /* Lado a lado: a tela verde tem altura fixa, então trocar de página não muda o
    tamanho da Pokédex (o lado esquerdo fica parado); o conteúdo rola por dentro.
-   Nos detalhes o lado direito é mais largo, para caber a cadeia evolutiva inteira. */
+   Nos detalhes o lado direito é um pouco mais largo; a cadeia evolutiva quebra linha
+   quando não cabe, então a Pokédex fica mais proporcional. */
 @media (min-width: 821px) {
     #modal-detalhes .modal {
-        max-width: 1200px;
+        max-width: 1040px;
     }
     #modal-detalhes .pokedex-esq {
         flex: 1 1 0;
         min-width: 340px;
     }
+    /* Sem os botões Fechar/Editar: a tela verde + setas ocupam a mesma faixa da tela
+       do lado esquerdo (topo = cabeçalho 72px + 18px; base = 26px de margem) */
     #modal-detalhes .pokedex-dir {
-        flex: 1.65 1 0;
+        flex: 1.35 1 0;
+        padding-top: 90px;
+        padding-bottom: 26px;
     }
     #modal-detalhes .tela-verde {
         /* base = altura fixa (não depende do conteúdo); só cresce se o lado esquerdo for maior */
         flex: 1 0 auto;
-        height: min(calc(94vh - 250px), 600px);
+        height: min(calc(94vh - 206px), 644px);
         max-height: none;
     }
 }
@@ -3379,7 +3441,8 @@ body.sem-rolagem {
 }
 .golpes-barra {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr);
+    /* a versão precisa de espaço para "Todas as versões"; a busca fica com o resto */
+    grid-template-columns: minmax(0, 1fr) minmax(min(230px, 100%), 0.85fr);
     gap: 8px;
 }
 .golpes-busca,
@@ -3784,6 +3847,47 @@ body.sem-rolagem {
     scrollbar-color: #0b3d0b transparent;
 }
 .evo-arvore > .evo-ramo { margin: 0 auto; }
+
+/* Quebra de linha da cadeia, para o painel dos detalhes ser mais estreito:
+   linear (Bulbasaur → Ivysaur → Venusaur): o estágio que não cabe desce, com a sua seta;
+   com ramificações (Eevee, Oddish): o Pokémon base fica em cima e as evoluções embaixo. */
+.evo-arvore > .evo-ramo {
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 14px;
+}
+
+/* 3 estágios sem ramificação: o terceiro fica centralizado embaixo e a seta sai do
+   segundo na diagonal.  [1] → [2]
+                            [3] ↙
+   Só quando a grade cabe; em telas estreitas vale a quebra de linha acima. */
+.evo-arvore {
+    container: evolucao / inline-size;
+}
+@container evolucao (min-width: 390px) {
+    .evo-arvore > .evo-linear-3 {
+        display: grid;
+        grid-template-columns: repeat(3, auto);
+        grid-template-areas:
+            "a  s1 b"
+            ".  c  s2";
+        justify-content: center;
+        align-items: center;
+        gap: 14px 4px;
+    }
+    .evo-linear-3 > .evo-passo { display: contents; }
+    .evo-linear-3 > .evo-no { grid-area: a; }
+    .evo-linear-3 > :nth-child(2) > .evo-seta { grid-area: s1; }
+    .evo-linear-3 > :nth-child(2) > .evo-no { grid-area: b; }
+    .evo-linear-3 > :nth-child(3) > .evo-seta {
+        grid-area: s2;
+        align-self: start;
+        margin-top: 6px;
+    }
+    .evo-linear-3 > :nth-child(3) > .evo-no { grid-area: c; }
+    /* seta para baixo girada 45°: aponta do segundo estágio para o terceiro (↙) */
+    .evo-linear-3 > :nth-child(3) .evo-seta svg { transform: rotate(45deg); }
+}
 .evo-ramo {
     display: flex;
     flex-direction: row;

@@ -1,3 +1,4 @@
+import difflib
 import requests
 from functools import lru_cache
 from deep_translator import GoogleTranslator, MyMemoryTranslator
@@ -156,7 +157,121 @@ def buscar_dados_forma(nome, forma=None):
             if variedade["is_default"]:
                 return consultar_api("pokemon", variedade["pokemon"]["name"])
 
+    # Formas regionais cuja variação padrão tem sufixo (darmanitan-galar-standard, tauros-paldea-combat-breed).
+    for variedade in dados["varieties"]:
+        nome_api = variedade["pokemon"]["name"]
+        if nome_api in (desejada + "-standard", desejada + "-combat-breed"):
+            return consultar_api("pokemon", nome_api)
+
     raise ValueError("Forma não encontrada para este Pokémon.")
+
+
+# Existência na PokéAPI: devolve (número nacional, nome da forma) ou None se não existir.
+# O cache guarda acertos e inexistentes; falhas de conexão não ficam guardadas.
+@lru_cache(maxsize=2048)
+def consultar_existencia(nome):
+    if not nome or not nome_especie_api(nome):
+        return None
+    try:
+        dados = consultar_api("pokemon-species", nome_especie_api(nome))
+        forma = buscar_dados_forma(nome)
+    except requests.HTTPError as erro:
+        if erro.response is not None and erro.response.status_code == 404:
+            return None
+        raise
+    except ValueError:
+        return None
+    return dados["id"], forma["name"]
+
+
+# Usada só no cadastro e na edição (não na importação do CSV nem no PostgreSQL).
+# ValueError: Pokémon ou forma inexistente. requests.RequestException: falha ao consultar a API.
+def validar_pokemon_api(nome, numero_pokedex=None):
+    # Mega, Gigantamax e Shiny aparecem nos detalhes da forma base; não são cadastros próprios.
+    chave = normalizar_nome(nome)
+    if chave.endswith(("-mega", "-megax", "-megay", "-gmax")) or "shiny" in chave:
+        raise ValueError("Mega Evolução, Gigantamax e Shiny não são registros independentes. "
+                         "Cadastre a forma base: essas versões aparecem nos detalhes dela.")
+    resultado = consultar_existencia(chave)
+    if resultado is None:
+        raise ValueError(f"{nome.strip()} não existe na PokéAPI. Confira a grafia do nome ou da forma regional.")
+    if numero_pokedex is not None and resultado[0] != numero_pokedex:
+        raise ValueError(f"O número da Pokédex de {nome.strip()} é {resultado[0]}, não {numero_pokedex}.")
+    return resultado
+
+
+# Nomes da PokéAPI para o autocomplete: espécies e formas regionais, com o número nacional.
+# Mega, Gigantamax e Shiny ficam de fora. Duas consultas, guardadas enquanto o servidor roda.
+@lru_cache(maxsize=1)
+def listar_nomes_api():
+    especies = requests.get("https://pokeapi.co/api/v2/pokemon-species/?limit=2000", timeout=10)
+    especies.raise_for_status()
+    variedades = requests.get("https://pokeapi.co/api/v2/pokemon/?limit=2000", timeout=10)
+    variedades.raise_for_status()
+
+    numeros = {}
+    nomes = []
+    for especie in especies.json()["results"]:
+        numero = int(especie["url"].rstrip("/").split("/")[-1])
+        numeros[especie["name"]] = numero
+        nomes.append((especie["name"].title(), numero))
+
+    # Mesmas formas regionais aceitas por buscar_dados_forma (ex.: darmanitan-galar-standard)
+    for variedade in variedades.json()["results"]:
+        for regiao in ["alola", "galar", "hisui", "paldea"]:
+            partes = variedade["name"].split("-" + regiao)
+            if len(partes) == 2 and partes[0] in numeros and partes[1] in ("", "-standard", "-combat-breed"):
+                nomes.append((f"{partes[0]}-{regiao}".title(), numeros[partes[0]]))
+
+    nomes.sort(key=lambda item: item[1])
+    # Chave sem símbolos para comparar com o que foi digitado (ex.: "Raichu-Alola" -> "raichualola")
+    return tuple((nome, numero, "".join(c for c in normalizar_nome(nome) if c.isalnum()))
+                 for nome, numero in nomes)
+
+
+# Sugestões a partir de 2 caracteres: número, nome parcial, forma regional
+# ("alola rai") e, para erros de digitação, nomes semelhantes pelo difflib.
+def sugerir_pokemon(termo, limite=6):
+    termo = termo.strip().lstrip("#")
+    if len(termo) < 2:
+        return []
+
+    nomes = listar_nomes_api()
+    if termo.isdigit():
+        encontrados = [item for item in nomes if str(item[1]).startswith(termo)]
+        encontrados.sort(key=lambda item: (len(str(item[1])), item[1]))
+        return [{"nome": nome, "numero_pokedex": numero, "aproximado": False}
+                for nome, numero, chave in encontrados[:limite]]
+
+    partes = [normalizar_nome(parte) for parte in termo.replace("-", " ").split()]
+    partes = [parte for parte in partes if parte]
+    # "Mega Charizard", "Charizard Gmax", "Shiny Pikachu": sugere a forma base, que é o que pode ser cadastrado
+    especiais = ["mega", "megax", "megay", "gigantamax", "gmax", "shiny"]
+    if any(parte not in especiais for parte in partes):
+        partes = [parte for parte in partes if parte not in especiais]
+        if len(partes) > 1 and partes[-1] in ("x", "y"):
+            partes.pop()
+    junto = "".join(partes)
+    if len(junto) < 2:
+        return []
+
+    encontrados = []
+    for nome, numero, chave in nomes:
+        if all(parte in chave for parte in partes):
+            # Começa com o que foi digitado primeiro; depois, o resto na ordem da Pokédex
+            encontrados.append((not chave.startswith(partes[0]), numero, nome))
+    encontrados.sort()
+    sugestoes = [{"nome": nome, "numero_pokedex": numero, "aproximado": False}
+                 for _, numero, nome in encontrados[:limite]]
+
+    # Nada encontrado: provável erro de digitação, então sugere os nomes mais parecidos
+    if not sugestoes:
+        chaves = {chave: (nome, numero) for nome, numero, chave in nomes}
+        for chave in difflib.get_close_matches(junto, chaves, n=limite, cutoff=0.6):
+            nome, numero = chaves[chave]
+            sugestoes.append({"nome": nome, "numero_pokedex": numero, "aproximado": True})
+
+    return sugestoes
 
 
 def calcular_efetividade(relacoes):

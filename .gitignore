@@ -1,16 +1,48 @@
+# Ambientes virtuais locais
 .venv/
 venv/
+env/
+ENV/
+
+# Arquivos gerados pelo Python e por ferramentas de desenvolvimento
 __pycache__/
 *.py[cod]
 .ipynb_checkpoints/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+.cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+build/
+dist/
+*.egg-info/
+
+# Credenciais: versionar somente o modelo sem segredos
 .env
 .env.*
 !.env.example
+.envrc
+*.pem
+*.key
+*.p12
+*.pfx
+.aws/
+.ssh/
+secrets/
+
+# Logs, temporários e arquivos do sistema
 *.log
+*.tmp
+*.bak
+.tmp/
+tmp*/
+temp/
 .DS_Store
 Thumbs.db
+
+# Configuração local e cópias geradas para a Vercel
 .vercel/
-public/static/
+/public/

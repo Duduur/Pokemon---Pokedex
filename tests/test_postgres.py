@@ -9,7 +9,7 @@ from tempfile import TemporaryDirectory
 from threading import Barrier
 from uuid import uuid4
 
-from app import app  # Carrega os módulos locais do catálogo.
+from app import app
 from armazenamento import ArmazenamentoPostgres, serializar
 from jogo import Jogo
 
@@ -33,7 +33,7 @@ class PersistenciaPostgresTests(unittest.TestCase):
         self.csv = Path(temporario) / "catalogo.csv"
         raiz = Path(__file__).resolve().parents[1]
         shutil.copyfile(
-            raiz / "Pokedex_v2" / "Catalogo_Pokemon_2.1" / "catalogo_pokemons.csv",
+            raiz / "catalogo_pokemons.csv",
             self.csv,
         )
         self.armazenamento = ArmazenamentoPostgres(self.url, self.csv)

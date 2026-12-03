@@ -38,10 +38,10 @@ Os módulos Python ficam na raiz do repositório. O Flask usa `templates/` e
 | Busca por número | `filtrar_por_numero` |
 | Filtro por tipo / geração / região | `filtrar_por_tipo`, `filtrar_por_geracao`, `filtrar_por_regiao` |
 | Somente favoritos | lista `catalogo.favoritos` |
-| Cadastrar Pokémon (sprite, número e descrição pelo nome) | `buscar_foto` + `buscar_informacoes` + `Jogo(...)` + `adicionar_pokemon` |
+| Cadastrar Pokémon (todos os atributos preenchidos pelo nome, somente leitura; o servidor confere e grava os dados oficiais) | `/api/informacoes` → `buscar_dados_oficiais` (reaproveita `consultar_api`, `buscar_dados_forma`, `buscar_evolucoes`, `buscar_informacoes` e `buscar_foto`) + `Jogo(...)` + `adicionar_pokemon` |
 | Validação na PokéAPI (cadastro e edição, inclusive formas regionais) | `validar_pokemon_api` (com cache): inexistente → 400; falha de conexão → 503. Não roda na importação do CSV nem no carregamento do PostgreSQL |
 | Editar Pokémon | `buscar_por_numero` + `atualizar_pokemon` |
-| Autocomplete do nome (cadastro e edição): até 6 sugestões a partir de 2 letras, com nome parcial, número, forma regional, erros de digitação (`difflib`) e selo "Já cadastrado" | `/api/sugestoes` → `sugerir_pokemon` (lista da PokéAPI em cache por `listar_nomes_api`) + `buscar_por_numero`; ao escolher: `buscar_foto` + `buscar_informacoes` |
+| Autocomplete do nome (cadastro e edição): até 6 sugestões a partir de 2 letras, com nome parcial, número, forma regional, erros de digitação (`difflib`) e selo "Já cadastrado" | `/api/sugestoes` → `sugerir_pokemon` (lista da PokéAPI em cache por `listar_nomes_api`) + `buscar_por_numero`; ao escolher: uma única consulta a `/api/informacoes` (`buscar_dados_oficiais`) |
 | Mega Evolução, Gigantamax e Shiny não são cadastros independentes | `validar_pokemon_api` recusa com 400; aparecem só nos detalhes da forma base |
 | Detalhes (clique no card), com formas Mega / Gigantamax | `buscar_por_numero` + `buscar_informacoes` + `buscar_foto` |
 | Páginas dos detalhes, trocadas pelas setas (1: informações e formas · 2: evolução e efetividade · 3: golpes · 4: atributos e habilidades), carregadas só ao abrir a página e atualizadas conforme a forma | `/api/pokemons/<numero>/batalha/<aba>` → `buscar_efetividade`, `buscar_atributos`, `buscar_golpes`, `buscar_evolucoes`, `buscar_habilidades`; não alteram o CSV |

@@ -13,7 +13,7 @@ from jogo import Jogo, buscar_foto, buscar_informacoes, normalizar_nome
 from armazenamento import criar_armazenamento, ErroArmazenamento
 from jogo import (buscar_efetividade, buscar_atributos, buscar_golpes,
                   buscar_detalhe_golpe, buscar_evolucoes, buscar_habilidades,
-                  validar_pokemon_api, sugerir_pokemon)
+                  validar_pokemon_api, sugerir_pokemon, buscar_dados_oficiais)
 
 # Caminho absoluto, independentemente da pasta usada para iniciar o servidor.
 CAMINHO_CSV = Path(__file__).resolve().with_name("catalogo_pokemons.csv")
@@ -36,6 +36,16 @@ MENSAGEM_POKEAPI_INDISPONIVEL = (
 
 # Descrição usada pela classe Jogo quando nenhuma é informada.
 DESCRICAO_PADRAO = signature(Jogo).parameters["descricao"].default
+
+# Campos do formulário que vêm da PokéAPI (somente leitura na página).
+# Na gravação, valem sempre os dados oficiais; valores diferentes enviados são recusados.
+CAMPOS_OFICIAIS = {
+    "tipo1": "o tipo 1",
+    "tipo2": "o tipo 2",
+    "geracao": "a geração",
+    "regiao": "a região",
+    "estagio_evolucao": "o estágio de evolução",
+}
 
 
 app = Flask(__name__)
@@ -288,7 +298,7 @@ def sprite():
     return jsonify({"foto": buscar_foto(nome), "foto_estatica": buscar_foto(nome, False, False)})
 
 
-# Número nacional e descrição pelo nome (PokéAPI)
+# Preenchimento automático do formulário: todos os atributos oficiais em uma resposta
 @app.route("/api/informacoes")
 def informacoes():
     nome = request.args.get("nome", "").strip()
@@ -299,7 +309,7 @@ def informacoes():
     try:
         # Mesma regra do cadastro: formas regionais inexistentes também são recusadas.
         validar_pokemon_api(nome)
-        return jsonify(buscar_informacoes(nome))
+        return jsonify(buscar_dados_oficiais(normalizar_nome(nome)))
     except requests.HTTPError as erro:
         if pokemon_inexistente(erro):
             return jsonify({"erro": "Pokémon não encontrado na PokéAPI. Confira a grafia do nome."}), 404
@@ -332,7 +342,18 @@ def pokemon_inexistente(erro):
     return erro.response is not None and erro.response.status_code == 404
 
 
-# Regra de negócio do cadastro e da edição: só Pokémon (e formas regionais) da PokéAPI.
+def mesmo_valor(enviado, oficial):
+    if isinstance(oficial, int):
+        try:
+            return int(enviado) == oficial
+        except (TypeError, ValueError):
+            return False
+    return str(enviado or "").strip().casefold() == str(oficial or "").casefold()
+
+
+# Regra de negócio do cadastro e da edição: só Pokémon (e formas regionais) da PokéAPI,
+# com os atributos oficiais. Valores diferentes dos oficiais são recusados; os ausentes
+# são completados por montar_pokemon (g.dados_oficiais).
 # Roda antes de abrir a transação do catálogo, para não segurar o banco durante a consulta.
 # Usa o cache de jogo.py, então nomes já validados não consultam a API de novo.
 def validar_na_pokeapi(funcao):
@@ -352,11 +373,18 @@ def validar_na_pokeapi(funcao):
         if isinstance(nome, str) and nome.strip() and numero_pokedex is not None:
             try:
                 validar_pokemon_api(nome, numero_pokedex)
+                oficiais = buscar_dados_oficiais(normalizar_nome(nome))
             except ValueError as erro:
                 return jsonify({"erro": str(erro)}), 400
-            except requests.RequestException as erro:
+            except (requests.RequestException, KeyError) as erro:
                 app.logger.warning("PokéAPI indisponível na validação: %s", erro)
                 return jsonify({"erro": MENSAGEM_POKEAPI_INDISPONIVEL}), 503
+
+            for campo, rotulo in CAMPOS_OFICIAIS.items():
+                if campo in dados and not mesmo_valor(dados[campo], oficiais[campo]):
+                    return jsonify({"erro": f"Pela PokéAPI, {rotulo} de {oficiais['nome']} é "
+                                            f"{oficiais[campo] or 'nenhum'}, não {dados[campo] or 'nenhum'}."}), 400
+            g.dados_oficiais = oficiais
 
         return funcao(*args, **kwargs)
 
@@ -366,9 +394,16 @@ def validar_na_pokeapi(funcao):
 def montar_pokemon(dados, original=None):
     """Cria um Jogo a partir do JSON do formulário (as validações ficam na classe Jogo).
 
+    Os atributos oficiais validados na PokéAPI (validar_na_pokeapi) substituem os
+    enviados: nome oficial, tipos, geração, região, estágio e descrição.
     Na edição (original informado), a foto atual é mantida quando o nome
     não mudou; caso contrário o sprite é buscado de novo, como no cadastro.
     """
+    oficiais = g.get("dados_oficiais")
+    if oficiais is not None:
+        dados = {**dados, "nome": oficiais["nome"], "descricao": oficiais["descricao"],
+                 **{campo: oficiais[campo] for campo in CAMPOS_OFICIAIS}}
+
     nome = dados.get("nome", "")
 
     if not isinstance(nome, str) or not nome.strip():

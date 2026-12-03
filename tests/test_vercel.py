@@ -11,7 +11,7 @@ from unittest.mock import patch
 import requests
 
 from app import app
-from jogo import consultar_existencia
+from jogo import buscar_dados_oficiais, consultar_existencia
 from armazenamento import (
     ArmazenamentoCSV,
     ArmazenamentoPostgres,
@@ -28,14 +28,17 @@ servidor = importlib.import_module("app")
 
 def pokeapi_falsa(recurso, nome):
     """PokéAPI simulada: os testes não dependem da internet."""
-    especies = {
-        "eevee": {"id": 133, "varieties": [{"is_default": True, "pokemon": {"name": "eevee"}}]},
-        "bulbasaur": {"id": 1, "varieties": [{"is_default": True, "pokemon": {"name": "bulbasaur"}}]},
-    }
+    especies = {"eevee": (133, ["normal"]), "bulbasaur": (1, ["grass", "poison"])}
     if recurso == "pokemon-species" and nome in especies:
-        return especies[nome]
+        return {"id": especies[nome][0], "name": nome,
+                "varieties": [{"is_default": True, "pokemon": {"name": nome}}],
+                "generation": {"name": "generation-i"},
+                "names": [{"language": {"name": "en"}, "name": nome.title()}],
+                "pokedex_numbers": [], "evolution_chain": None,
+                "flavor_text_entries": [{"language": {"name": "en"}, "flavor_text": "Official."}]}
     if recurso == "pokemon" and nome in especies:
-        return {"name": nome}
+        return {"name": nome, "types": [{"slot": slot, "type": {"name": tipo}}
+                                        for slot, tipo in enumerate(especies[nome][1], 1)]}
     resposta = requests.Response()
     resposta.status_code = 404
     raise requests.HTTPError(response=resposta)
@@ -53,9 +56,12 @@ class AplicacaoVercelTests(unittest.TestCase):
         )
         app.config["ARMAZENAMENTO"] = ArmazenamentoCSV(self.csv)
         self.cliente = app.test_client()
-        consultar_existencia.cache_clear()
-        self.addCleanup(consultar_existencia.cache_clear)
+        for cache in (consultar_existencia, buscar_dados_oficiais):
+            cache.cache_clear()
+            self.addCleanup(cache.cache_clear)
         self.enterContext(patch("jogo.consultar_api", side_effect=pokeapi_falsa))
+        tradutor = self.enterContext(patch("jogo.GoogleTranslator"))
+        tradutor.return_value.translate.return_value = "Descrição oficial em português."
 
     def listar(self):
         # Todas as páginas da listagem paginada
@@ -109,13 +115,14 @@ class AplicacaoVercelTests(unittest.TestCase):
         self.assertEqual(resposta.status_code, 200)
         self.assertTrue(resposta.get_json()["favorito"])
 
-        dados["descricao"] = "Descrição de teste em português."
+        # A descrição é a oficial (traduzida da PokéAPI), não a enviada pela requisição
+        dados["descricao"] = "Descrição manipulada."
         resposta = self.cliente.put(url, json=dados)
         self.assertEqual(resposta.status_code, 200)
         app.config["ARMAZENAMENTO"] = ArmazenamentoCSV(self.csv)
         pokemon = self.cliente.get(url).get_json()
         self.assertTrue(pokemon["favorito"])
-        self.assertEqual(pokemon["descricao"], dados["descricao"])
+        self.assertEqual(pokemon["descricao"], "Descrição oficial em português.")
 
         resposta = self.cliente.delete(url)
         self.assertEqual(resposta.status_code, 200)

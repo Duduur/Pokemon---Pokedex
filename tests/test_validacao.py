@@ -15,7 +15,8 @@ import requests
 from app import app
 from armazenamento import ArmazenamentoCSV, desserializar, serializar
 from catalogo import Catalogo
-from jogo import consultar_existencia, normalizar_nome, sugerir_pokemon, validar_pokemon_api
+from jogo import (buscar_dados_oficiais, consultar_existencia, normalizar_nome,
+                  sugerir_pokemon, validar_pokemon_api)
 
 
 RAIZ = Path(__file__).resolve().parents[1]
@@ -27,19 +28,50 @@ def variedade(nome, padrao=False):
     return {"is_default": padrao, "pokemon": {"name": nome}}
 
 
+def especie(nome, numero, geracao, variedades, oficial=None, cadeia=None, pokedexes=("national",)):
+    return {"id": numero, "name": nome, "varieties": variedades,
+            "generation": {"name": "generation-" + geracao},
+            "names": [{"language": {"name": "ja"}, "name": "?"},
+                      {"language": {"name": "en"}, "name": oficial or nome.title()}],
+            "pokedex_numbers": [{"pokedex": {"name": dex}} for dex in pokedexes],
+            "evolution_chain": {"url": f"https://pokeapi.co/api/v2/evolution-chain/{cadeia}/"} if cadeia else None,
+            "flavor_text_entries": [{"language": {"name": "en"}, "flavor_text": f"About {nome}."}]}
+
+
 ESPECIES = {
-    "eevee": {"id": 133, "varieties": [variedade("eevee", True)]},
-    "raichu": {"id": 26, "varieties": [variedade("raichu", True), variedade("raichu-alola"),
-                                       variedade("raichu-mega-x"), variedade("raichu-mega-y")]},
+    "eevee": especie("eevee", 133, "i", [variedade("eevee", True)], cadeia=67),
+    "raichu": especie("raichu", 26, "i", [variedade("raichu", True), variedade("raichu-alola"),
+                                          variedade("raichu-mega-x"), variedade("raichu-mega-y")], cadeia=10),
     # pikachu-alola-cap é o boné, não uma forma regional: "Pikachu-Alola" continua inválido
-    "pikachu": {"id": 25, "varieties": [variedade("pikachu", True), variedade("pikachu-alola-cap"),
-                                        variedade("pikachu-gmax")]},
-    "darmanitan": {"id": 555, "varieties": [variedade("darmanitan-standard", True),
-                                            variedade("darmanitan-zen"),
-                                            variedade("darmanitan-galar-standard"),
-                                            variedade("darmanitan-galar-zen")]},
-    "great-tusk": {"id": 984, "varieties": [variedade("great-tusk", True)]},
+    "pikachu": especie("pikachu", 25, "i", [variedade("pikachu", True), variedade("pikachu-alola-cap"),
+                                            variedade("pikachu-gmax")], cadeia=10),
+    "darmanitan": especie("darmanitan", 555, "v", [variedade("darmanitan-standard", True),
+                                                   variedade("darmanitan-zen"),
+                                                   variedade("darmanitan-galar-standard"),
+                                                   variedade("darmanitan-galar-zen")], cadeia=279),
+    "great-tusk": especie("great-tusk", 984, "ix", [variedade("great-tusk", True)], oficial="Great Tusk"),
+    "wyrdeer": especie("wyrdeer", 899, "viii", [variedade("wyrdeer", True)], cadeia=104,
+                       pokedexes=("national", "hisui")),
+    "mr-mime": especie("mr-mime", 122, "i", [variedade("mr-mime", True), variedade("mr-mime-galar")],
+                       oficial="Mr. Mime", cadeia=59),
 }
+
+TIPOS = {"eevee": ["normal"], "raichu": ["electric"], "raichu-alola": ["electric", "psychic"],
+         "pikachu": ["electric"], "darmanitan-standard": ["fire"],
+         "darmanitan-galar-standard": ["ice"], "great-tusk": ["ground", "fighting"],
+         "wyrdeer": ["normal", "psychic"], "mr-mime": ["psychic", "fairy"],
+         "mr-mime-galar": ["ice", "psychic"]}
+
+
+def etapa(nome, numero, *evolucoes):
+    return {"species": {"name": nome, "url": f"https://pokeapi.co/api/v2/pokemon-species/{numero}/"},
+            "evolution_details": [], "evolves_to": list(evolucoes)}
+
+
+CADEIAS = {"10": etapa("pichu", 172, etapa("pikachu", 25, etapa("raichu", 26))),
+           "67": etapa("eevee", 133), "279": etapa("darumaka", 554, etapa("darmanitan", 555)),
+           "104": etapa("stantler", 234, etapa("wyrdeer", 899)),
+           "59": etapa("mime-jr", 439, etapa("mr-mime", 122, etapa("mr-rime", 866)))}
 
 
 def resposta_http(status):
@@ -52,9 +84,14 @@ def pokeapi_falsa(recurso, nome):
     if recurso == "pokemon-species" and nome in ESPECIES:
         return ESPECIES[nome]
     if recurso == "pokemon":
-        for especie in ESPECIES.values():
-            if any(v["pokemon"]["name"] == nome for v in especie["varieties"]):
-                return {"name": nome}
+        for dados in ESPECIES.values():
+            if any(v["pokemon"]["name"] == nome for v in dados["varieties"]):
+                # Slots fora de ordem de propósito: o tipo 1 é o de slot 1
+                tipos = [{"slot": slot, "type": {"name": tipo}}
+                         for slot, tipo in enumerate(TIPOS.get(nome, ["normal"]), 1)]
+                return {"name": nome, "types": tipos[::-1]}
+    if recurso == "evolution-chain" and nome in CADEIAS:
+        return {"chain": CADEIAS[nome]}
     raise requests.HTTPError(response=resposta_http(404))
 
 
@@ -68,9 +105,13 @@ LISTA_NOMES = tuple((nome, numero, "".join(c for c in normalizar_nome(nome) if c
 class BaseTests(unittest.TestCase):
     def setUp(self):
         self.enterContext(redirect_stdout(StringIO()))
-        consultar_existencia.cache_clear()
-        self.addCleanup(consultar_existencia.cache_clear)
+        for cache in (consultar_existencia, buscar_dados_oficiais):
+            cache.cache_clear()
+            self.addCleanup(cache.cache_clear)
         self.api = self.enterContext(patch("jogo.consultar_api", side_effect=pokeapi_falsa))
+        # Tradução simulada: sem internet, e conta quantas vezes a descrição é traduzida
+        self.tradutor = self.enterContext(patch("jogo.GoogleTranslator"))
+        self.tradutor.return_value.translate.side_effect = lambda texto: "PT: " + texto
         self.lista = self.enterContext(patch("jogo.listar_nomes_api", return_value=LISTA_NOMES))
 
 
@@ -206,9 +247,12 @@ class EndpointsTests(EndpointsBase):
         self.assertEqual(self.csv.read_bytes(), original)
 
     def test_cadastro_de_forma_regional_valida(self):
-        resposta = self.cliente.post("/api/pokemons", json=self.dados("Alola Raichu", 26, tipo1="Elétrico"))
+        dados = self.dados("Alola Raichu", 26, tipo1="Elétrico", tipo2="Psíquico",
+                           geracao=7, regiao="Alola", estagio_evolucao=3)
+        resposta = self.cliente.post("/api/pokemons", json=dados)
         self.assertEqual(resposta.status_code, 201)
-        self.assertEqual(resposta.get_json()["nome"], "Alola Raichu")
+        # Gravado com o nome oficial
+        self.assertEqual(resposta.get_json()["nome"], "Raichu-Alola")
 
     def test_edicao_direta_no_endpoint_recusa_inexistentes(self):
         original = self.csv.read_bytes()
@@ -254,12 +298,119 @@ class EndpointsTests(EndpointsBase):
         self.assertEqual(self.csv.read_bytes(), original)
 
     def test_informacoes_diferencia_inexistente_de_conexao(self):
-        with patch.object(servidor, "buscar_informacoes", return_value={"numero_pokedex": 133}):
+        with patch.object(servidor, "buscar_dados_oficiais", return_value={"numero_pokedex": 133}):
             self.assertEqual(self.cliente.get("/api/informacoes?nome=Eevee").status_code, 200)
             self.assertEqual(self.cliente.get("/api/informacoes?nome=Pokemonzinho").status_code, 404)
             self.assertEqual(self.cliente.get("/api/informacoes?nome=Pikachu-Alola").status_code, 404)
             self.api.side_effect = requests.ConnectionError("sem internet")
             self.assertEqual(self.cliente.get("/api/informacoes?nome=Ditto").status_code, 503)
+
+
+class DadosOficiaisTests(BaseTests):
+    def test_preenchimento_completo_de_especie(self):
+        dados = buscar_dados_oficiais("eevee")
+        self.assertEqual(dados, {
+            "nome": "Eevee", "numero_pokedex": 133,
+            "foto": "https://play.pokemonshowdown.com/sprites/gen5ani/eevee.gif",
+            "foto_estatica": "https://play.pokemonshowdown.com/sprites/gen5/eevee.png",
+            "tipo1": "Normal", "tipo2": None, "geracao": 1, "regiao": "Kanto",
+            "estagio_evolucao": 1, "descricao": "PT: About eevee."})
+
+    def test_nome_oficial_tipos_e_estagio(self):
+        dados = buscar_dados_oficiais(normalizar_nome("Great-Tusk"))
+        self.assertEqual((dados["nome"], dados["tipo1"], dados["tipo2"]), ("Great Tusk", "Terrestre", "Lutador"))
+        self.assertEqual((dados["geracao"], dados["regiao"], dados["estagio_evolucao"]), (9, "Paldea", 1))
+        self.assertEqual(buscar_dados_oficiais("raichu")["estagio_evolucao"], 3)
+        self.assertEqual(buscar_dados_oficiais("darmanitan")["estagio_evolucao"], 2)
+
+    def test_formas_regionais_usam_a_geracao_da_variante(self):
+        raichu = buscar_dados_oficiais("raichu")
+        alola = buscar_dados_oficiais(normalizar_nome("Alola Raichu"))
+        self.assertEqual((raichu["geracao"], raichu["regiao"]), (1, "Kanto"))
+        self.assertEqual((alola["nome"], alola["numero_pokedex"]), ("Raichu-Alola", 26))
+        self.assertEqual((alola["geracao"], alola["regiao"]), (7, "Alola"))
+        self.assertEqual((alola["tipo1"], alola["tipo2"], alola["estagio_evolucao"]), ("Elétrico", "Psíquico", 3))
+        self.assertEqual(alola["foto"], "https://play.pokemonshowdown.com/sprites/gen5ani/raichu-alola.gif")
+        galar = buscar_dados_oficiais(normalizar_nome("Darmanitan-Galar"))
+        self.assertEqual((galar["nome"], galar["geracao"], galar["regiao"], galar["tipo1"]),
+                         ("Darmanitan-Galar", 8, "Galar", "Gelo"))
+        mime = buscar_dados_oficiais(normalizar_nome("Mr-Mime-Galar"))
+        self.assertEqual((mime["nome"], mime["geracao"], mime["estagio_evolucao"]), ("Mr. Mime-Galar", 8, 2))
+        self.assertEqual(mime["foto"], "https://play.pokemonshowdown.com/sprites/gen5ani/mrmime-galar.gif")
+
+    def test_especie_de_hisui(self):
+        dados = buscar_dados_oficiais("wyrdeer")
+        self.assertEqual((dados["geracao"], dados["regiao"], dados["estagio_evolucao"]), (8, "Hisui", 2))
+
+    def test_cache_evita_consultas_e_traducoes_repetidas(self):
+        buscar_dados_oficiais("raichu-alola")
+        chamadas, traducoes = self.api.call_count, self.tradutor.return_value.translate.call_count
+        buscar_dados_oficiais("raichu-alola")
+        self.assertEqual(self.api.call_count, chamadas)
+        self.assertEqual(self.tradutor.return_value.translate.call_count, traducoes)
+
+
+class PreenchimentoEndpointsTests(EndpointsBase):
+    def test_informacoes_devolve_todos_os_atributos(self):
+        resposta = self.cliente.get("/api/informacoes?nome=Alola Raichu")
+        self.assertEqual(resposta.status_code, 200)
+        dados = resposta.get_json()
+        self.assertEqual({chave: dados[chave] for chave in
+                          ["nome", "numero_pokedex", "tipo1", "tipo2", "geracao", "regiao", "estagio_evolucao"]},
+                         {"nome": "Raichu-Alola", "numero_pokedex": 26, "tipo1": "Elétrico", "tipo2": "Psíquico",
+                          "geracao": 7, "regiao": "Alola", "estagio_evolucao": 3})
+        self.assertTrue(dados["descricao"].startswith("PT: "))
+        self.assertIsNone(self.cliente.get("/api/informacoes?nome=Eevee").get_json()["tipo2"])
+
+    def test_salvar_apos_preencher_nao_consulta_de_novo(self):
+        self.cliente.get("/api/informacoes?nome=Eevee")
+        chamadas, traducoes = self.api.call_count, self.tradutor.return_value.translate.call_count
+        resposta = self.cliente.post("/api/pokemons", json=self.dados("Eevee", 133))
+        self.assertEqual(resposta.status_code, 201)
+        self.assertEqual(self.api.call_count, chamadas)
+        self.assertEqual(self.tradutor.return_value.translate.call_count, traducoes)
+
+    def test_atributos_manipulados_sao_recusados(self):
+        original = self.csv.read_bytes()
+        for campo, valor in [("tipo1", "Fogo"), ("tipo2", "Voador"), ("geracao", 2),
+                             ("regiao", "Johto"), ("estagio_evolucao", 2), ("geracao", "abc")]:
+            with self.subTest(campo=campo, valor=valor):
+                resposta = self.cliente.post("/api/pokemons", json=self.dados("Eevee", 133, **{campo: valor}))
+                self.assertEqual(resposta.status_code, 400)
+                self.assertIn("PokéAPI", resposta.get_json()["erro"])
+        # Forma regional com os dados da espécie original (1ª geração, Kanto)
+        resposta = self.cliente.post("/api/pokemons", json=self.dados(
+            "Raichu-Alola", 26, tipo1="Elétrico", tipo2="Psíquico", estagio_evolucao=3))
+        self.assertEqual(resposta.status_code, 400)
+        self.assertIn("geração", resposta.get_json()["erro"])
+        # Tipo secundário inexistente não pode ser apagado nem inventado
+        resposta = self.cliente.post("/api/pokemons", json=self.dados(
+            "Raichu-Alola", 26, tipo1="Elétrico", tipo2="", geracao=7, regiao="Alola", estagio_evolucao=3))
+        self.assertEqual(resposta.status_code, 400)
+        resposta = self.cliente.put("/api/pokemons/1?nome=Bulbasaur", json=self.dados("Eevee", 133, tipo1="Fogo"))
+        self.assertEqual(resposta.status_code, 400)
+        self.assertEqual(self.csv.read_bytes(), original)
+
+    def test_campos_ausentes_e_descricao_vem_dos_dados_oficiais(self):
+        resposta = self.cliente.post("/api/pokemons", json={
+            "nome": "alola raichu", "numero_pokedex": 26, "descricao": "Inventada."})
+        self.assertEqual(resposta.status_code, 201)
+        dados = resposta.get_json()
+        self.assertEqual((dados["nome"], dados["tipo1"], dados["tipo2"], dados["geracao"],
+                          dados["regiao"], dados["estagio_evolucao"]),
+                         ("Raichu-Alola", "Elétrico", "Psíquico", 7, "Alola", 3))
+        self.assertEqual(dados["descricao"], "PT: About raichu.")
+        self.assertEqual(dados["foto"], "https://play.pokemonshowdown.com/sprites/gen5ani/raichu-alola.gif")
+        # A duplicidade continua sendo do Catalogo, mesmo com outra grafia
+        self.assertEqual(self.cliente.post("/api/pokemons", json={
+            "nome": "Raichu Alola", "numero_pokedex": 26}).status_code, 409)
+
+    def test_edicao_atualiza_para_os_dados_oficiais(self):
+        resposta = self.cliente.put("/api/pokemons/38?nome=Ninetales-Alola", json={
+            "nome": "Raichu-Alola", "numero_pokedex": 26})
+        self.assertEqual(resposta.status_code, 200)
+        self.assertEqual(resposta.get_json()["geracao"], 7)
+        self.assertEqual(self.cliente.get("/api/pokemons/26?nome=Raichu-Alola").status_code, 200)
 
 
 class PaginacaoTests(EndpointsBase):

@@ -1967,6 +1967,44 @@ body.sem-rolagem {
     color: #8b0000;
 }
 
+/* Campos preenchidos pela PokéAPI: somente leitura, com o mesmo visual dos demais */
+.tela-verde .campo input[readonly],
+.tela-verde .campo textarea[readonly],
+.tela-verde .campo select:disabled {
+    color: #0b3d0b;
+    -webkit-text-fill-color: #0b3d0b;
+    opacity: 1;
+    cursor: default;
+    resize: none;
+}
+
+/* Prévia do cadastro: sprite e mensagem centralizados no espaço acima do card */
+#tela-previa > #sprite-preview {
+    margin-top: auto;
+}
+#tela-previa > #sprite-status {
+    margin-bottom: auto;
+}
+#tela-previa > #sprite-preview[hidden] + #sprite-status {
+    margin-top: auto;
+}
+
+/* Indicador de carregamento do preenchimento automático */
+.campo-info .aba-carregando {
+    display: inline-flex;
+    gap: 4px;
+    margin-right: 6px;
+    vertical-align: middle;
+}
+.campo-info .aba-carregando i {
+    width: 8px;
+    height: 8px;
+}
+.preenchendo .form-grade .campo:not(.campo-largo:first-child) {
+    opacity: 0.6;
+    transition: opacity 0.2s;
+}
+
 .campo-aviso {
     color: #8b0000;
     font-size: 0.75rem;

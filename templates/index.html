@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pokédex</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='19') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='21') }}">
 </head>
 <body data-somente-leitura="{{ 'true' if somente_leitura else 'false' }}">
 
@@ -159,12 +159,12 @@
                             </div>
                             <div class="campo">
                                 <label for="cad-numero">Nº da Pokédex *</label>
-                                <input type="number" id="cad-numero" name="numero_pokedex" min="1" required aria-describedby="numero-aviso">
+                                <input type="number" id="cad-numero" name="numero_pokedex" min="1" required readonly aria-describedby="numero-aviso">
                                 <small id="numero-aviso" class="campo-aviso" aria-live="polite"></small>
                             </div>
                             <div class="campo">
                                 <label for="cad-estagio">Estágio de evolução *</label>
-                                <select id="cad-estagio" name="estagio_evolucao">
+                                <select id="cad-estagio" name="estagio_evolucao" disabled>
                                     <option value="1">1</option>
                                     <option value="2">2</option>
                                     <option value="3">3</option>
@@ -172,28 +172,28 @@
                             </div>
                             <div class="campo">
                                 <label for="cad-tipo1">Tipo 1 *</label>
-                                <select id="cad-tipo1" name="tipo1" required></select>
+                                <select id="cad-tipo1" name="tipo1" required disabled></select>
                             </div>
                             <div class="campo">
                                 <label for="cad-tipo2">Tipo 2</label>
-                                <select id="cad-tipo2" name="tipo2">
+                                <select id="cad-tipo2" name="tipo2" disabled>
                                     <option value="">Nenhum</option>
                                 </select>
                             </div>
                             <div class="campo">
                                 <label for="cad-geracao">Geração *</label>
-                                <select id="cad-geracao" name="geracao"></select>
+                                <select id="cad-geracao" name="geracao" disabled></select>
                             </div>
                             <div class="campo">
                                 <label for="cad-regiao">Região *</label>
-                                <select id="cad-regiao" name="regiao"></select>
+                                <select id="cad-regiao" name="regiao" disabled></select>
                             </div>
                             <div class="campo campo-largo">
                                 <label for="cad-descricao">Descrição</label>
-                                <textarea id="cad-descricao" name="descricao" rows="3" placeholder="Preenchida automaticamente pelo nome."></textarea>
+                                <textarea id="cad-descricao" name="descricao" rows="3" readonly placeholder="Preenchida automaticamente pelo nome."></textarea>
                             </div>
                         </div>
-                        <p class="form-dica">A imagem, o número da Pokédex e a descrição são buscados automaticamente pelo nome. Os outros dados são manuais. Campos com * são obrigatórios.</p>
+                        <p class="form-dica">Escolha o Pokémon pelo nome: a imagem e os demais dados são preenchidos automaticamente pela PokéAPI e não podem ser alterados.</p>
                         <p id="form-erro" class="form-erro" hidden></p>
                     </div>
                     <div class="form-botoes">
@@ -359,6 +359,6 @@
 
     <div id="aviso" class="aviso" hidden></div>
 
-    <script src="{{ url_for('static', filename='script.js', v='19') }}"></script>
+    <script src="{{ url_for('static', filename='script.js', v='21') }}"></script>
 </body>
 </html>

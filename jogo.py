@@ -387,6 +387,69 @@ def buscar_habilidades(nome, forma=None):
             for habilidade in dados["abilities"]]
 
 
+REGIOES = {1: "Kanto", 2: "Johto", 3: "Hoenn", 4: "Sinnoh", 5: "Unova",
+           6: "Kalos", 7: "Alola", 8: "Galar", 9: "Paldea"}
+
+# Formas regionais: geração em que a variante apareceu e sua região
+# (ex.: Raichu é da 1ª geração, mas Raichu-Alola só surgiu na 7ª).
+FORMAS_REGIONAIS = {"alola": (7, "Alola"), "galar": (8, "Galar"),
+                    "hisui": (8, "Hisui"), "paldea": (9, "Paldea")}
+
+GERACOES_ROMANAS = {"i": 1, "ii": 2, "iii": 3, "iv": 4, "v": 5,
+                    "vi": 6, "vii": 7, "viii": 8, "ix": 9, "x": 10}
+
+
+# Posição da espécie na cadeia evolutiva (1 = forma inicial).
+def calcular_estagio(etapa, especie, estagio=1):
+    if etapa["nome"] == especie:
+        return estagio
+    for evolucao in etapa["evolucoes"]:
+        encontrado = calcular_estagio(evolucao, especie, estagio + 1)
+        if encontrado:
+            return encontrado
+    return None
+
+
+# Todos os atributos do cadastro a partir da PokéAPI, para o preenchimento automático
+# do formulário e para a validação do back-end. Reaproveita o cache de consultar_api;
+# o resultado (com a descrição traduzida) também fica guardado para o momento de salvar.
+# Recebe o nome já normalizado e validado por validar_pokemon_api.
+@lru_cache(maxsize=256)
+def buscar_dados_oficiais(nome):
+    especie = consultar_api("pokemon-species", nome_especie_api(nome))
+    forma = buscar_dados_forma(nome)
+
+    nome_oficial = especie["name"].title()
+    for traducao in especie["names"]:
+        if traducao["language"]["name"] == "en":
+            nome_oficial = traducao["name"]
+            break
+
+    tipos = [TIPOS_API.get(tipo["type"]["name"], tipo["type"]["name"].title())
+             for tipo in sorted(forma["types"], key=lambda tipo: tipo["slot"])]
+
+    geracao = GERACOES_ROMANAS[especie["generation"]["name"].split("-")[-1]]
+    regiao = REGIOES.get(geracao, "Desconhecida")
+    pokedexes = {item["pokedex"]["name"] for item in especie["pokedex_numbers"]}
+    # Espécies novas de Legends: Arceus são da 8ª geração, mas da região de Hisui
+    if geracao == 8 and "hisui" in pokedexes and not pokedexes & {"galar", "isle-of-armor", "crown-tundra"}:
+        regiao = "Hisui"
+
+    for sufixo, (geracao_forma, regiao_forma) in FORMAS_REGIONAIS.items():
+        if nome.endswith("-" + sufixo):
+            nome_oficial += "-" + regiao_forma
+            geracao, regiao = geracao_forma, regiao_forma
+
+    cadeia = buscar_evolucoes(nome)
+    estagio = (calcular_estagio(cadeia, especie["name"]) if cadeia else None) or 1
+
+    return {"nome": nome_oficial, "numero_pokedex": especie["id"],
+            "foto": buscar_foto(nome_oficial), "foto_estatica": buscar_foto(nome_oficial, False, False),
+            "tipo1": tipos[0], "tipo2": tipos[1] if len(tipos) > 1 else None,
+            "geracao": geracao, "regiao": regiao, "estagio_evolucao": estagio,
+            "descricao": buscar_informacoes(nome)["descricao"]}
+
+
 class Jogo:
     def __init__(self, nome, tipo1, tipo2, geracao, foto, numero_pokedex, estagio_evolucao, regiao, descricao="Descrição não disponível."):
         self._nome = self._validar_string(nome, "nome").title()

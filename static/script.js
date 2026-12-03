@@ -10,6 +10,8 @@ const REGIOES = {
     1: "Kanto", 2: "Johto", 3: "Hoenn", 4: "Sinnoh", 5: "Unova",
     6: "Kalos", 7: "Alola", 8: "Galar", 9: "Paldea"
 };
+// Hisui (Legends: Arceus) também é da 8ª geração, como Galar
+const REGIOES_EXTRAS = { 8: ["Hisui"] };
 
 // Cor de fundo e cor do texto de cada tipo (chave sem acento).
 // Tons escolhidos para que tipos parecidos não se confundam: cada um tem matiz
@@ -454,9 +456,12 @@ const previaDetalhe = document.getElementById("previa-detalhe");
 const previaTipos = document.getElementById("previa-tipos");
 const cadDescricao = document.getElementById("cad-descricao");
 const infoStatus = document.getElementById("info-status");
+const formGrade = formCadastro.querySelector(".form-grade");
 let buscaSprite = 0;
 let timerSprite;
 let buscaInfo = 0;
+let dadosOficiais = null; // atributos da PokéAPI do Pokémon escolhido (somente leitura no formulário)
+let preenchendo = false;
 let modoSprite = "nome"; // "nome", "numero" ou "atual" (foto já salva, na edição)
 let pokemonEditando = null; // variação sendo editada (null = cadastro novo)
 
@@ -472,6 +477,7 @@ function urlPorNumero(numero) {
 function limparSprite() {
     buscaSprite++;
     buscaInfo++;
+    indicarCarregamento(false);
     infoStatus.textContent = "";
     clearTimeout(timerSprite);
     spriteReserva = "";
@@ -486,9 +492,12 @@ function limparSprite() {
 
 // Na edição, se o nome continua o do cadastro, o servidor mantém a foto
 // salva; então a prévia mostra essa mesma foto.
+function chaveNome(nome) {
+    return normalizar(nome).replace(/[^a-z0-9]/g, "");
+}
+
 function mantemFotoAtual() {
-    return Boolean(pokemonEditando)
-        && cadNome.value.trim().toLowerCase() === pokemonEditando.nome.toLowerCase();
+    return Boolean(pokemonEditando) && chaveNome(cadNome.value) === chaveNome(pokemonEditando.nome);
 }
 
 // PNG estático (gen5) tentado uma única vez quando o GIF não carregar
@@ -503,75 +512,102 @@ function mostrarFotoAtual() {
     spritePreview.src = pokemonEditando.foto;
 }
 
-async function visualizarSprite() {
-    const nome = cadNome.value.trim();
-    if (nome && mantemFotoAtual()) {
+// Sprite (buscar_foto) que veio junto com os dados oficiais; sem nova consulta
+function visualizarSprite() {
+    if (cadNome.value.trim() && mantemFotoAtual()) {
         mostrarFotoAtual();
         return;
     }
-    const id = ++buscaSprite;
-    if (!nome) return;
+    buscaSprite++;
+    if (!dadosOficiais) return;
     modoSprite = "nome";
     definirEstado("buscando");
     spriteStatus.textContent = "Buscando imagem...";
-    try {
-        const resposta = await fetch("/api/sprite?" + new URLSearchParams({nome}));
-        const dados = await resposta.json();
-        if (id !== buscaSprite || modal.hidden) return;
-        if (!resposta.ok) {
-            definirEstado("erro");
-            spriteStatus.textContent = dados.erro;
-            alternativa.hidden = false;
-            return;
-        }
-        // A confirmação só aparece quando a imagem realmente carregar (evento "load")
-        spriteReserva = dados.foto_estatica || "";
-        spritePreview.src = dados.foto;
-    } catch {
-        if (id === buscaSprite) {
-            definirEstado("erro");
-            spriteStatus.textContent = "Não foi possível conectar ao servidor local.";
-        }
+    // A confirmação só aparece quando a imagem realmente carregar (evento "load")
+    spriteReserva = dadosOficiais.foto_estatica || "";
+    spritePreview.src = dadosOficiais.foto;
+}
+
+// Indicador de carregamento do preenchimento automático (mesmos LEDs das abas de batalha)
+function indicarCarregamento(ativo) {
+    preenchendo = ativo;
+    formGrade.setAttribute("aria-busy", String(ativo));
+    formCadastro.classList.toggle("preenchendo", ativo);
+    if (ativo) {
+        infoStatus.innerHTML = '<span class="aba-carregando" aria-hidden="true"><i></i><i></i><i></i></span>'
+            + "Buscando os dados na PokéAPI...";
     }
 }
 
-// Número nacional e descrição pelo nome (buscar_informacoes do jogo.py, via /api/informacoes)
-async function buscarInformacoes() {
+// Campos que vêm da PokéAPI: ficam vazios até um Pokémon válido ser escolhido
+function limparDadosOficiais() {
+    dadosOficiais = null;
+    cadNumero.value = "";
+    for (const select of [cadTipo1, cadTipo2, cadGeracao, cadRegiao, cadEstagio]) select.value = "";
+    cadDescricao.value = "";
+}
+
+function aplicarDadosOficiais(dados) {
+    dadosOficiais = dados;
+    cadNome.value = dados.nome;
+    cadNumero.value = dados.numero_pokedex;
+    selecionarValor(cadTipo1, dados.tipo1);
+    selecionarValor(cadTipo2, dados.tipo2 || "");
+    selecionarValor(cadGeracao, dados.geracao);
+    selecionarValor(cadRegiao, dados.regiao);
+    selecionarValor(cadEstagio, dados.estagio_evolucao);
+    cadDescricao.value = dados.descricao;
+    sincronizarTipos();
+}
+
+// Preenchimento automático em uma única consulta (buscar_dados_oficiais do jogo.py, via
+// /api/informacoes): nome oficial, número, sprite, tipos, geração, região, estágio e descrição.
+async function preencherAutomaticamente() {
     const nome = cadNome.value.trim();
     const id = ++buscaInfo;
     if (!nome) return;
-    infoStatus.textContent = "Buscando número e descrição...";
+    buscaSprite++;
+    indicarCarregamento(true);
+    definirEstado("buscando");
+    spriteStatus.textContent = "Buscando os dados do Pokémon...";
     try {
         const resposta = await fetch("/api/informacoes?" + new URLSearchParams({nome}));
         const dados = await resposta.json();
         if (id !== buscaInfo || modal.hidden) return;
+        indicarCarregamento(false);
         if (!resposta.ok) {
             // 404: o Pokémon (ou a forma regional) não existe e não poderá ser salvo.
-            // 503: falha de conexão; o servidor valida de novo ao salvar.
+            // 503: falha de conexão; basta escolher o Pokémon de novo ou tentar salvar.
+            definirEstado("erro");
+            spriteStatus.textContent = resposta.status === 404
+                ? "Pokémon não encontrado."
+                : "Não foi possível buscar os dados.";
             infoStatus.textContent = resposta.status === 404
                 ? dados.erro
-                : `${dados.erro} O nome será validado novamente ao salvar.`;
+                : `${dados.erro} Tente novamente em instantes.`;
             return;
         }
-        cadNumero.value = dados.numero_pokedex;
-        cadDescricao.value = dados.descricao;
-        infoStatus.textContent = "Número e descrição preenchidos automaticamente.";
+        aplicarDadosOficiais(dados);
+        infoStatus.textContent = "Dados preenchidos automaticamente pela PokéAPI.";
         if (usarNumero.checked) visualizarAlternativa();
+        else visualizarSprite();
         atualizarPrevia();
         agendarVerificacaoNumero();
     } catch {
-        if (id === buscaInfo) infoStatus.textContent = "Não foi possível conectar ao servidor local.";
+        if (id !== buscaInfo) return;
+        indicarCarregamento(false);
+        definirEstado("erro");
+        spriteStatus.textContent = "Não foi possível buscar os dados.";
+        infoStatus.textContent = "Não foi possível conectar ao servidor local.";
     }
 }
 
 cadNome.addEventListener("input", () => {
     limparSprite();
+    limparDadosOficiais();
     agendarVerificacaoNumero();
     if (cadNome.value.trim()) {
-        timerSprite = setTimeout(() => {
-            visualizarSprite();
-            buscarInformacoes();
-        }, 450);
+        timerSprite = setTimeout(preencherAutomaticamente, 450);
     }
 });
 
@@ -649,19 +685,17 @@ async function carregarSugestoes(termo) {
     }
 }
 
-// Preenche número, sprite (buscar_foto) e descrição (buscar_informacoes), como na digitação
+// Escolher a sugestão preenche todo o formulário de uma vez (preencherAutomaticamente)
 function escolherSugestao(indice) {
     const sugestao = sugestoes[indice];
     if (!sugestao) return;
     fecharSugestoes();
     cadNome.value = sugestao.nome;
     limparSprite();
+    limparDadosOficiais();
     cadNumero.value = sugestao.numero_pokedex;
-    if (usarNumero.checked) visualizarAlternativa();
-    visualizarSprite();
-    buscarInformacoes();
     atualizarPrevia();
-    agendarVerificacaoNumero();
+    preencherAutomaticamente();
 }
 
 cadNome.addEventListener("input", () => {
@@ -714,7 +748,7 @@ listaSugestoes.addEventListener("click", (evento) => {
 
 function visualizarAlternativa() {
     if (!usarNumero.checked) {
-        // Volta a buscar pelo nome
+        // Volta ao sprite pelo nome
         spritePreview.hidden = true;
         visualizarSprite();
         return;
@@ -772,8 +806,9 @@ function atualizarPrevia() {
     previaNumero.textContent = cadNumero.value && Number.isInteger(numero) && numero > 0
         ? formatarNumero(numero)
         : "Nº ????";
-    previaDetalhe.textContent =
-        `${cadRegiao.value} · Geração ${cadGeracao.value} · Estágio ${cadEstagio.value}`;
+    previaDetalhe.textContent = cadGeracao.value
+        ? `${cadRegiao.value} · Geração ${cadGeracao.value} · Estágio ${cadEstagio.value}`
+        : "";
     let tipos = cadTipo1.value ? criarTipo(cadTipo1.value) : "";
     if (cadTipo2.value) tipos += criarTipo(cadTipo2.value);
     previaTipos.innerHTML = tipos;
@@ -836,14 +871,29 @@ async function cadastrarPokemon(evento) {
     evento.preventDefault();
     formErro.hidden = true;
 
-    if (cadNumero.getAttribute("aria-invalid") === "true") {
-        formErro.textContent = `Escolha outro número: ${numeroAviso.textContent}`;
+    // Os atributos só podem ser salvos depois do preenchimento automático pela PokéAPI
+    if (!dadosOficiais) {
+        formErro.textContent = preenchendo
+            ? "Aguarde: os dados do Pokémon ainda estão sendo carregados."
+            : "Escolha um Pokémon válido pelo nome para preencher os dados automaticamente.";
         formErro.hidden = false;
-        cadNumero.focus();
+        if (!preenchendo && cadNome.value.trim()) preencherAutomaticamente();
+        cadNome.focus();
         return;
     }
 
+    if (cadNumero.getAttribute("aria-invalid") === "true") {
+        formErro.textContent = `Escolha outro Pokémon: ${numeroAviso.textContent}`;
+        formErro.hidden = false;
+        cadNome.focus();
+        return;
+    }
+
+    // Os selects somente leitura (desabilitados) não entram no FormData
     const dados = Object.fromEntries(new FormData(formCadastro));
+    for (const select of [cadTipo1, cadTipo2, cadGeracao, cadRegiao, cadEstagio]) {
+        dados[select.name] = select.value;
+    }
     dados.usar_numero = usarNumero.checked;
 
     const editando = pokemonEditando;
@@ -866,7 +916,7 @@ async function cadastrarPokemon(evento) {
             if ([503, 504].includes(resposta.status)) alternativa.hidden = false;
             if (resposta.status === 409 && !editando) {
                 marcarNumero("Esse Pokémon já está cadastrado.");
-                cadNumero.focus();
+                cadNome.focus();
             }
             formErro.textContent = resultado.erro;
             formErro.hidden = false;
@@ -1243,6 +1293,8 @@ function preencherFormulario(pokemon) {
     } else {
         mostrarFotoAtual();
     }
+    // Confere os atributos salvos com os dados oficiais atuais da PokéAPI
+    preencherAutomaticamente();
 }
 
 function abrirModal(pokemon = null) {
@@ -1250,7 +1302,7 @@ function abrirModal(pokemon = null) {
     fecharSugestoes();
     limparSprite();
     pokemonEditando = pokemon;
-    cadRegiao.value = REGIOES[1];
+    limparDadosOficiais();
     formErro.hidden = true;
     clearTimeout(timerNumero);
     buscaNumero++;
@@ -2440,7 +2492,8 @@ const RENDERIZAR_SECOES = {
 // ---------- Inicialização ----------
 const opcoesTipos = TIPOS.map((tipo) => [tipo, tipo]);
 const opcoesGeracoes = Object.keys(REGIOES).map((geracao) => [geracao, `Geração ${geracao}`]);
-const opcoesRegioes = Object.values(REGIOES).map((regiao) => [regiao, regiao]);
+const opcoesRegioes = Object.entries(REGIOES).flatMap(([geracao, regiao]) =>
+    [regiao, ...(REGIOES_EXTRAS[geracao] || [])].map((nome) => [nome, nome]));
 
 criarAtalhosTipos();
 criarOpcoes(filtroGeracao, opcoesGeracoes);
@@ -2458,17 +2511,11 @@ for (const opcao of filtroGeracao.options) {
 }
 for (const opcao of filtroRegiao.options) {
     if (!opcao.value) continue;
-    const geracao = Object.keys(REGIOES).find((g) => REGIOES[g] === opcao.value);
+    const geracao = Object.keys(REGIOES).find((g) =>
+        REGIOES[g] === opcao.value || (REGIOES_EXTRAS[g] || []).includes(opcao.value));
     opcao.dataset.detalhe = `${geracao}ª geração`;
 }
 document.querySelectorAll(".dropdown").forEach(criarDropdown);
-
-// Ao escolher a geração no cadastro, a região correspondente é sugerida
-cadGeracao.addEventListener("change", (evento) => {
-    cadRegiao.value = REGIOES[evento.target.value];
-    atualizarPrevia();
-    agendarVerificacaoNumero();
-});
 
 // Debounce: a busca no catálogo inteiro só é enviada após uma pausa na digitação
 let esperaDigitacao;

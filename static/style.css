@@ -3194,17 +3194,30 @@ body.sem-rolagem {
     transform: translateY(-1px);
     box-shadow: 0 3px 0 rgba(11, 61, 11, 0.45);
 }
-/* Ícone do tipo: identifica pela forma, não só pela cor */
+/* Ícone do tipo num círculo branco, na cor do tipo (como um emblema) */
 .tipo-efetividade-icone {
     flex-shrink: 0;
-    width: 16px;
-    height: 16px;
+    box-sizing: content-box;
+    width: 14px;
+    height: 14px;
+    padding: 3px;
+    border-radius: 50%;
+    background: #fff;
+    color: var(--tipo-fundo);
+    --cor: #fff;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12);
 }
 .tipo-efetividade-nome {
     flex: 1;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    font-size: 0.86rem;
+    letter-spacing: 0.3px;
+}
+/* Texto branco ganha um contorno sutil para ficar nítido sobre cores médias */
+.tipo-efetividade.texto-claro .tipo-efetividade-nome {
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
 }
 .tipo-efetividade b {
     flex-shrink: 0;

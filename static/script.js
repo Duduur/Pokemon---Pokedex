@@ -1904,10 +1904,18 @@ function classeMultiplicador(valor) {
     return "mult-1";
 }
 
+// Efetividade: mesmas cores vibrantes dos botões de filtro. Texto branco só onde
+// o contraste é bom; nos tipos claros o texto fica escuro.
+const TIPOS_TEXTO_CLARO = new Set(["agua", "lutador", "veneno", "psiquico", "pedra",
+                                   "fantasma", "dragao", "sombrio", "aco"]);
+
 function criarTipoEfetividade(tipo, valor) {
-    const [fundo, texto] = CORES_TIPOS[normalizar(tipo)] || ["#a4acaf", "#212121"];
-    const icone = ICONES_TIPOS[normalizar(tipo)] || "";
-    return `<span class="tipo tipo-efetividade ${classeMultiplicador(valor)}" style="--tipo-fundo:${fundo};--tipo-texto:${texto};--cor:${fundo}">
+    const chave = normalizar(tipo);
+    const fundo = CORES_FILTRO[chave] || "#a4acaf";
+    const claro = TIPOS_TEXTO_CLARO.has(chave);
+    const texto = claro ? "#fff" : "#1b1b1b";
+    const icone = ICONES_TIPOS[chave] || "";
+    return `<span class="tipo tipo-efetividade ${classeMultiplicador(valor)}${claro ? " texto-claro" : ""}" style="--tipo-fundo:${fundo};--tipo-texto:${texto};--cor:${fundo}">
         ${icone ? `<svg class="tipo-efetividade-icone" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${icone}</svg>` : ""}
         <span class="tipo-efetividade-nome">${escapar(tipo)}</span><b>${formatarMultiplicador(valor)}</b></span>`;
 }

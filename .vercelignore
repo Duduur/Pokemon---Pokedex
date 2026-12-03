@@ -37,3 +37,8 @@ coverage.xml
 *.bak
 build/
 dist/
+.vercel/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

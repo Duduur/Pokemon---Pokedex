@@ -3114,6 +3114,18 @@ body.sem-rolagem {
 .efetividade-grupo.vazio-grupo .aba-vazio {
     border-style: dashed;
 }
+
+/* Cor de cada grupo no ícone do cabeçalho e no resumo:
+   vermelho = fraquezas, azul = resistências, cinza = imunidades */
+.grupo-fraquezas .efetividade-icone { background: #b3261e; color: #fff; }
+.grupo-resistencias .efetividade-icone { background: #1f5fbf; color: #fff; }
+.grupo-imunidades .efetividade-icone { background: #55605a; color: #fff; }
+.efetividade-resumo .resumo-fraquezas { border-left: 6px solid #b3261e; }
+.efetividade-resumo .resumo-resistencias { border-left: 6px solid #1f5fbf; }
+.efetividade-resumo .resumo-imunidades { border-left: 6px solid #55605a; }
+.efetividade-resumo .resumo-fraquezas b { color: #b3261e; }
+.efetividade-resumo .resumo-resistencias b { color: #1f5fbf; }
+.efetividade-resumo .resumo-imunidades b { color: #55605a; }
 .efetividade-grupo.vazio-grupo .efetividade-cabecalho {
     opacity: 0.7;
 }
@@ -3126,16 +3138,32 @@ body.sem-rolagem {
     justify-content: space-between;
     gap: 6px;
     min-width: 0;
-    padding: 3px 3px 3px 9px;
+    padding: 3px 3px 3px 6px;
     border: 2px solid #0b3d0b;
     border-radius: 4px;
-    background: var(--tipo-fundo);
+    /* Brilho no topo e sombra na base: relevo leve sem mudar a cor do tipo */
+    background:
+        linear-gradient(rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 55%, rgba(0, 0, 0, 0.08)),
+        var(--tipo-fundo);
+    box-shadow: 0 2px 0 rgba(11, 61, 11, 0.35);
     color: var(--tipo-texto);
     font-family: Consolas, "Courier New", monospace;
     font-weight: 700;
     text-shadow: none;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.tipo-efetividade:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 3px 0 rgba(11, 61, 11, 0.45);
+}
+/* Ícone do tipo: identifica pela forma, não só pela cor */
+.tipo-efetividade-icone {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
 }
 .tipo-efetividade-nome {
+    flex: 1;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;

@@ -11,26 +11,29 @@ const REGIOES = {
     6: "Kalos", 7: "Alola", 8: "Galar", 9: "Paldea"
 };
 
-// Cor de fundo e cor do texto de cada tipo (chave sem acento)
+// Cor de fundo e cor do texto de cada tipo (chave sem acento).
+// Tons escolhidos para que tipos parecidos não se confundam: cada um tem matiz
+// e/ou luminosidade próprios (ex.: Gelo ciano-claro × Voador lavanda,
+// Terrestre areia × Pedra marrom, Fogo laranja × Lutador vermelho × Dragão índigo).
 const CORES_TIPOS = {
-    normal: ["#a4acaf", "#212121"],
-    fogo: ["#fd7d24", "#fff"],
-    agua: ["#4592c4", "#fff"],
-    planta: ["#9bcc50", "#212121"],
-    eletrico: ["#eed535", "#212121"],
-    gelo: ["#51c4e7", "#212121"],
-    lutador: ["#d56723", "#fff"],
-    veneno: ["#b97fc9", "#fff"],
-    terrestre: ["#ab9842", "#fff"],
-    voador: ["#3dc7ef", "#212121"],
-    psiquico: ["#f366b9", "#fff"],
-    inseto: ["#729f3f", "#fff"],
-    pedra: ["#a38c21", "#fff"],
-    fantasma: ["#7b62a3", "#fff"],
-    dragao: ["#f16e57", "#fff"],
-    sombrio: ["#707070", "#fff"],
-    aco: ["#9eb7b8", "#212121"],
-    fada: ["#fdb9e9", "#212121"]
+    normal: ["#cbbf9c", "#212121"],
+    fogo: ["#f2782c", "#212121"],
+    agua: ["#2a6fd6", "#fff"],
+    planta: ["#4fb83a", "#212121"],
+    eletrico: ["#f5d222", "#212121"],
+    gelo: ["#9ce5e8", "#212121"],
+    lutador: ["#b8262b", "#fff"],
+    veneno: ["#a13fc4", "#fff"],
+    terrestre: ["#d9a95f", "#212121"],
+    voador: ["#aea4f2", "#212121"],
+    psiquico: ["#d92f6c", "#fff"],
+    inseto: ["#a6b51e", "#212121"],
+    pedra: ["#7f5f36", "#fff"],
+    fantasma: ["#5c3f72", "#fff"],
+    dragao: ["#3a2fb8", "#fff"],
+    sombrio: ["#3a3333", "#fff"],
+    aco: ["#8aa6bf", "#212121"],
+    fada: ["#f7b3de", "#212121"]
 };
 
 // Cores vibrantes usadas só nos botões do filtro por tipo
@@ -1851,7 +1854,9 @@ function classeMultiplicador(valor) {
 
 function criarTipoEfetividade(tipo, valor) {
     const [fundo, texto] = CORES_TIPOS[normalizar(tipo)] || ["#a4acaf", "#212121"];
-    return `<span class="tipo tipo-efetividade ${classeMultiplicador(valor)}" style="--tipo-fundo:${fundo};--tipo-texto:${texto}">
+    const icone = ICONES_TIPOS[normalizar(tipo)] || "";
+    return `<span class="tipo tipo-efetividade ${classeMultiplicador(valor)}" style="--tipo-fundo:${fundo};--tipo-texto:${texto};--cor:${fundo}">
+        ${icone ? `<svg class="tipo-efetividade-icone" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${icone}</svg>` : ""}
         <span class="tipo-efetividade-nome">${escapar(tipo)}</span><b>${formatarMultiplicador(valor)}</b></span>`;
 }
 

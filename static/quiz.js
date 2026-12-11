@@ -46,17 +46,15 @@ let modoSilhueta = false;       // "Silhuetas": todos os quadros ainda não nome
 let modoVirgula = false;        // botão ",": cada "," mostra a sombra de um quadro oculto ao acaso
 let silhuetasVirgula = new Set(); // posições com a sombra mostrada pela "," (até desligar ou trocar de desafio)
 
-// Modo por tipo: um tipo por vez, só com as espécies do desafio (Megas, Gigantamax e formas
-// regionais ficam de fora). Cada espécie ganha um quadro em cada um dos seus tipos; nomear
-// revela todos, então um Pokémon de dois tipos não é cobrado de novo no segundo.
+// Modo por tipo: sorteia um tipo; a pessoa nomeia um Pokémon dele que ainda falta no desafio e
+// outro tipo é sorteado. Vale qualquer quadro do desafio (o nome só revela os quadros do tipo
+// pedido: com Gelo, "Vulpix" revela a de Alola e deixa a de Kanto para quando vier Fogo).
 const ORDEM_TIPOS = [...botoesTipo].map((botao) => botao.dataset.valor); // ordem fixa (TIPOS_API)
 const CHAVE_SESSAO = "pokequiz-modo-tipo"; // estado no sessionStorage: nada vai para o servidor
 let porTipo = false;
 let quadrosDesafio = [];        // quadros como vieram de /api/quiz
-let filaTipos = [];             // tipos com Pokémon faltando; o primeiro é o tipo atual
-let tipoAtual = null;
-let especiesAcertadas = new Set(); // chaves nomeadas (um Pokémon de dois tipos conta uma vez)
-let totalEspecies = 0;
+let tiposQuadro = [];           // tipos de cada quadro (Set), na ordem de "quadros"
+let tipoAtual = null;           // tipo sorteado que a pessoa tem que nomear
 let avisoTipo = false;          // o status mostra "Esse Pokémon não é do tipo..."
 let carregando = false;
 let partidaSalva = null;        // partida do modo por tipo a retomar (mesma aba, depois de recarregar)
@@ -136,7 +134,11 @@ function chaveResposta(texto) {
 
 // ---------- Escolha do desafio ----------
 for (const botao of botoesTipo) {
-    botao.style.setProperty("--cor", CORES_FILTRO[normalizar(botao.dataset.valor)]);
+    const chave = normalizar(botao.dataset.valor);
+    botao.style.setProperty("--cor", CORES_FILTRO[chave]);
+    // Ícone do tipo (mesmos PNGs da Pokédex, em static/img/tipos)
+    botao.insertAdjacentHTML("afterbegin",
+        `<img class="quiz-opcao-icone" src="/static/img/tipos/${chave}.png" alt="" aria-hidden="true">`);
 }
 
 function atualizarBotoesModo() {
@@ -149,6 +151,8 @@ function atualizarBotoesModo() {
         botao.setAttribute("aria-pressed", String(modo === "tipo" && botao.dataset.valor === valor));
     }
     areaTipos.hidden = modo !== "tipo";
+    botaoPorTipo.hidden = modo === "tipo";
+    aplicarTemaTipo();
 }
 
 function partidaEmAndamento() {
@@ -169,6 +173,11 @@ function trocarDesafio(novoModo, novoValor = "") {
     modo = novoModo;
     valor = novoValor;
     partidaSalva = null;
+    // Escolhendo um tipo lá em cima, o modo por tipo não faz sentido: desliga e some
+    if (modo === "tipo" && porTipo) {
+        porTipo = false;
+        marcarChave(botaoPorTipo, false);
+    }
     atualizarBotoesModo();
     carregarDesafio();
 }
@@ -210,31 +219,17 @@ async function carregarDesafio() {
     prepararPartida();
 }
 
-// Monta a partida com os quadros já carregados: normal ou, com o modo por tipo, um quadro
-// por (tipo, espécie). Também usada ao ligar e desligar o modo, sem buscar de novo.
+// Monta a partida com os quadros já carregados. Também usada ao ligar e desligar o modo por
+// tipo, sem buscar de novo.
 function prepararPartida() {
     pararRelogio();
-    let aviso = "";
     quadros = quadrosDesafio;
-    if (porTipo) {
-        const porTipoQuadros = quadrosPorTipo(quadrosDesafio);
-        if (porTipoQuadros.length) {
-            quadros = porTipoQuadros;
-        } else {
-            porTipo = false;
-            marcarChave(botaoPorTipo, false);
-            aviso = "O modo por tipo usa as espécies: neste desafio não há nenhuma (Megas, Gigantamax " +
-                    "e formas regionais ficam de fora). Ele foi desligado.";
-        }
-    }
-
     montarTela();
     if (porTipo) {
-        iniciarFilaTipos();
         retomarPartidaSalva();
+        if (!tipoAtual) sortearTipo();
     }
     partidaSalva = null;
-    mostrarSecoesDoTipo();
     atualizarPlacar();
     salvarSessao();
 
@@ -242,24 +237,16 @@ function prepararPartida() {
     botaoDesistir.disabled = false;
     campoResposta.value = "";
     campoResposta.focus({ preventScroll: true });
-    if (aviso) mostrarStatus(aviso, "erro");
-    else if (porTipo && especiesAcertadas.size) mostrarStatus(`Partida retomada. Tipo atual: ${tipoAtual}.`);
-    else if (porTipo) mostrarStatus(`Modo por tipo: nomeie os Pokémon do tipo ${tipoAtual}. O tempo começa na primeira letra.`);
+    if (porTipo && acertados.size) mostrarStatus(`Partida retomada. ${pedidoDoTipo()}`);
+    else if (porTipo) mostrarStatus(`${pedidoDoTipo()} O tempo começa na primeira letra.`);
     else mostrarStatus("Digite o nome de um Pokémon para começar. O tempo começa na primeira letra.");
 }
 
-// Um quadro por tipo de cada espécie, na ordem de ORDEM_TIPOS. As formas que se alternam
-// no quadro são só as que também têm aquele tipo (ex.: Rotom-Wash fica no Elétrico).
-function quadrosPorTipo(lista) {
-    const especies = lista.filter((quadro) => quadro.formas[0].categoria === "especie");
-    const resultado = [];
-    for (const tipo of ORDEM_TIPOS) {
-        for (const quadro of especies) {
-            const formas = quadro.formas.filter((forma) => forma.tipo1 === tipo || forma.tipo2 === tipo);
-            if (formas[0] === quadro.formas[0]) resultado.push({ ...quadro, secao: tipo, formas });
-        }
-    }
-    return resultado;
+// Tipos de um quadro: os de todas as formas que se alternam nele (Rotom vale para Água, Fogo...).
+// Arceus e Silvally mudam de tipo: valem para todos.
+function tiposDoQuadro(quadro) {
+    if (quadro.formas.some((forma) => forma.todos_os_tipos)) return new Set(ORDEM_TIPOS);
+    return new Set(quadro.formas.flatMap((forma) => [forma.tipo1, forma.tipo2]).filter(Boolean));
 }
 
 // ---------- Desempenho ----------
@@ -312,10 +299,9 @@ function montarTela() {
     porChave = new Map();
     acertados = new Set();
     silhuetasVirgula = new Set(); // desafio novo: as sombras sorteadas do anterior não valem
-    especiesAcertadas = new Set();
     avisoTipo = false;
-    filaTipos = [];
     tipoAtual = null;
+    tiposQuadro = quadros.map(tiposDoQuadro);
     elementos = [];
     contadoresSecao = new Map();
     inicio = null;
@@ -332,10 +318,6 @@ function montarTela() {
         if (!listas.has(quadro.secao)) {
             const secao = document.createElement("section");
             secao.className = "quiz-secao";
-            if (porTipo) {
-                secao.classList.add("quiz-secao-tipo");
-                secao.style.setProperty("--cor", CORES_FILTRO[normalizar(quadro.secao)]);
-            }
             secao.innerHTML = `
                 <h2 class="quiz-secao-titulo">
                     <span>${escapar(quadro.secao)}</span>
@@ -364,12 +346,9 @@ function montarTela() {
     });
 
     for (const secao of contadoresSecao.values()) atualizarSecao(secao);
-    // Uma seção só (ex.: Gen 1) ou um tipo por vez: ocupa a largura toda
-    areaSecoes.classList.toggle("uma-secao", listas.size === 1 || porTipo);
+    // Uma seção só (ex.: Gen 1): ocupa a largura toda
+    areaSecoes.classList.toggle("uma-secao", listas.size === 1);
     organizarColunas();
-    totalEspecies = new Set(quadros.map((quadro) => quadro.chave)).size;
-    resumoTipos.hidden = true;
-    resumoTipos.innerHTML = "";
     atualizarPlacar();
 }
 
@@ -377,10 +356,10 @@ function montarTela() {
 // Cada coluna empilha as suas seções de cima para baixo, como em COLUNAS_SECOES (quiz.py):
 // Kanto/Johto, Hoenn/Sinnoh, Unova/Kalos/Megas de Kalos e de ORAS, Alola/Galar/Gigantamax,
 // Hisui/Paldea/Megas de Lumiose e Hyperspace. Seções fora do desenho vão numa coluna extra.
-// Com uma seção só ou no modo por tipo, a tela fica como antes (fluxo normal).
+// Com uma seção só, a tela fica como antes (fluxo normal).
 function organizarColunas() {
     areaSecoes.classList.remove("em-colunas");
-    if (porTipo || contadoresSecao.size < 2) return;
+    if (contadoresSecao.size < 2) return;
     const colunas = colunasTela.map((nomes) => nomes.filter((nome) => contadoresSecao.has(nome)));
     const usadas = new Set(colunas.flat());
     if (!usadas.size) return;
@@ -457,10 +436,19 @@ function atualizarSecao(secao) {
     secao.elemento.classList.toggle("completa", secao.acertos === secao.total);
 }
 
-// No modo por tipo o placar conta espécies (um Pokémon de dois tipos tem dois quadros)
+// O placar conta espécies, como na Pokédex (1025): formas regionais, Megas e Gigantamax têm
+// quadro próprio, mas não são Pokémon novos. A espécie conta quando todos os quadros dela foram
+// revelados (no modo por tipo, a Vulpix de Kanto e a de Alola podem sair em momentos diferentes).
+function contarEspecies() {
+    let feitas = 0;
+    for (const indices of porChave.values()) {
+        if (indices.every((indice) => acertados.has(indice))) feitas++;
+    }
+    return [feitas, porChave.size];
+}
+
 function atualizarPlacar() {
-    const feitos = porTipo ? especiesAcertadas.size : acertados.size;
-    const total = porTipo ? totalEspecies : quadros.length;
+    const [feitos, total] = contarEspecies();
     textoAcertos.textContent = feitos;
     textoTotal.textContent = total;
     barraProgresso.style.width = `${total ? (feitos / total) * 100 : 0}%`;
@@ -644,41 +632,45 @@ function conferirResposta() {
     const indices = porChave.get(chave);
     if (!indices) return;
 
-    const novos = indices.filter((indice) => !acertados.has(indice));
+    let novos = indices.filter((indice) => !acertados.has(indice));
     // Já nomeado: o texto continua no campo (ex.: "Mew" já foi, a pessoa segue digitando "Mewtwo")
     if (novos.length === 0) return;
 
-    // Modo por tipo: só vale Pokémon do tipo atual. O nome não é revelado.
-    if (porTipo && !novos.some((indice) => quadros[indice].secao === tipoAtual)) {
-        avisoTipo = true;
-        mostrarStatus(`Esse Pokémon não é do tipo ${tipoAtual}.`, "erro");
-        return;
+    // Modo por tipo: só vale Pokémon do tipo sorteado, e só os quadros desse tipo são revelados.
+    // O nome não é revelado quando o tipo não bate.
+    if (porTipo) {
+        novos = novos.filter((indice) => tiposQuadro[indice].has(tipoAtual));
+        if (novos.length === 0) {
+            avisoTipo = true;
+            mostrarStatus(`Esse Pokémon não é do tipo ${tipoAtual}.`, "erro");
+            return;
+        }
     }
 
     for (const indice of novos) revelarAcerto(indice);
 
     sufixoPendente = /^\s*mega\s/i.test(campoResposta.value);
     campoResposta.value = "";
-    atualizarPlacar();
 
-    // Nome de cada quadro revelado e a seção onde apareceu (no modo por tipo, o nome uma vez só)
-    const nomes = porTipo ? [quadros[novos[0]].formas[0].nome] : novos.map((indice) => {
+    // Nome de cada quadro revelado e a seção onde apareceu
+    const nomes = novos.map((indice) => {
         const quadro = quadros[indice];
         return novos.length > 1 ? `${quadro.formas[0].nome} (${quadro.secao})` : quadro.formas[0].nome;
     });
-    mostrarStatus(`${nomes.join(", ")}!`, "acerto");
 
     if (acertados.size === quadros.length) {
+        atualizarPlacar();
         terminar(true);
         return;
     }
-    if (porTipo) avancarSeTipoCompleto();
+    if (porTipo) sortearTipo();
+    atualizarPlacar();
+    mostrarStatus(porTipo ? `${nomes.join(", ")}! Agora, nomeie um Pokémon do tipo ${tipoAtual}.` : `${nomes.join(", ")}!`, "acerto");
     salvarSessao();
 }
 
 function revelarAcerto(indice) {
     acertados.add(indice);
-    especiesAcertadas.add(quadros[indice].chave);
     mostrarQuadro(indice, "acertou");
     const secao = contadoresSecao.get(quadros[indice].secao);
     secao.acertos++;
@@ -687,84 +679,63 @@ function revelarAcerto(indice) {
 
 // ---------- Modo por tipo ----------
 function restantesDoTipo(tipo) {
-    const secao = contadoresSecao.get(tipo);
-    return secao ? secao.total - secao.acertos : 0;
+    let restantes = 0;
+    tiposQuadro.forEach((tipos, indice) => {
+        if (tipos.has(tipo) && !acertados.has(indice)) restantes++;
+    });
+    return restantes;
 }
 
-function iniciarFilaTipos() {
-    filaTipos = ORDEM_TIPOS.filter((tipo) => restantesDoTipo(tipo) > 0);
-    tipoAtual = filaTipos[0] ?? null;
-}
-
-// Tipo terminado (também quando os últimos foram nomeados por outro tipo): vai para o próximo
-function avancarSeTipoCompleto() {
-    filaTipos = filaTipos.filter((tipo) => restantesDoTipo(tipo) > 0);
-    if (filaTipos[0] === tipoAtual) return;
-    const anterior = tipoAtual;
-    tipoAtual = filaTipos[0];
-    mostrarSecoesDoTipo();
+// Sorteia um tipo que ainda tem Pokémon faltando; se houver outro, nunca repete o atual
+function sortearTipo() {
+    const possiveis = ORDEM_TIPOS.filter((tipo) => restantesDoTipo(tipo) > 0);
+    const outros = possiveis.filter((tipo) => tipo !== tipoAtual);
+    const opcoes = outros.length ? outros : possiveis;
+    tipoAtual = opcoes.length ? opcoes[Math.floor(Math.random() * opcoes.length)] : null;
+    avisoTipo = false;
     atualizarPainelTipo();
-    mostrarStatus(`Tipo ${anterior} completo! Agora: ${tipoAtual}.`, "acerto");
+}
+
+function pedidoDoTipo() {
+    return tipoAtual ? `Nomeie um Pokémon do tipo ${tipoAtual}.` : "";
 }
 
 function pularTipo() {
-    if (!porTipo || terminado || filaTipos.length < 2) return;
-    filaTipos.push(filaTipos.shift());
-    tipoAtual = filaTipos[0];
-    mostrarSecoesDoTipo();
-    atualizarPainelTipo();
-    mostrarStatus(`Tipo pulado: ele volta no fim da fila. Agora: ${tipoAtual}.`);
+    if (!porTipo || terminado) return;
+    sortearTipo();
+    mostrarStatus(`Tipo trocado. ${pedidoDoTipo()}`);
     salvarSessao();
-}
-
-// Só a seção do tipo atual aparece; no fim da partida, todas
-function mostrarSecoesDoTipo() {
-    for (const [nome, secao] of contadoresSecao) {
-        secao.elemento.hidden = porTipo && !terminado && nome !== tipoAtual;
-    }
-    areaSecoes.classList.toggle("uma-secao", contadoresSecao.size === 1 || (porTipo && !terminado));
+    campoResposta.focus({ preventScroll: true });
 }
 
 function corDoTipo(tipo) {
     return CORES_FILTRO[normalizar(tipo)] || "#8a8a96";
 }
 
-function atualizarPainelTipo() {
-    painelTipo.hidden = !porTipo || terminado || !tipoAtual;
-    if (painelTipo.hidden) return;
-    const secao = contadoresSecao.get(tipoAtual);
-    painelTipo.style.setProperty("--cor", corDoTipo(tipoAtual));
-    textoTipoNome.textContent = tipoAtual;
-    textoTipoRestam.textContent = restantesDoTipo(tipoAtual);
-    textoTipoTotal.textContent = secao ? secao.total : 0;
-    textoTipoGeral.textContent = especiesAcertadas.size;
-    textoTipoGeralTotal.textContent = totalEspecies;
-    // Fila: o atual, os que faltam (na ordem) e, por último, os já completos
-    const completos = ORDEM_TIPOS.filter((tipo) => contadoresSecao.has(tipo) && !filaTipos.includes(tipo));
-    listaFilaTipos.innerHTML = [...filaTipos, ...completos].map((tipo) => {
-        const estado = tipo === tipoAtual ? "atual" : filaTipos.includes(tipo) ? "pendente" : "completo";
-        return `<li class="${estado}" style="--cor: ${corDoTipo(tipo)}" title="${tipo}: ${restantesDoTipo(tipo)} restantes">${tipo}</li>`;
-    }).join("");
-    botaoPularTipo.disabled = filaTipos.length < 2;
+// Fundo da página no tema do tipo: no modo por tipo, o sorteado; senão, o escolhido em
+// "Por tipo". Cor clara do tipo e o desenho do ícone em marca d'água.
+function aplicarTemaTipo() {
+    const tipo = porTipo && !terminado && tipoAtual ? tipoAtual : (modo === "tipo" && valor ? valor : null);
+    document.body.classList.toggle("quiz-tema-tipo", Boolean(tipo));
+    if (!tipo) return;
+    document.body.style.setProperty("--tema", corDoTipo(tipo));
+    document.body.style.setProperty("--tema-glifo", `url("/static/img/tipos/glifo/${normalizar(tipo)}.png")`);
 }
 
-// Tela final: acertos por tipo (quadros que a pessoa nomeou, sem contar os revelados ao desistir)
-function mostrarResumoTipos() {
-    const linhas = ORDEM_TIPOS.filter((tipo) => contadoresSecao.has(tipo)).map((tipo) => {
-        const { acertos, total } = contadoresSecao.get(tipo);
-        const porcentagem = total ? Math.round((acertos / total) * 100) : 0;
-        return `
-            <li style="--cor: ${corDoTipo(tipo)}" class="${acertos === total ? "completo" : ""}">
-                <span class="quiz-resumo-tipo">${tipo}</span>
-                <span class="quiz-resumo-numeros"><b>${acertos}</b> / ${total}</span>
-                <span class="quiz-resumo-trilho" aria-hidden="true"><i style="width: ${porcentagem}%"></i></span>
-            </li>`;
-    }).join("");
-    resumoTipos.innerHTML = `
-        <h2 class="quiz-resumo-titulo">Acertos por tipo</h2>
-        <p class="quiz-resumo-geral"><b>${especiesAcertadas.size}</b> de ${totalEspecies} Pokémon nomeados</p>
-        <ul class="quiz-resumo-lista">${linhas}</ul>`;
-    resumoTipos.hidden = false;
+function atualizarPainelTipo() {
+    aplicarTemaTipo();
+    painelTipo.hidden = !porTipo || terminado || !tipoAtual;
+    if (painelTipo.hidden) return;
+    painelTipo.style.setProperty("--cor", corDoTipo(tipoAtual));
+    textoTipoRestam.textContent = restantesDoTipo(tipoAtual);
+    botaoPularTipo.disabled = ORDEM_TIPOS.filter((tipo) => restantesDoTipo(tipo) > 0).length < 2;
+    if (textoTipoNome.textContent === tipoAtual) return;
+    // Tipo novo: troca nome e ícone e repete a animação de entrada
+    textoTipoNome.textContent = tipoAtual;
+    iconeTipoAtual.src = `/static/img/tipos/${normalizar(tipoAtual)}.png`;
+    painelTipo.classList.remove("trocou");
+    void painelTipo.offsetWidth;
+    painelTipo.classList.add("trocou");
 }
 
 // ---------- Sessão do navegador (sessionStorage) ----------
@@ -773,9 +744,9 @@ function mostrarResumoTipos() {
 function salvarSessao() {
     try {
         const estado = { ligado: porTipo, modo, valor };
-        if (porTipo && !terminado && especiesAcertadas.size) {
-            estado.chaves = [...especiesAcertadas];
-            estado.fila = filaTipos;
+        if (porTipo && !terminado && acertados.size) {
+            estado.indices = [...acertados];
+            estado.tipo = tipoAtual;
             estado.tempo = inicio === null ? 0 : Date.now() - inicio;
         }
         sessionStorage.setItem(CHAVE_SESSAO, JSON.stringify(estado));
@@ -794,17 +765,14 @@ function lerSessao() {
 
 function retomarPartidaSalva() {
     const salva = partidaSalva;
-    if (!salva || !Array.isArray(salva.chaves) || salva.modo !== modo || salva.valor !== valor) return;
-    for (const chave of salva.chaves) {
-        for (const indice of porChave.get(chave) || []) {
-            if (!acertados.has(indice)) revelarAcerto(indice);
+    if (!salva || !Array.isArray(salva.indices) || salva.modo !== modo || salva.valor !== valor) return;
+    for (const indice of salva.indices) {
+        if (Number.isInteger(indice) && indice >= 0 && indice < quadros.length && !acertados.has(indice)) {
+            revelarAcerto(indice);
         }
     }
-    const pendentes = ORDEM_TIPOS.filter((tipo) => restantesDoTipo(tipo) > 0);
-    const fila = (salva.fila || []).filter((tipo) => pendentes.includes(tipo));
-    filaTipos = [...fila, ...pendentes.filter((tipo) => !fila.includes(tipo))];
-    tipoAtual = filaTipos[0] ?? null;
-    if (especiesAcertadas.size) {
+    if (ORDEM_TIPOS.includes(salva.tipo) && restantesDoTipo(salva.tipo) > 0) tipoAtual = salva.tipo;
+    if (acertados.size) {
         inicio = Date.now() - (Number(salva.tempo) || 0);
         textoTempo.textContent = formatarTempo(Date.now() - inicio);
         relogio = setInterval(atualizarRelogio, 250);
@@ -820,13 +788,8 @@ function terminar(venceu) {
     botaoDesistir.disabled = true;
     salvarSessao();           // a partida acabou: não há o que retomar
 
-    const nomeados = porTipo ? especiesAcertadas.size : acertados.size;
-    const total = porTipo ? totalEspecies : quadros.length;
-    if (porTipo) {
-        mostrarSecoesDoTipo();
-        atualizarPainelTipo();
-        mostrarResumoTipos();
-    }
+    const [nomeados, total] = contarEspecies();
+    atualizarPainelTipo();
 
     if (venceu) {
         mostrarStatus(`Parabéns! Você nomeou todos os ${total} Pokémon em ${tempo}.`, "vitoria");
@@ -1044,13 +1007,9 @@ botaoSilhueta.addEventListener("click", alternarModoSilhueta);
 const botaoPorTipo = document.getElementById("quiz-por-tipo");
 const painelTipo = document.getElementById("quiz-painel-tipo");
 const textoTipoNome = document.getElementById("quiz-tipo-nome");
+const iconeTipoAtual = document.getElementById("quiz-tipo-icone");
 const textoTipoRestam = document.getElementById("quiz-tipo-restam");
-const textoTipoTotal = document.getElementById("quiz-tipo-total");
-const textoTipoGeral = document.getElementById("quiz-tipo-geral");
-const textoTipoGeralTotal = document.getElementById("quiz-tipo-geral-total");
-const listaFilaTipos = document.getElementById("quiz-tipo-fila");
 const botaoPularTipo = document.getElementById("quiz-pular-tipo");
-const resumoTipos = document.getElementById("quiz-resumo-tipos");
 
 botaoPorTipo.addEventListener("click", () => {
     if (partidaEmAndamento() && !confirm("Trocar o modo? O progresso desta partida será perdido.")) return;
@@ -1070,7 +1029,7 @@ campoResposta.addEventListener("input", () => {
     if (avisoTipo) {
         // O aviso de tipo vale para o nome digitado; mudou o texto, volta a mostrar o tipo atual
         avisoTipo = false;
-        mostrarStatus(`Tipo atual: ${tipoAtual}.`);
+        mostrarStatus(pedidoDoTipo());
     }
     if (sufixoPendente && /^\s*[xyz]?\s*$/i.test(campoResposta.value)) {
         // Só o espaço e o X/Y/Z da Mega já revelada: limpa sem contar como resposta
@@ -1117,10 +1076,10 @@ window.addEventListener("beforeunload", (evento) => {
 // ---------- Inicialização ----------
 // Volta ao modo por tipo (e à partida dele) se esta aba já estava jogando assim
 const sessaoAnterior = lerSessao();
-if (sessaoAnterior?.ligado) {
+if (sessaoAnterior?.ligado && sessaoAnterior.modo !== "tipo") {
     porTipo = true;
     marcarChave(botaoPorTipo, true);
-    if (Array.isArray(sessaoAnterior.chaves) && typeof sessaoAnterior.modo === "string") {
+    if (Array.isArray(sessaoAnterior.indices) && typeof sessaoAnterior.modo === "string") {
         modo = sessaoAnterior.modo;
         valor = typeof sessaoAnterior.valor === "string" ? sessaoAnterior.valor : "";
         partidaSalva = sessaoAnterior;

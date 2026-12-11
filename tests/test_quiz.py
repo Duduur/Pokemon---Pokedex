@@ -220,8 +220,8 @@ class TestGeracao(unittest.TestCase):
 
     def test_cada_mega_no_card_do_jogo_de_origem(self):
         from quiz import secao_do_especial
-        casos = {"Kalos": "Megas de Kalos (X e Y)", "Hoenn": "Megas de Omega Ruby e Alpha Sapphire",
-                 "Lumiose": "Megas de Lumiose (Legends: Z-A)", "Hyperspace": "Megas da DLC Hyperspace",
+        casos = {"Kalos": "Megas Kalos", "Hoenn": "Megas Hoenn",
+                 "Lumiose": "Megas Lumiose", "Hyperspace": "Megas Hyperspace",
                  None: "Mega Evoluções"}
         for origem, secao in casos.items():
             mega = PokemonQuiz("Mega Teste", "teste", 1, "Fogo", None, 1, "Kanto", "mega", "teste-mega",
@@ -342,9 +342,31 @@ class TestDesafios(unittest.TestCase):
         # Só as formas do tipo: o Darmanitan Zen é Psíquico, o normal não
         psiquico = self.quiz.montar_desafio("tipo", "psíquico")
         self.assertIn(["Darmanitan (Zen)"], [nomes(q) for q in psiquico])
-        fogo = [nomes(q)[0] for q in self.quiz.montar_desafio("tipo", "Fogo")]
-        self.assertEqual(fogo, ["Charizard", "Vulpix", "Darmanitan", "Darmanitan-Galar Zen",
-                                "Tauros-Paldea Blaze Breed"])
+        fogo = self.quiz.montar_desafio("tipo", "Fogo")
+        self.assertEqual([nomes(q)[0] for q in fogo],
+                         ["Charizard", "Vulpix", "Darmanitan", "Darmanitan-Galar Zen",
+                          "Tauros-Paldea Blaze Breed", "Mega Charizard X", "Gigantamax Charizard"])
+        # Megas e Gigantamax entram com os tipos delas, nos cards delas
+        self.assertEqual(nomes(fogo[-2]), ["Mega Charizard X", "Mega Charizard Y"])
+        self.assertEqual(secoes(fogo)[-2:], ["Megas Kalos", "Gigantamax"])
+        dragao = self.quiz.montar_desafio("tipo", "Dragão")
+        self.assertEqual([nomes(q) for q in dragao], [["Mega Charizard X"]])
+        sombrio = [nomes(q) for q in self.quiz.montar_desafio("tipo", "Sombrio")]
+        self.assertIn(["Gigantamax Urshifu Single Strike"], sombrio)
+        self.assertNotIn(["Gigantamax Urshifu Rapid Strike"], sombrio)
+
+    def test_arceus_e_silvally_em_todos_os_tipos(self):
+        quiz = Quiz()
+        for dados in [("Pikachu", "pikachu", 25, "Elétrico", None, 1, "Kanto"),
+                      ("Arceus", "arceus", 493, "Normal", None, 4, "Sinnoh"),
+                      ("Silvally", "silvally", 773, "Normal", None, 7, "Alola")]:
+            quiz.adicionar_pokemon(PokemonQuiz(*dados, "especie", dados[1]))
+        for tipo in ("Fogo", "Dragão", "fada"):
+            self.assertEqual([nomes(q)[0] for q in quiz.montar_desafio("tipo", tipo)], ["Arceus", "Silvally"])
+        self.assertEqual([nomes(q)[0] for q in quiz.montar_desafio("tipo", "Elétrico")],
+                         ["Pikachu", "Arceus", "Silvally"])
+        self.assertTrue(quiz.pokemons[1].todos_os_tipos)
+        self.assertFalse(quiz.pokemons[0].pode_ter_tipo("Fogo"))
 
     def test_especiais(self):
         self.assertEqual(len(self.quiz.montar_desafio("regional")), 10)
@@ -359,7 +381,7 @@ class TestDesafios(unittest.TestCase):
         completo = self.quiz.montar_desafio("completo")
         self.assertEqual(len(completo), len(ESPECIES) + 10 + 1 + 4)
         # Megas no card do jogo de origem (aqui, X e Y), depois o Gigantamax
-        self.assertEqual(secoes(completo)[-2:], ["Megas de Kalos (X e Y)", "Gigantamax"])
+        self.assertEqual(secoes(completo)[-2:], ["Megas Kalos", "Gigantamax"])
         # Uma resposta revela a espécie, as formas regionais, as Megas e o Gigantamax
         self.assertEqual(len(self.quiz.verificar_resposta("Mega Charizard X", completo)), 3)
 
@@ -473,13 +495,13 @@ class TestRotasQuiz(unittest.TestCase):
         self.assertEqual(formas["Mega Charizard X"]["origem"], "Kalos")
         self.assertIsNone(formas["Vulpix"]["icone"])
         # Megas: um quadro por espécie, na ordem do número nacional
-        megas = [q for q in dados["quadros"] if q["secao"] == "Megas de Kalos (X e Y)"]
+        megas = [q for q in dados["quadros"] if q["secao"] == "Megas Kalos"]
         self.assertEqual(len(megas), 1)
         self.assertEqual([f["nome"] for f in megas[0]["formas"]], ["Mega Charizard X", "Mega Charizard Y"])
         # Colunas da tela: Megas de Kalos debaixo de Kalos; Lumiose e Hyperspace debaixo de Paldea
-        self.assertEqual(dados["colunas"][2][1:3], ["Kalos", "Megas de Kalos (X e Y)"])
-        self.assertEqual(dados["colunas"][4][:4], ["Hisui", "Paldea", "Megas de Lumiose (Legends: Z-A)",
-                                                   "Megas da DLC Hyperspace"])
+        self.assertEqual(dados["colunas"][2][1:3], ["Kalos", "Megas Kalos"])
+        self.assertEqual(dados["colunas"][4][:4], ["Hisui", "Paldea", "Megas Lumiose",
+                                                   "Megas Hyperspace"])
         self.assertEqual([q["numero_pokedex"] for q in megas], sorted(q["numero_pokedex"] for q in megas))
 
     def test_nomes(self):

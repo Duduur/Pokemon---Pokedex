@@ -7,6 +7,8 @@ FORMAS_REGIONAIS, GERACOES_ROMANAS e a regra de Hisui de buscar_dados_oficiais.
 Na tela, cada quadro é um Pokémon. Um quadro pode ter várias formas, que se alternam:
 - no quiz completo e no de tipo, as formas regionais ganham quadro próprio na região delas
   (digitar "Meowth" revela Meowth em Kanto, Meowth-Alola em Alola e Meowth-Galar em Galar);
+- no quiz completo e no de tipo, Megas e Gigantamax vão para os cards delas (no de tipo, só as
+  daquele tipo: Mega Charizard X é Fogo/Dragão, a Y é Fogo/Voador);
 - no quiz de uma geração, o quadro da espécie alterna entre a forma normal e as regionais;
 - as outras formas (bonés do Pikachu, Rotom, Deoxys...) sempre alternam no quadro da espécie.
 """
@@ -32,10 +34,10 @@ MODOS = {"todos": "Todos os Pokémon", "geracao": "Por geração", "tipo": "Por 
 RARIDADES = {"lendario": "Lendário", "mitico": "Mítico"}
 
 # Megas: um card por jogo de origem (coluna "origem" do CSV). Sem origem, ficam no card geral.
-SECOES_MEGA = {"Kalos": "Megas de Kalos (X e Y)",
-               "Hoenn": "Megas de Omega Ruby e Alpha Sapphire",
-               "Lumiose": "Megas de Lumiose (Legends: Z-A)",
-               "Hyperspace": "Megas da DLC Hyperspace"}
+SECOES_MEGA = {"Kalos": "Megas Kalos",
+               "Hoenn": "Megas Hoenn",
+               "Lumiose": "Megas Lumiose",
+               "Hyperspace": "Megas Hyperspace"}
 
 # Ordem das seções na tela: regiões na ordem dos jogos (Hisui junto da 8ª geração)
 ORDEM_SECOES = ["Kanto", "Johto", "Hoenn", "Sinnoh", "Unova", "Kalos", "Alola", "Galar",
@@ -60,6 +62,9 @@ def secao_do_especial(pokemon):
 # Ícone de cada geração nos botões (um inicial de água, fogo ou planta de cada região)
 ICONES_GERACOES = {1: "Squirtle", 2: "Chikorita", 3: "Torchic", 4: "Piplup", 5: "Snivy",
                    6: "Fennekin", 7: "Popplio", 8: "Grookey", 9: "Fuecoco"}
+
+# Arceus (493) e Silvally (773) mudam de tipo (placas e memórias): valem para qualquer tipo
+NUMEROS_TODOS_OS_TIPOS = {493, 773}
 
 # Mesmos sufixos que buscar_informacoes e validar_pokemon_api tratam como formas especiais
 SUFIXOS_MEGA = {"-mega-x": " X", "-mega-y": " Y", "-mega-z": " Z", "-mega": ""}
@@ -256,6 +261,14 @@ class PokemonQuiz:
         tipo = tipo.strip().lower()
         return tipo == self.tipo1.lower() or (self.tipo2 is not None and tipo == self.tipo2.lower())
 
+    @property
+    def todos_os_tipos(self):
+        return self.numero_pokedex in NUMEROS_TODOS_OS_TIPOS
+
+    # Para o quiz por tipo: os tipos do Pokémon ou, no Arceus e no Silvally, qualquer um
+    def pode_ter_tipo(self, tipo):
+        return self.todos_os_tipos or self.tem_tipo(tipo)
+
     def __str__(self):
         tipos = self.tipo1
         if self.tipo2 is not None:
@@ -355,17 +368,20 @@ class Quiz:
             for especie in especies:
                 formas = [especie] + self.formas_da_especie(especie, "forma")
                 if modo == "tipo":
-                    formas = [forma for forma in formas if forma.tem_tipo(valor)]
+                    formas = [forma for forma in formas if forma.pode_ter_tipo(valor)]
                 if formas:
                     quadros.append(Quadro(especie.regiao, formas))
 
             # Formas regionais: quadro próprio na região da forma
             for forma in self.filtrar_por_categoria("regional"):
-                if modo != "tipo" or forma.tem_tipo(valor):
+                if modo != "tipo" or forma.pode_ter_tipo(valor):
                     quadros.append(Quadro(forma.regiao, [forma]))
 
-            if modo == "completo":
-                quadros += self._quadros_especiais(p for p in self.pokemons if p.categoria in ("mega", "gmax"))
+            # Megas e Gigantamax: todas no completo; no de tipo, só as que têm o tipo
+            if modo in ("completo", "tipo"):
+                quadros += self._quadros_especiais(
+                    p for p in self.pokemons
+                    if p.categoria in ("mega", "gmax") and (modo == "completo" or p.pode_ter_tipo(valor)))
 
         elif modo == "lendarios":
             # Como "Todos os Pokémon" (formas alternando, regionais à parte), só lendários e míticos

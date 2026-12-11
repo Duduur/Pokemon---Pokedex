@@ -286,37 +286,55 @@
 .quiz-geracao {
     position: relative;
     overflow: hidden;
+    isolation: isolate;
     display: flex;
     align-items: center;
-    gap: 10px;
-    min-height: 62px;
-    padding: 0 8px 0 12px;
-    border-radius: 16px;
+    gap: 12px;
+    min-height: 92px;
+    padding: 0 96px 0 14px;
+    border-radius: 18px;
+    border-color: color-mix(in srgb, var(--gen) 45%, rgba(255, 255, 255, 0.15));
     text-align: left;
-    background: linear-gradient(90deg, rgba(0, 0, 0, 0.26), rgba(0, 0, 0, 0.14));
+    background:
+        radial-gradient(circle at calc(100% - 46px) 50%, color-mix(in srgb, var(--gen) 70%, transparent) 0 34px, transparent 35px),
+        linear-gradient(115deg, color-mix(in srgb, var(--gen) 32%, rgba(0, 0, 0, 0.35)), rgba(0, 0, 0, 0.22) 75%);
 }
 
-/* Faixa da cor da geração na borda esquerda */
+.quiz-geracao:hover {
+    background:
+        radial-gradient(circle at calc(100% - 46px) 50%, color-mix(in srgb, var(--gen) 85%, transparent) 0 36px, transparent 37px),
+        linear-gradient(115deg, color-mix(in srgb, var(--gen) 45%, rgba(0, 0, 0, 0.3)), rgba(0, 0, 0, 0.18) 75%);
+    border-color: var(--gen);
+    box-shadow: 0 6px 18px color-mix(in srgb, var(--gen) 35%, transparent);
+}
+
+/* Número grande e apagado no fundo, atrás do texto */
 .quiz-geracao::before {
-    content: "";
+    content: attr(data-valor);
     position: absolute;
-    inset: 0 auto 0 0;
-    width: 5px;
-    background: var(--gen);
+    z-index: -1;
+    left: 54px;
+    bottom: -26px;
+    font-size: 5.6rem;
+    font-weight: 900;
+    line-height: 1;
+    color: #fff;
+    opacity: 0.07;
+    pointer-events: none;
 }
 
 .quiz-geracao-numero {
     flex: none;
     display: grid;
     place-items: center;
-    width: 32px;
-    height: 32px;
-    border-radius: 10px;
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
     background: var(--gen);
     color: #fff;
-    font-size: 1.05rem;
+    font-size: 1.2rem;
     font-weight: 900;
-    box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.2), 0 2px 0 rgba(0, 0, 0, 0.25);
+    box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.22), 0 2px 0 rgba(0, 0, 0, 0.25);
     text-shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
 }
 
@@ -328,51 +346,55 @@
 }
 
 .quiz-geracao-texto small {
-    font-size: 0.62rem;
+    font-size: 0.64rem;
     font-weight: 800;
-    letter-spacing: 1px;
+    letter-spacing: 1.2px;
     text-transform: uppercase;
-    opacity: 0.7;
+    opacity: 0.75;
 }
 
 .quiz-geracao-texto b {
-    font-size: 0.98rem;
-    font-weight: 800;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    font-size: 1.12rem;
+    font-weight: 900;
+    line-height: 1.1;
+    overflow-wrap: anywhere;
 }
 
-/* Sprite do inicial sobre um "pedestal" redondo */
+/* Inicial grande à direita, saindo do círculo da cor da geração */
 .quiz-geracao-sprite {
-    flex: none;
+    position: absolute;
+    right: -6px;
+    top: 50%;
+    width: 104px;
+    height: 104px;
+    transform: translateY(-50%);
     display: grid;
     place-items: center;
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    background:
-        radial-gradient(ellipse 60% 22% at 50% 82%, rgba(0, 0, 0, 0.25), transparent 70%),
-        radial-gradient(circle at 50% 40%, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.05) 70%);
-    transition: background 0.15s;
+    pointer-events: none;
 }
 
 .quiz-geracao img {
-    width: 44px;
-    height: 44px;
+    width: 104px;
+    height: 104px;
     object-fit: contain;
     image-rendering: pixelated;
+    filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.3));
     transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
 }
 
 .quiz-geracao:hover img {
-    transform: translateY(-4px) scale(1.15);
+    transform: translateY(-4px) scale(1.12);
 }
 
-.quiz-geracao[aria-pressed="true"] .quiz-geracao-sprite {
+.quiz-geracao[aria-pressed="true"] {
     background:
-        radial-gradient(ellipse 60% 22% at 50% 82%, rgba(0, 0, 0, 0.18), transparent 70%),
-        radial-gradient(circle at 50% 40%, #fff, rgba(255, 255, 255, 0.5) 70%);
+        radial-gradient(circle at calc(100% - 46px) 50%, #fff 0 36px, transparent 37px),
+        linear-gradient(180deg, #ffe066, #ffcb05);
+}
+
+.quiz-geracao[aria-pressed="true"]::before {
+    color: var(--linha);
+    opacity: 0.1;
 }
 
 /* ----- Lista de tipos (aparece ao escolher "Por tipo") ----- */
@@ -399,11 +421,29 @@
 /* Tipos: mesma cor dos botões de tipo da Pokédex */
 .quiz-opcoes-tipos .quiz-opcao {
     border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding-left: 6px;
     border-color: transparent;
     background: var(--cor);
     min-width: 92px;
     box-shadow: 0 3px 0 rgba(0, 0, 0, 0.25);
     text-shadow: 0 1px 1px rgba(0, 0, 0, 0.3);
+}
+
+.quiz-opcao-icone {
+    flex: none;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.85);
+    transition: transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.quiz-opcao:hover .quiz-opcao-icone {
+    transform: scale(1.12) rotate(-8deg);
 }
 
 .quiz-opcoes-tipos .quiz-opcao:hover {
@@ -517,27 +557,51 @@
     }
 
     .quiz-geracoes {
-        gap: 6px;
+        gap: 8px;
     }
 
+    /* Celular: sprite em cima, nome embaixo, número no canto */
     .quiz-geracao {
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 2px 6px;
-        min-height: 0;
-        padding: 8px 6px;
+        flex-direction: column;
+        justify-content: flex-end;
+        gap: 0;
+        min-height: 104px;
+        padding: 64px 6px 8px;
+        border-radius: 16px;
+        background:
+            radial-gradient(circle at 50% 38px, color-mix(in srgb, var(--gen) 70%, transparent) 0 28px, transparent 29px),
+            linear-gradient(160deg, color-mix(in srgb, var(--gen) 32%, rgba(0, 0, 0, 0.35)), rgba(0, 0, 0, 0.22) 80%);
+    }
+
+    .quiz-geracao:hover {
+        background:
+            radial-gradient(circle at 50% 38px, color-mix(in srgb, var(--gen) 85%, transparent) 0 30px, transparent 31px),
+            linear-gradient(160deg, color-mix(in srgb, var(--gen) 45%, rgba(0, 0, 0, 0.3)), rgba(0, 0, 0, 0.18) 80%);
+    }
+
+    .quiz-geracao[aria-pressed="true"] {
+        background:
+            radial-gradient(circle at 50% 38px, #fff 0 30px, transparent 31px),
+            linear-gradient(180deg, #ffe066, #ffcb05);
+    }
+
+    .quiz-geracao::before {
+        display: none;
     }
 
     .quiz-geracao-numero {
-        width: 26px;
-        height: 26px;
-        font-size: 0.9rem;
+        position: absolute;
+        top: 6px;
+        left: 6px;
+        width: 24px;
+        height: 24px;
+        font-size: 0.85rem;
         border-radius: 8px;
     }
 
     .quiz-geracao-texto {
-        flex: 1 1 100%;
-        order: 3;
+        flex: none;
+        width: 100%;
         text-align: center;
     }
 
@@ -546,17 +610,21 @@
     }
 
     .quiz-geracao-texto b {
-        font-size: 0.8rem;
+        font-size: 0.82rem;
     }
 
     .quiz-geracao-sprite {
-        width: 36px;
-        height: 36px;
+        right: auto;
+        left: 50%;
+        top: -8px;
+        width: 88px;
+        height: 88px;
+        transform: translateX(-50%);
     }
 
     .quiz-geracao img {
-        width: 34px;
-        height: 34px;
+        width: 88px;
+        height: 88px;
     }
 
     .quiz-especiais {
@@ -991,122 +1059,91 @@
 }
 
 /* ---------- Modo por tipo ---------- */
-
-.quiz-secao[hidden] {
-    display: none;
-}
-
-/* Seção de um tipo: título numa pílula da cor do tipo */
-.quiz-secao-tipo {
-    border-color: color-mix(in srgb, var(--cor) 35%, #e4e4ea);
-}
-
-.quiz-secao-tipo .quiz-secao-titulo span {
-    padding: 3px 12px;
-    border-radius: 999px;
-    background: var(--cor);
-    color: #fff;
-    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.25);
-}
-
-/* Painel: tipo atual, "restam X de Y", geral e a fila */
+/* Painel: ícone do tipo sorteado, "Nomeie um Pokémon do tipo X", quantos faltam e "Outro tipo" */
 .quiz-painel-tipo {
     --cor: #3b79f0;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 12px 18px;
+    gap: 10px 16px;
     margin: 0 0 16px;
-    padding: 12px 14px;
+    padding: 12px 16px 12px 12px;
     border: 2px solid var(--linha);
-    border-left: 10px solid var(--cor);
-    border-radius: 18px;
+    border-radius: 20px;
     background:
-        radial-gradient(circle at 100% 0, color-mix(in srgb, var(--cor) 16%, transparent), transparent 45%),
+        radial-gradient(circle at 0 50%, color-mix(in srgb, var(--cor) 22%, transparent), transparent 40%),
         #fff;
-    box-shadow: 0 5px 0 rgba(0, 0, 0, 0.12);
-    animation: quiz-abrir 0.2s ease-out both;
+    box-shadow: 0 5px 0 color-mix(in srgb, var(--cor) 45%, rgba(0, 0, 0, 0.2));
 }
 
 .quiz-painel-tipo[hidden] {
     display: none;
 }
 
-.quiz-tipo-atual {
-    display: grid;
-    gap: 2px;
+.quiz-tipo-icone {
+    flex: none;
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--cor), 0 4px 10px rgba(0, 0, 0, 0.2);
 }
 
-.quiz-tipo-atual small {
-    color: #6d6d78;
-    font-size: 0.7rem;
+.quiz-tipo-pedido {
+    flex: 1 1 220px;
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+}
+
+.quiz-tipo-pedido small {
+    color: #55555f;
+    font-size: 0.82rem;
     font-weight: 800;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
 }
 
-.quiz-tipo-atual b {
+.quiz-tipo-pedido b {
     justify-self: start;
-    padding: 4px 16px;
+    padding: 2px 18px;
     border-radius: 999px;
     background: var(--cor);
     color: #fff;
-    font-size: 1.15rem;
-    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.25);
+    font-size: 1.6rem;
+    font-weight: 900;
+    line-height: 1.25;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.18);
 }
 
-.quiz-tipo-numeros {
-    display: grid;
-    gap: 2px;
-    color: #3a3a44;
+.quiz-tipo-restam {
+    color: #55555f;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
 }
 
 .quiz-tipo-restam b {
     color: var(--linha);
-    font-size: 1.1rem;
+    font-size: 1.2rem;
 }
 
-.quiz-tipo-geral {
-    color: #6d6d78;
-    font-size: 0.85rem;
+/* Tipo novo sorteado: o ícone gira e o nome "pula" */
+.quiz-painel-tipo.trocou .quiz-tipo-icone {
+    animation: quiz-tipo-icone 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) both;
 }
 
-/* Fila: o atual em destaque, os próximos em contorno, os completos apagados com ✓ */
-.quiz-tipo-fila {
-    flex: 1 1 300px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
+.quiz-painel-tipo.trocou .quiz-tipo-pedido b {
+    animation: quiz-tipo-nome 0.4s cubic-bezier(0.3, 1.6, 0.5, 1) both;
 }
 
-.quiz-tipo-fila li {
-    padding: 2px 8px;
-    border: 2px solid var(--cor);
-    border-radius: 999px;
-    color: color-mix(in srgb, var(--cor) 75%, #000);
-    font-size: 0.72rem;
-    font-weight: 800;
+@keyframes quiz-tipo-icone {
+    from { transform: scale(0.4) rotate(-120deg); opacity: 0; }
+    to { transform: none; opacity: 1; }
 }
 
-.quiz-tipo-fila li.atual {
-    background: var(--cor);
-    color: #fff;
-}
-
-.quiz-tipo-fila li.completo {
-    border-color: #d4d4dc;
-    color: #9a9aa6;
-    text-decoration: line-through;
-}
-
-.quiz-tipo-fila li.completo::before {
-    content: "✓ ";
-    color: #1f7a34;
+@keyframes quiz-tipo-nome {
+    from { transform: scale(0.7); opacity: 0; }
+    to { transform: none; opacity: 1; }
 }
 
 .quiz-pular-tipo {
@@ -1134,93 +1171,19 @@
     cursor: not-allowed;
 }
 
-/* Tela final: acertos por tipo */
-.quiz-resumo-tipos {
-    margin: 0 0 18px;
-    padding: 16px;
-    border: 2px solid var(--linha);
-    border-radius: 18px;
-    background: #fff;
-    box-shadow: 0 5px 0 rgba(0, 0, 0, 0.12);
-}
-
-.quiz-resumo-tipos[hidden] {
-    display: none;
-}
-
-.quiz-resumo-titulo {
-    margin: 0;
-    font-size: 1.15rem;
-}
-
-.quiz-resumo-geral {
-    margin: 2px 0 12px;
-    color: #6d6d78;
-    font-weight: 600;
-}
-
-.quiz-resumo-lista {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-    gap: 8px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-.quiz-resumo-lista li {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: center;
-    gap: 4px 8px;
-    padding: 8px 10px;
-    border: 2px solid color-mix(in srgb, var(--cor) 30%, #e4e4ea);
-    border-radius: 12px;
-}
-
-.quiz-resumo-lista li.completo {
-    background: #fffbea;
-    border-color: #f5b301;
-}
-
-.quiz-resumo-tipo {
-    justify-self: start;
-    padding: 1px 10px;
-    border-radius: 999px;
-    background: var(--cor);
-    color: #fff;
-    font-size: 0.8rem;
-    font-weight: 800;
-}
-
-.quiz-resumo-numeros {
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-}
-
-.quiz-resumo-trilho {
-    grid-column: 1 / -1;
-    height: 6px;
-    border-radius: 999px;
-    background: #ececf1;
-    overflow: hidden;
-}
-
-.quiz-resumo-trilho i {
-    display: block;
-    height: 100%;
-    border-radius: inherit;
-    background: var(--cor);
+@media (prefers-reduced-motion: reduce) {
+    .quiz-painel-tipo.trocou .quiz-tipo-icone,
+    .quiz-painel-tipo.trocou .quiz-tipo-pedido b { animation: none; }
 }
 
 @media (max-width: 760px) {
-    .quiz-painel-tipo {
-        gap: 10px 14px;
+    .quiz-tipo-icone {
+        width: 46px;
+        height: 46px;
     }
 
-    .quiz-tipo-fila {
-        flex-basis: 100%;
-        order: 3;
+    .quiz-tipo-pedido b {
+        font-size: 1.25rem;
     }
 
     .quiz-pular-tipo {
@@ -1240,6 +1203,10 @@
     border-radius: 18px;
     background: linear-gradient(180deg, #a3d56d, #86c14f);
     box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.08), 0 3px 0 rgba(40, 80, 20, 0.15);
+}
+
+.quiz-ferramenta[hidden] {
+    display: none;
 }
 
 .quiz-ferramenta {
@@ -1507,4 +1474,83 @@
     .quiz-secoes.em-colunas {
         grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
     }
+}
+
+/* ---------- Tema do tipo (modo "Por tipo" com um tipo em jogo) ----------
+   --tema (cor do tipo) e --tema-glifo (desenho do ícone, branco) vêm do quiz.js */
+body.quiz-tema-tipo {
+    background:
+        /* ondas claras no rodapé */
+        radial-gradient(140% 60% at 30% 120%, transparent 62%, rgba(255, 255, 255, 0.55) 62.4% 63.6%, transparent 64%),
+        radial-gradient(160% 70% at 70% 125%, color-mix(in srgb, var(--tema) 22%, transparent) 0 58%, transparent 58.4%),
+        radial-gradient(120% 55% at 0% 115%, color-mix(in srgb, var(--tema) 16%, transparent) 0 60%, transparent 60.4%),
+        /* reflexo diagonal, como no fundo normal */
+        linear-gradient(125deg, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0) 30%),
+        linear-gradient(180deg,
+            color-mix(in srgb, var(--tema) 8%, #fff) 0%,
+            color-mix(in srgb, var(--tema) 16%, #fff) 55%,
+            color-mix(in srgb, var(--tema) 30%, #fff) 100%);
+    background-attachment: fixed;
+}
+
+/* Desenho grande do tipo no fundo da página (atrás do card do quiz), fixo ao rolar */
+body.quiz-tema-tipo::before,
+body.quiz-tema-tipo::after {
+    content: "";
+    position: fixed;
+    z-index: -1;
+    aspect-ratio: 1;
+    pointer-events: none;
+    background: var(--tema);
+    -webkit-mask: var(--tema-glifo) center / contain no-repeat;
+    mask: var(--tema-glifo) center / contain no-repeat;
+}
+
+body.quiz-tema-tipo::before {
+    left: -6vw;
+    bottom: -10vh;
+    width: min(62vw, 760px);
+    opacity: 0.45;
+    transform: rotate(-12deg);
+    animation: quiz-tema-entrar 0.6s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+
+/* Cópia menor e bem apagada no alto, à direita */
+body.quiz-tema-tipo::after {
+    right: -5vw;
+    top: 12vh;
+    width: min(34vw, 420px);
+    opacity: 0.18;
+    transform: rotate(16deg);
+}
+
+@keyframes quiz-tema-entrar {
+    from { opacity: 0; transform: scale(0.85) rotate(-24deg); }
+    to { opacity: 0.45; transform: rotate(-12deg); }
+}
+
+/* Seções translúcidas: o desenho do tipo aparece por trás delas */
+body.quiz-tema-tipo .quiz-secao:not(.completa) {
+    background: rgba(255, 255, 255, 0.72);
+    border-color: rgba(255, 255, 255, 0.9);
+}
+
+/* Vidro mais transparente para o desenho aparecer atrás dos quadros */
+body.quiz-tema-tipo .quiz-conteudo {
+    background: color-mix(in srgb, var(--tema) 6%, rgba(255, 255, 255, 0.35));
+    border-color: rgba(255, 255, 255, 0.7);
+    box-shadow: 0 12px 32px color-mix(in srgb, var(--tema) 22%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body.quiz-tema-tipo::before { animation: none; }
+}
+
+@media (max-width: 760px) {
+    body.quiz-tema-tipo::before {
+        width: 90vw;
+        opacity: 0.3;
+        animation: none;
+    }
+    body.quiz-tema-tipo::after { display: none; }
 }

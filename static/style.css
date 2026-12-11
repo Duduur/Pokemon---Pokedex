@@ -648,9 +648,12 @@ button:disabled {
 }
 
 .chip-icone {
-    width: 20px;
-    height: 20px;
+    width: 22px;
+    height: 22px;
     flex: none;
+    display: block;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.85);
     transition: transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
 }
 
@@ -3230,15 +3233,11 @@ body.sem-rolagem {
 /* Ícone do tipo num círculo branco, na cor do tipo (como um emblema) */
 .tipo-efetividade-icone {
     flex-shrink: 0;
-    box-sizing: content-box;
-    width: 14px;
-    height: 14px;
-    padding: 3px;
+    display: block;
+    width: 20px;
+    height: 20px;
     border-radius: 50%;
-    background: #fff;
-    color: var(--tipo-fundo);
-    --cor: #fff;
-    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12);
+    box-shadow: 0 0 0 1.5px #fff, 0 0 0 2.5px rgba(0, 0, 0, 0.12);
 }
 .tipo-efetividade-nome {
     flex: 1;

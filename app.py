@@ -595,6 +595,7 @@ def pokemon_quiz_para_dict(pokemon):
         "nome": pokemon.nome,
         "tipo1": pokemon.tipo1,
         "tipo2": pokemon.tipo2,
+        "todos_os_tipos": pokemon.todos_os_tipos,  # Arceus e Silvally: valem para qualquer tipo
         "geracao": pokemon.geracao,
         "regiao": pokemon.regiao,
         "categoria": pokemon.categoria,

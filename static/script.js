@@ -47,28 +47,13 @@ const CORES_FILTRO = {
     aco: "#4f8a8a", fada: "#f2709f"
 };
 
-// Ícones próprios (SVG 24x24) para os botões de tipo. "var(--cor)" recorta detalhes na cor do botão.
-const TRACO = 'fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"';
-const ICONES_TIPOS = {
-    normal: `<circle cx="12" cy="12" r="7.5" ${TRACO} stroke-width="3"/><circle cx="12" cy="12" r="2.5"/>`,
-    fogo: `<path d="M12 2c.8 3.6 5.5 5.6 5.5 11a5.5 5.5 0 0 1-11 0c0-2.4 1.2-4.2 2.5-5.3-.1 2.1.8 3.5 2.1 3.8-.6-3.4.2-6.6.9-9.5z"/><path d="M12 13.5c1.4 1.1 2.2 2.2 2.2 3.5a2.2 2.2 0 0 1-4.4 0c0-1.3.9-2.4 2.2-3.5z" style="fill:var(--cor)"/>`,
-    agua: `<path d="M12 2.5C9 7 5.8 10.6 5.8 14.6a6.2 6.2 0 0 0 12.4 0C18.2 10.6 15 7 12 2.5z"/><path d="M9 15.2a3 3 0 0 0 3 3" ${TRACO} stroke-width="1.8" style="stroke:var(--cor)"/>`,
-    planta: `<path d="M4.5 19.5C4.5 10.5 10 4.8 20 4c-.6 10.2-6.3 15.5-15.5 15.5z"/><path d="M5 19L15 9" ${TRACO} stroke-width="1.8" style="stroke:var(--cor)"/>`,
-    eletrico: `<path d="M13.5 2L4.5 13.5h6.2L9.5 22l9.5-12.2h-6.4z"/>`,
-    gelo: `<g ${TRACO} stroke-width="2.2"><path d="M12 2.5v19M3.8 7.2l16.4 9.6M3.8 16.8l16.4-9.6"/><path d="M9.5 4.5L12 7l2.5-2.5M9.5 19.5L12 17l2.5 2.5"/></g>`,
-    lutador: `<path d="M6 10.5V8.8a1.8 1.8 0 0 1 3.6 0V8a1.8 1.8 0 0 1 3.6 0v.6a1.8 1.8 0 0 1 3.6 0v1a1.8 1.8 0 0 1 3.2 1.1v3.6A6.7 6.7 0 0 1 13.3 21h-1.6A6.7 6.7 0 0 1 5 14.3v-2.1a1.7 1.7 0 0 1 1-1.7z"/><path d="M9.6 9v3M13.2 8.6v3.2M16.8 9.6v2.6" ${TRACO} stroke-width="1.4" style="stroke:var(--cor)"/>`,
-    veneno: `<circle cx="10" cy="14" r="6.5"/><circle cx="17.5" cy="6.5" r="3.2"/><circle cx="19.5" cy="13.5" r="1.7"/><circle cx="8" cy="12.5" r="1.6" style="fill:var(--cor)"/>`,
-    terrestre: `<path d="M1.8 20.5L8.8 7.5l4.2 6.4 3-4.2 6.2 10.8z"/><path d="M7.2 10.5l1.6 1.5 1.5-1.2" ${TRACO} stroke-width="1.4" style="stroke:var(--cor)"/>`,
-    voador: `<path d="M2.5 16.5c6.8.4 12.8-3.6 19-12-.6 5.4-3.2 9-6.4 11.1 1.5.2 3-.2 4.6-1-2.3 3.6-6.6 5.6-11.8 5.4-2.5-.1-4.5-1.6-5.4-3.5z"/>`,
-    psiquico: `<path d="M1.8 12S5.8 5.5 12 5.5 22.2 12 22.2 12 18.2 18.5 12 18.5 1.8 12 1.8 12z"/><circle cx="12" cy="12" r="4" style="fill:var(--cor)"/><circle cx="12" cy="12" r="1.7"/>`,
-    inseto: `<ellipse cx="12" cy="14.5" rx="5" ry="6.5"/><circle cx="12" cy="6" r="2.6"/><path d="M10.5 4L8 1.8M13.5 4L16 1.8M7 12.5H3.5M7 16.5L4 18.5M17 12.5h3.5M17 16.5l3 2" ${TRACO} stroke-width="1.8"/><path d="M12 9.5v11" ${TRACO} stroke-width="1.4" style="stroke:var(--cor)"/>`,
-    pedra: `<path d="M7.2 3.5h8.6l5.2 6.3-3.1 10.7H6.8L3 11z"/><path d="M8.5 9.5l3 2.5 3.5-1.5M11.5 12l-1 4.5" ${TRACO} stroke-width="1.4" style="stroke:var(--cor)"/>`,
-    fantasma: `<path d="M5 21.5V11a7 7 0 0 1 14 0v10.5l-2.4-2-2.3 2-2.3-2-2.3 2-2.3-2z"/><ellipse cx="9.5" cy="11" rx="1.4" ry="2" style="fill:var(--cor)"/><ellipse cx="14.5" cy="11" rx="1.4" ry="2" style="fill:var(--cor)"/>`,
-    dragao: `<path d="M3.5 20.5C3.8 11.8 9.2 5 20.5 3.5c-3.6 2.8-5.6 5.6-5.8 8.4 2-1.1 4-1.3 6-.6-4 .9-7.2 3.5-8.6 7.2-2.6-.6-5.4.1-8.6 2z"/><circle cx="14.6" cy="7.6" r="1.1" style="fill:var(--cor)"/>`,
-    sombrio: `<path d="M15.5 2.8a9.5 9.5 0 1 0 5.9 15.6A8.2 8.2 0 0 1 15.5 2.8z"/>`,
-    aco: `<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="4" stroke-dasharray="3.3 2.98"/><circle cx="12" cy="12" r="5.6"/><circle cx="12" cy="12" r="2.3" style="fill:var(--cor)"/>`,
-    fada: `<path d="M12 21.2S3.8 16 3.8 9.8A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8.2 2.8c0 6.2-8.2 11.4-8.2 11.4z"/><path d="M12 9.6l.9 2 2.1.2-1.6 1.4.5 2.1-1.9-1.1-1.9 1.1.5-2.1-1.6-1.4 2.1-.2z" style="fill:var(--cor)"/>`
-};
+// Ícones dos tipos (PNG em static/img/tipos, gerados a partir de docs/images).
+// Arquivo = chave do tipo sem acento (ex.: "agua", "sombrio", "aco").
+function iconeTipo(tipo, classe) {
+    const chave = normalizar(tipo);
+    if (!TIPOS.some((t) => normalizar(t) === chave)) return "";
+    return `<img class="${classe}" src="/static/img/tipos/${chave}.png" alt="" aria-hidden="true" loading="lazy">`;
+}
 
 // ---------- Dropdown personalizado ----------
 // O <select> original continua guardando o valor (escondido); o componente só cuida da aparência.
@@ -332,7 +317,7 @@ function criarAtalhosTipos() {
         botao.style.setProperty("--cor", cor);
         botao.title = tipo;
         botao.innerHTML = `
-            <svg class="chip-icone" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${ICONES_TIPOS[normalizar(tipo)]}</svg>
+            ${iconeTipo(tipo, "chip-icone")}
             <span class="chip-nome">${escapar(tipo)}</span>`;
         botao.addEventListener("click", () => {
             tipoSelecionado = tipoSelecionado === tipo ? "" : tipo;
@@ -2137,9 +2122,8 @@ function criarTipoEfetividade(tipo, valor) {
     const fundo = CORES_FILTRO[chave] || "#a4acaf";
     const claro = TIPOS_TEXTO_CLARO.has(chave);
     const texto = claro ? "#fff" : "#1b1b1b";
-    const icone = ICONES_TIPOS[chave] || "";
     return `<span class="tipo tipo-efetividade ${classeMultiplicador(valor)}${claro ? " texto-claro" : ""}" style="--tipo-fundo:${fundo};--tipo-texto:${texto};--cor:${fundo}">
-        ${icone ? `<svg class="tipo-efetividade-icone" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${icone}</svg>` : ""}
+        ${iconeTipo(tipo, "tipo-efetividade-icone")}
         <span class="tipo-efetividade-nome">${escapar(tipo)}</span><b>${formatarMultiplicador(valor)}</b></span>`;
 }
 

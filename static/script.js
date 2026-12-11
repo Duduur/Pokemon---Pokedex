@@ -1265,6 +1265,131 @@ botaoShinyTodos.addEventListener("click", alternarShinyTodos);
 botaoSilhueta.addEventListener("click", alternarModoSilhueta);
 botaoMostrarSilhuetas.addEventListener("click", mostrarTodasSilhuetas);
 
+// ---------- "Ajudar a escrever" (busca) ----------
+// Os candidatos vêm da mesma lista do autocomplete do cadastro (sugerir_pokemon, via
+// /api/sugestoes): nomes que contêm o que foi digitado ou, num erro de digitação, os
+// mais parecidos. Entre eles, vence o de menor distância de Levenshtein.
+const botaoAjudarEscrever = document.getElementById("botao-ajudar-escrever");
+const dicaEscrita = document.getElementById("dica-escrita");
+const dicaEscritaTexto = document.getElementById("dica-escrita-texto");
+const dicaEscritaUsar = document.getElementById("dica-escrita-usar");
+let nomeSugerido = "";
+let consultaEscrita = 0;
+
+// Número mínimo de inserções, remoções e trocas de letra para transformar a em b
+function distanciaLevenshtein(a, b) {
+    if (a === b) return 0;
+    if (!a.length) return b.length;
+    if (!b.length) return a.length;
+    let anterior = Array.from({ length: b.length + 1 }, (_, j) => j);
+    for (let i = 1; i <= a.length; i++) {
+        const atual = [i];
+        for (let j = 1; j <= b.length; j++) {
+            const troca = a[i - 1] === b[j - 1] ? 0 : 1;
+            atual[j] = Math.min(anterior[j] + 1, atual[j - 1] + 1, anterior[j - 1] + troca);
+        }
+        anterior = atual;
+    }
+    return anterior[b.length];
+}
+
+// Nome mais próximo; no empate, o que já está no catálogo e depois a ordem da lista
+function nomeMaisProximo(texto, candidatos) {
+    const alvo = chaveNome(texto);
+    let melhor = null;
+    for (const candidato of candidatos) {
+        const distancia = distanciaLevenshtein(alvo, chaveNome(candidato.nome));
+        if (!melhor || distancia < melhor.distancia
+            || (distancia === melhor.distancia && candidato.cadastrado && !melhor.candidato.cadastrado)) {
+            melhor = { candidato, distancia };
+        }
+    }
+    return melhor;
+}
+
+function mostrarDicaEscrita(texto, nome = "") {
+    nomeSugerido = nome;
+    dicaEscritaTexto.innerHTML = texto;
+    dicaEscritaUsar.hidden = !nome;
+    dicaEscrita.hidden = false;
+}
+
+function fecharDicaEscrita() {
+    consultaEscrita++; // descarta uma consulta ainda em andamento
+    nomeSugerido = "";
+    dicaEscrita.hidden = true;
+    botaoAjudarEscrever.disabled = false;
+}
+
+async function ajudarAEscrever() {
+    const texto = campoBusca.value.trim();
+    const id = ++consultaEscrita;
+    if (!texto) {
+        mostrarDicaEscrita("Digite algo na busca para eu sugerir o nome de um Pokémon.");
+        campoBusca.focus();
+        return;
+    }
+    if (/^#?\d+$/.test(texto)) {
+        mostrarDicaEscrita("Para números, a busca já funciona direto. A ajuda corrige nomes.");
+        return;
+    }
+    if (chaveNome(texto).length < 2) {
+        mostrarDicaEscrita("Digite pelo menos 2 letras do nome.");
+        return;
+    }
+
+    mostrarDicaEscrita("Procurando o nome mais parecido...");
+    botaoAjudarEscrever.disabled = true;
+    try {
+        const chave = texto.toLowerCase();
+        let candidatos = cacheSugestoes.get(chave);
+        if (!candidatos) {
+            const resposta = await fetch("/api/sugestoes?" + new URLSearchParams({ nome: texto }));
+            if (!resposta.ok) throw new Error();
+            candidatos = await resposta.json();
+            cacheSugestoes.set(chave, candidatos);
+        }
+        if (id !== consultaEscrita) return;
+
+        const melhor = nomeMaisProximo(texto, candidatos);
+        if (!melhor) {
+            mostrarDicaEscrita(`Nenhum nome de Pokémon parecido com <b>${escapar(texto)}</b>.`);
+            return;
+        }
+        const nome = melhor.candidato.nome;
+        const fora = melhor.candidato.cadastrado ? "" : " <small>(ainda não está no catálogo)</small>";
+        // Distância 0 compara sem acentos, espaços e hífens: "meowth galar" = "Meowth-Galar"
+        const mensagem = melhor.distancia > 0 ? `Você quis dizer <b>${escapar(nome)}</b>?`
+            : texto === nome ? `<b>${escapar(nome)}</b> já está escrito certo.`
+            : `O nome oficial é <b>${escapar(nome)}</b>.`;
+        mostrarDicaEscrita(mensagem + fora, nome);
+        dicaEscritaUsar.focus();
+    } catch {
+        if (id === consultaEscrita) {
+            mostrarDicaEscrita("Não foi possível carregar a lista de nomes agora. Tente de novo em instantes.");
+        }
+    } finally {
+        if (id === consultaEscrita) botaoAjudarEscrever.disabled = false;
+    }
+}
+
+botaoAjudarEscrever.addEventListener("click", ajudarAEscrever);
+dicaEscritaUsar.addEventListener("click", () => {
+    if (!nomeSugerido) return;
+    campoBusca.value = nomeSugerido;
+    fecharDicaEscrita();
+    campoBusca.focus();
+    buscarAgora();
+});
+document.getElementById("dica-escrita-fechar").addEventListener("click", () => {
+    fecharDicaEscrita();
+    campoBusca.focus();
+});
+// Digitar de novo invalida a dica
+campoBusca.addEventListener("input", () => {
+    if (!dicaEscrita.hidden) fecharDicaEscrita();
+});
+
 // Acrescenta uma página de cards de uma vez (um único fragmento no DOM).
 // Os sprites usam loading="lazy": só os GIFs próximos da tela são baixados.
 function adicionarCards(novos) {

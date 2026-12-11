@@ -34,6 +34,13 @@
                     <label for="campo-busca" class="visualmente-oculto">Nome ou número</label>
                     <input type="search" id="campo-busca" autocomplete="off" placeholder="Ex.: Pikachu ou 25">
                     <button type="button" id="botao-limpar-busca" class="pesquisa-limpar" aria-label="Limpar busca" hidden>&times;</button>
+                    <button type="button" id="botao-ajudar-escrever" class="botao-ajudar" aria-controls="dica-escrita"
+                            title="Sugerir o nome de Pokémon mais parecido com o que foi digitado">
+                        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                            <path d="M4 17.2V20h2.8l9.6-9.6-2.8-2.8zM18.7 8.1a1 1 0 0 0 0-1.4l-1.4-1.4a1 1 0 0 0-1.4 0l-1.2 1.2 2.8 2.8z" fill="currentColor"/>
+                        </svg>
+                        <span class="botao-ajudar-texto">Ajudar a escrever</span>
+                    </button>
                     <button type="button" id="botao-buscar" class="botao-buscar">Buscar</button>
                 </form>
 
@@ -47,6 +54,13 @@
                         <option value="" data-detalhe="Mostrar todas">Todas</option>
                     </select>
                 </div>
+            </div>
+
+            <!-- Resultado do "Ajudar a escrever" (nome mais próximo pela distância de Levenshtein) -->
+            <div id="dica-escrita" class="dica-escrita" role="status" aria-live="polite" hidden>
+                <span id="dica-escrita-texto" class="dica-escrita-texto"></span>
+                <button type="button" id="dica-escrita-usar" class="dica-escrita-usar" hidden>Usar este nome</button>
+                <button type="button" id="dica-escrita-fechar" class="dica-escrita-fechar" aria-label="Fechar dica">&times;</button>
             </div>
 
             <div class="tipos-painel">

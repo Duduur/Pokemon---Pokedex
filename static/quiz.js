@@ -421,12 +421,12 @@ function mostrarStatus(texto, tipo = "") {
     textoStatus.className = "quiz-status" + (tipo ? " " + tipo : "");
 }
 
-// Sprites a tentar, em ordem: os que se mexem primeiro (gen5ani; sem ele, a pasta "ani" dos
-// jogos 3D), depois o PNG parado (gen5) e, para as Megas novas, o PNG da PokéAPI.
+// Sprites a tentar, em ordem: o pixelado que se mexe (gen5ani); sem ele, o pixelado parado (gen5).
+// Só quem não tem nenhum dos dois (Megas novas) usa o GIF dos jogos 3D ("ani") ou o PNG da PokéAPI.
 // Com "Shiny: todos", tenta o shiny antes e, se ele não existir, cai no normal.
 function urlsDaForma(forma, shiny = shinyTodos) {
-    const normais = [forma.foto, forma.foto_ani, forma.foto_estatica, forma.foto_api];
-    const brilhantes = [forma.foto_shiny, forma.foto_ani_shiny, forma.foto_shiny_estatica, forma.foto_api_shiny];
+    const normais = [forma.foto, forma.foto_estatica, forma.foto_ani, forma.foto_api];
+    const brilhantes = [forma.foto_shiny, forma.foto_shiny_estatica, forma.foto_ani_shiny, forma.foto_api_shiny];
     return (shiny ? [...brilhantes, ...normais] : normais).filter(Boolean);
 }
 

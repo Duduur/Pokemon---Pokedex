@@ -26,7 +26,6 @@ const areaTipos = document.getElementById("quiz-opcoes");
 const botoesTipo = areaTipos.querySelectorAll(".quiz-opcao");
 const botaoDesistir = document.getElementById("quiz-desistir");
 const botaoReiniciar = document.getElementById("quiz-reiniciar");
-const chaveAlternar = document.getElementById("quiz-alternar");
 
 let modo = "completo";          // "Todos os Pokémon": espécies, formas, Megas e Gigantamax
 let valor = "";
@@ -508,9 +507,8 @@ function mostrarForma(indice, posicao) {
     elemento.setAttribute("aria-label", forma.nome);
 }
 
-// Alterna as formas de todos os quadros revelados ao mesmo tempo
+// Alterna as formas de todos os quadros revelados ao mesmo tempo, sempre (sem botão)
 setInterval(() => {
-    if (!chaveAlternar.checked) return;
     passoFormas++;
     elementos.forEach((elemento, indice) => {
         const total = quadros[indice].formas.length;
@@ -519,15 +517,6 @@ setInterval(() => {
         }
     });
 }, INTERVALO_FORMAS);
-
-chaveAlternar.addEventListener("change", () => {
-    // Desligado: volta todos para a forma principal
-    if (!chaveAlternar.checked) {
-        elementos.forEach((elemento, indice) => {
-            if (elemento.classList.contains("varias-formas")) mostrarForma(indice, 0);
-        });
-    }
-});
 
 // ---------- Partida ----------
 function iniciarRelogio() {

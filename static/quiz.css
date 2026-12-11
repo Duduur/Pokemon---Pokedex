@@ -780,20 +780,23 @@
     background: #fff;
 }
 
-/* O sprite fica por cima do quadro (um pouco maior), sem mudar o tamanho dele */
+/* O sprite fica por cima do quadro (maior que ele), sem mudar o tamanho do quadro.
+   O PNG do Showdown é 96x96 com o Pokémon no tamanho dele (Bulbasaur pequeno, Venusaur
+   grande): aumentar a imagem inteira mantém a proporção entre os Pokémon. */
 .quiz-quadro img {
     position: absolute;
-    inset: -17.5%;
-    width: 135%;
-    height: 135%;
+    inset: -25%;
+    width: 150%;
+    height: 150%;
     max-width: none;
     object-fit: contain;
     image-rendering: pixelated;
     animation: quiz-aparecer 0.35s cubic-bezier(0.3, 1.6, 0.5, 1) both;
 }
 
+/* Revelado: só o Pokémon, sem fundo */
 .quiz-quadro.acertou {
-    background: #eef9f0;
+    background: transparent;
 }
 
 .quiz-quadro [hidden] {
@@ -929,13 +932,7 @@
     -webkit-user-drag: none;
 }
 
-/* Shiny: fundo rosado-dourado e brilho rápido na troca (leve: pode haver mais de mil quadros) */
-.quiz-quadro.e-shiny {
-    background:
-        radial-gradient(circle at 25% 25%, rgba(255, 214, 228, 0.9), transparent 55%),
-        radial-gradient(circle at 80% 80%, rgba(255, 240, 190, 0.9), transparent 55%),
-        #fbf6f8;
-}
+/* Shiny: sem fundo, como os outros revelados; só o brilho rápido na troca */
 
 .quiz-quadro img.sem-entrada {
     animation: none;
@@ -1218,7 +1215,7 @@
     }
 }
 
-/* ---------- Ferramentas do jogo: Shiny, Ajudar a escrever, Silhuetas, Alternar formas, Por tipo ---------- */
+/* ---------- Ferramentas do jogo: Shiny, Ajudar a escrever, Silhuetas, Por tipo ---------- */
 /* Cartões claros sobre uma faixa verde, cada um com uma ilustração do que faz.
    Chaves desligadas ficam apagadas; ligadas, brancas com contorno verde e um pontinho aceso. */
 .quiz-ferramentas {
@@ -1261,35 +1258,30 @@
     box-shadow: 0 0 0 rgba(40, 80, 20, 0.28);
 }
 
-.quiz-ferramenta:focus-visible,
-.quiz-ferramenta:has(input:focus-visible) {
+.quiz-ferramenta:focus-visible {
     outline: 3px solid #24501a;
     outline-offset: 2px;
 }
 
 /* Chave desligada: cartão apagado, como o "Shadows" da referência */
-.quiz-ferramenta[aria-pressed="false"],
-.quiz-ferramenta-formas:not(:has(input:checked)) {
+.quiz-ferramenta[aria-pressed="false"] {
     background: rgba(244, 250, 236, 0.55);
     color: #4d5d41;
 }
 
-.quiz-ferramenta[aria-pressed="false"]:hover,
-.quiz-ferramenta-formas:not(:has(input:checked)):hover {
+.quiz-ferramenta[aria-pressed="false"]:hover {
     background: rgba(255, 255, 255, 0.8);
 }
 
 /* Chave ligada: branco com contorno verde */
-.quiz-ferramenta[aria-pressed="true"],
-.quiz-ferramenta-formas:has(input:checked) {
+.quiz-ferramenta[aria-pressed="true"] {
     background: #fff;
     color: #1e2a17;
     box-shadow: inset 0 0 0 3px #3d8a24, 0 2px 0 rgba(40, 80, 20, 0.28);
 }
 
 /* Pontinho de estado no canto das chaves */
-.quiz-ferramenta[aria-pressed]::after,
-.quiz-ferramenta-formas::after {
+.quiz-ferramenta[aria-pressed]::after {
     content: "";
     position: absolute;
     top: 6px;
@@ -1301,8 +1293,7 @@
     transition: background 0.15s, box-shadow 0.15s;
 }
 
-.quiz-ferramenta[aria-pressed="true"]::after,
-.quiz-ferramenta-formas:has(input:checked)::after {
+.quiz-ferramenta[aria-pressed="true"]::after {
     background: #3d8a24;
     box-shadow: 0 0 0 3px rgba(61, 138, 36, 0.2);
 }
@@ -1368,28 +1359,6 @@
 
 .quiz-ferramenta[aria-pressed="true"] .quiz-ilustra-sombra {
     filter: brightness(0) opacity(0.75);
-}
-
-/* "Alternar formas": a forma normal e a regional, uma por cima da outra */
-.quiz-ilustra-formas {
-    display: flex;
-    align-items: center;
-}
-
-.quiz-ilustra-formas img {
-    width: 38px;
-    height: 38px;
-    object-fit: contain;
-    image-rendering: pixelated;
-}
-
-.quiz-ilustra-formas img + img {
-    margin-left: -14px;
-}
-
-.quiz-ferramenta-formas:not(:has(input:checked)) .quiz-ilustra-formas img {
-    filter: grayscale(1);
-    opacity: 0.55;
 }
 
 /* "Modo por tipo": quatro bolinhas com as cores de tipos */

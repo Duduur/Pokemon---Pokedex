@@ -217,7 +217,7 @@ const botaoCarregarMais = document.getElementById("botao-carregar-mais");
 // Paginação: o back-end filtra e ordena o catálogo inteiro e devolve 24 por vez.
 const POR_PAGINA = 24;
 let pokemons = [];        // Pokémon já exibidos (páginas carregadas)
-let totalPokemons = 0;    // total que atende aos filtros, no catálogo inteiro
+let totalPokemons = 0;    // números nacionais distintos que atendem aos filtros (formas regionais contam 1 vez)
 let proximoInicio = 0;    // posição da próxima página no resultado do back-end
 let temMais = false;
 let consultaLista = 0;    // descarta respostas antigas (digitação rápida, filtros trocados)
@@ -1147,7 +1147,11 @@ function atualizarContador() {
     contador.textContent = totalPokemons === 1
         ? "1 Pokémon encontrado"
         : `${totalPokemons} Pokémon encontrados`;
-    if (temMais) contador.textContent += ` · exibindo ${pokemons.length}`;
+    // Mesma unidade do total (números nacionais), para não passar de 1025 com as formas regionais
+    if (temMais) {
+        const exibidos = new Set(pokemons.map((p) => p.numero_pokedex)).size;
+        contador.textContent += ` · exibindo ${exibidos}`;
+    }
     botaoCarregarMais.hidden = !temMais;
 }
 
@@ -1175,9 +1179,30 @@ function retirarCard(pokemon) {
     if (indice === -1) return;
     pokemons.splice(indice, 1);
     cardDe(pokemon)?.remove();
-    totalPokemons = Math.max(0, totalPokemons - 1);
+    // O total conta números nacionais: outra forma do mesmo número mantém a contagem.
+    // A estimativa local é confirmada em seguida pelo back-end (formas em páginas não carregadas).
+    if (!pokemons.some((p) => p.numero_pokedex === pokemon.numero_pokedex)) {
+        totalPokemons = Math.max(0, totalPokemons - 1);
+    }
     proximoInicio = Math.max(0, proximoInicio - 1);
     atualizarContador();
+    confirmarTotal();
+}
+
+// Consulta só o total (1 card) com os filtros atuais, sem mexer na grade
+async function confirmarTotal() {
+    const id = consultaLista;
+    try {
+        const parametros = parametrosLista(0);
+        parametros.set("limite", 1);
+        const resposta = await fetch("/api/pokemons?" + parametros);
+        const dados = await resposta.json();
+        if (!resposta.ok || id !== consultaLista) return;
+        totalPokemons = dados.total;
+        atualizarContador();
+    } catch {
+        // Sem conexão: fica a estimativa local até a próxima consulta
+    }
 }
 
 // ---------- Filtros ----------

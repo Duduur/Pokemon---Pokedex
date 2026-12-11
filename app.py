@@ -198,7 +198,9 @@ def listar():
 
     return jsonify({
         "pokemons": [pokemon_para_dict(p) for p in pagina],
-        "total": len(resultado),
+        # Pokémon distintos (número nacional): as formas regionais de um mesmo número
+        # contam uma vez só, mas continuam como cards separados na paginação abaixo.
+        "total": len({p.numero_pokedex for p in resultado}),
         "inicio": inicio,
         "limite": limite,
         "tem_mais": inicio + len(pagina) < len(resultado),

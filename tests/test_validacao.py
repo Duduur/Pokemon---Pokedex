@@ -447,15 +447,65 @@ class PaginacaoTests(EndpointsBase):
         self.assertIn(ultimo["nome"], [p["nome"] for p in dados["pokemons"]])
         dragoes = [l for l in linhas if "Dragão" in (l["tipo1"], l["tipo2"])]
         dados = self.listar("limite=1&tipo=Dragão")
-        self.assertEqual(dados["total"], len(dragoes))
+        # O total conta números nacionais distintos; tem_mais continua contando cards
+        self.assertEqual(dados["total"], len({l["numero_pokedex"] for l in dragoes}))
         self.assertEqual(dados["tem_mais"], len(dragoes) > 1)
         self.assertEqual(self.listar("limite=1&ordem=numero-desc")["pokemons"][0]["numero_pokedex"],
                          int(ultimo["numero_pokedex"]))
         self.assertEqual(self.listar("limite=1&ordem=nome-asc")["pokemons"][0]["nome"],
                          min((l["nome"] for l in linhas), key=str.casefold))
         favoritos = self.listar("favoritos=1&limite=1")
-        self.assertEqual(favoritos["total"], sum(l["favorito"] == "1" for l in linhas))
+        self.assertEqual(favoritos["total"],
+                         len({l["numero_pokedex"] for l in linhas if l["favorito"] == "1"}))
         self.assertEqual(self.cliente.get("/api/pokemons?geracao=abc").status_code, 400)
+
+    def test_total_conta_numeros_distintos_e_paginacao_conta_cards(self):
+        # Catálogo completo: 1025 espécies + 58 formas regionais = 1083 cards
+        catalogo = Catalogo()
+        for numero in range(1, 1026):
+            nome = "Meowth" if numero == 52 else f"Especie{numero}"
+            catalogo.pokemons.append(servidor.Jogo(nome, "Normal", None, 1,
+                                                   "https://example.com/x.gif", numero, 1, "Kanto"))
+        formas = [("Meowth-Alola", 52, 7, "Alola"), ("Meowth-Galar", 52, 8, "Galar")]
+        formas += [(f"Especie{n}-Galar", n, 8, "Galar") for n in range(100, 156)]
+        for nome, numero, geracao, regiao in formas:
+            catalogo.pokemons.append(servidor.Jogo(nome, "Normal", None, geracao,
+                                                   "https://example.com/x.gif", numero, 1, regiao))
+        catalogo.exportar_csv(self.csv)
+
+        tudo = self.listar("limite=120")
+        self.assertEqual(tudo["total"], 1025)
+        self.assertTrue(tudo["tem_mais"])
+        # Carregar mais percorre os 1083 cards, sem repetir nem pular
+        cards, inicio = [], 0
+        while True:
+            pagina = self.listar(f"limite=120&inicio={inicio}")
+            cards += pagina["pokemons"]
+            inicio += len(pagina["pokemons"])
+            if not pagina["tem_mais"]:
+                break
+        self.assertEqual(len(cards), 1083)
+        self.assertEqual(len({(p["numero_pokedex"], p["nome"]) for p in cards}), 1083)
+
+        # "meowth": Kanto, Alola e Galar em 3 cards, mas 1 Pokémon encontrado
+        meowth = self.listar("busca=meowth")
+        self.assertEqual(sorted(p["nome"] for p in meowth["pokemons"]),
+                         ["Meowth", "Meowth-Alola", "Meowth-Galar"])
+        self.assertEqual(meowth["total"], 1)
+        self.assertEqual(self.listar("busca=52")["total"], 1)
+
+        # Região Galar: 57 cards (Meowth-Galar + 56 formas), 57 números distintos;
+        # com o tipo e a região, o total segue contando números, não cards
+        galar = self.listar("regiao=Galar&limite=120")
+        self.assertEqual(len(galar["pokemons"]), 57)
+        self.assertEqual(galar["total"], 57)
+        self.assertEqual(self.listar("regiao=Galar&busca=meowth")["total"], 1)
+        # Duas formas do mesmo número na mesma região contam uma vez
+        catalogo.pokemons.append(servidor.Jogo("Especie100-Galar-Zen", "Normal", None, 8,
+                                               "https://example.com/x.gif", 100, 1, "Galar"))
+        catalogo.exportar_csv(self.csv)
+        galar = self.listar("regiao=Galar&limite=120")
+        self.assertEqual((len(galar["pokemons"]), galar["total"]), (58, 57))
 
 
 if __name__ == "__main__":

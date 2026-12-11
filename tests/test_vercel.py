@@ -73,7 +73,9 @@ class AplicacaoVercelTests(unittest.TestCase):
             dados = resposta.get_json()
             pokemons += dados["pokemons"]
             if not dados["tem_mais"]:
-                self.assertEqual(len(pokemons), dados["total"])
+                # "total" conta números nacionais distintos; as páginas trazem todos os cards
+                numeros = {p["numero_pokedex"] for p in pokemons}
+                self.assertEqual(len(numeros), dados["total"])
                 return pokemons
 
     def test_pagina_e_assets_pelo_entrypoint_da_raiz(self):

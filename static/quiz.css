@@ -1203,91 +1203,6 @@
     background: var(--cor);
 }
 
-/* ---------- Megas: uma lista só, com a região de origem ---------- */
-/* A lista ocupa a largura toda; quadros maiores para caber a etiqueta */
-.quiz-secao-megas {
-    column-span: all;
-}
-
-.quiz-secao-megas .quiz-grade {
-    grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
-    gap: 6px;
-}
-
-.quiz-quadro[data-origem] {
-    --cor-origem: #6d6d78;
-}
-
-.quiz-quadro[data-origem="Kalos"] { --cor-origem: #2f6fdb; }
-.quiz-quadro[data-origem="Hoenn"] { --cor-origem: #1f9d55; }
-.quiz-quadro[data-origem="Lumiose"] { --cor-origem: #d98b00; }
-.quiz-quadro[data-origem="Hyperspace"] { --cor-origem: #7b4bd6; }
-
-.quiz-quadro[data-origem]::after {
-    content: attr(data-origem);
-    position: absolute;
-    left: 50%;
-    bottom: 1px;
-    z-index: 1;
-    transform: translateX(-50%);
-    max-width: 100%;
-    padding: 0 5px;
-    border-radius: 999px;
-    background: var(--cor-origem);
-    color: #fff;
-    font-size: 0.56rem;
-    font-weight: 800;
-    line-height: 1.5;
-    white-space: nowrap;
-    pointer-events: none;
-}
-
-.quiz-quadro.fora-do-filtro {
-    display: none;
-}
-
-/* Filtro por região de origem, no topo da lista de Megas */
-.quiz-filtro-origem {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin: -2px 0 12px;
-}
-
-.quiz-chip-origem {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    height: 30px;
-    padding: 0 12px;
-    border: 2px solid #e4e4ea;
-    border-radius: 999px;
-    background: #fff;
-    color: #3a3a44;
-    font-size: 0.8rem;
-    font-weight: 800;
-    cursor: pointer;
-}
-
-.quiz-chip-origem small {
-    color: #8a8a96;
-    font-weight: 700;
-}
-
-.quiz-chip-origem:hover {
-    border-color: var(--linha);
-}
-
-.quiz-chip-origem[aria-pressed="true"] {
-    border-color: var(--linha);
-    background: var(--linha);
-    color: #fff;
-}
-
-.quiz-chip-origem[aria-pressed="true"] small {
-    color: #ffcb05;
-}
-
 @media (max-width: 760px) {
     .quiz-painel-tipo {
         gap: 10px 14px;
@@ -1527,5 +1442,37 @@
         width: 50px;
         justify-content: center;
         padding: 0;
+    }
+}
+
+/* ---------- Seções em 5 colunas (COLUNAS_SECOES do quiz.py) ---------- */
+/* O quiz usa uma área mais larga que a Pokédex, para caber as cinco colunas */
+.quiz-conteudo {
+    width: min(1480px, calc(100% - 32px));
+}
+
+.quiz-secoes.em-colunas {
+    display: grid;
+    grid-template-columns: repeat(var(--colunas, 5), minmax(0, 1fr));
+    align-items: start;
+    gap: 14px;
+    columns: auto;
+}
+
+.quiz-coluna {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+}
+
+.quiz-coluna .quiz-secao {
+    margin-bottom: 0;
+}
+
+/* Telas médias: as colunas quebram em linhas, na mesma ordem */
+@media (max-width: 1180px) {
+    .quiz-secoes.em-colunas {
+        grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
     }
 }

@@ -15,7 +15,7 @@ from jogo import (buscar_efetividade, buscar_atributos, buscar_golpes,
                   buscar_detalhe_golpe, buscar_evolucoes, buscar_habilidades,
                   validar_pokemon_api, sugerir_pokemon, buscar_dados_oficiais)
 from jogo import REGIOES, TIPOS_API
-from quiz import ICONES_GERACOES, MODOS, Quiz
+from quiz import COLUNAS_SECOES, ICONES_GERACOES, MODOS, Quiz
 
 # Caminho absoluto, independentemente da pasta usada para iniciar o servidor.
 CAMINHO_CSV = Path(__file__).resolve().with_name("catalogo_pokemons.csv")
@@ -633,6 +633,8 @@ def desafio_quiz():
         "valor": valor,
         "total": len(quadros),
         "quadros": [quadro_para_dict(q) for q in quadros],
+        # Em que coluna cada seção fica na tela (de cima para baixo)
+        "colunas": COLUNAS_SECOES,
     })
 
 

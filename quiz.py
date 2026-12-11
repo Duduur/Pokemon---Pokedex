@@ -27,9 +27,31 @@ MODOS = {"todos": "Todos os Pokémon", "geracao": "Por geração", "tipo": "Por 
          "regional": "Formas regionais", "mega": "Mega Evoluções", "gmax": "Gigantamax",
          "completo": "Tudo (com Megas e Gigantamax)"}
 
+# Megas: um card por jogo de origem (coluna "origem" do CSV). Sem origem, ficam no card geral.
+SECOES_MEGA = {"Kalos": "Megas de Kalos (X e Y)",
+               "Hoenn": "Megas de Omega Ruby e Alpha Sapphire",
+               "Lumiose": "Megas de Lumiose (Legends: Z-A)",
+               "Hyperspace": "Megas da DLC Hyperspace"}
+
 # Ordem das seções na tela: regiões na ordem dos jogos (Hisui junto da 8ª geração)
 ORDEM_SECOES = ["Kanto", "Johto", "Hoenn", "Sinnoh", "Unova", "Kalos", "Alola", "Galar",
-                "Hisui", "Paldea", CATEGORIAS["mega"], CATEGORIAS["gmax"]]
+                "Hisui", "Paldea", *SECOES_MEGA.values(), CATEGORIAS["mega"], CATEGORIAS["gmax"]]
+
+# Colunas da tela (de cima para baixo em cada uma). Seções fora daqui vão numa coluna extra.
+COLUNAS_SECOES = [
+    ["Kanto", "Johto"],
+    ["Hoenn", "Sinnoh"],
+    ["Unova", "Kalos", SECOES_MEGA["Kalos"], SECOES_MEGA["Hoenn"]],
+    ["Alola", "Galar", CATEGORIAS["gmax"]],
+    ["Hisui", "Paldea", SECOES_MEGA["Lumiose"], SECOES_MEGA["Hyperspace"], CATEGORIAS["mega"]],
+]
+
+
+def secao_do_especial(pokemon):
+    # Mega: o card do jogo de origem; Gigantamax: o card dele
+    if pokemon.categoria == "mega":
+        return SECOES_MEGA.get(pokemon.origem, CATEGORIAS["mega"])
+    return CATEGORIAS[pokemon.categoria]
 
 # Ícone de cada geração nos botões (um inicial de água, fogo ou planta de cada região)
 ICONES_GERACOES = {1: "Squirtle", 2: "Chikorita", 3: "Torchic", 4: "Piplup", 5: "Snivy",
@@ -267,7 +289,7 @@ class Quiz:
                     quadros.append(Quadro(forma.regiao, [forma]))
 
             if modo == "completo":
-                quadros += [Quadro(CATEGORIAS[p.categoria], [p])
+                quadros += [Quadro(secao_do_especial(p), [p])
                             for p in self.pokemons if p.categoria in ("mega", "gmax")]
 
         elif modo == "geracao":
@@ -287,7 +309,7 @@ class Quiz:
             quadros = [Quadro(p.regiao, [p]) for p in self.filtrar_por_categoria("regional")]
 
         elif modo in ("mega", "gmax"):
-            quadros = [Quadro(CATEGORIAS[modo], [p]) for p in self.filtrar_por_categoria(modo)]
+            quadros = [Quadro(secao_do_especial(p), [p]) for p in self.filtrar_por_categoria(modo)]
 
         else:
             raise ValueError("Modo de jogo inválido.")

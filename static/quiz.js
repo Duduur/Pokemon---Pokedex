@@ -60,8 +60,8 @@ let avisoTipo = false;          // o status mostra "Esse Pokémon não é do tip
 let carregando = false;
 let partidaSalva = null;        // partida do modo por tipo a retomar (mesma aba, depois de recarregar)
 
-// Megas: etiqueta com a região de origem e filtro no topo da lista
-const ORDEM_ORIGENS = ["Kalos", "Hoenn", "Lumiose", "Hyperspace"];
+// Colunas da tela, vindas de /api/quiz (COLUNAS_SECOES do quiz.py)
+let colunasTela = [];
 
 // ---------- Funções auxiliares ----------
 function normalizar(texto) {
@@ -196,6 +196,7 @@ async function carregarDesafio() {
             return;
         }
         quadrosDesafio = dados.quadros;
+        colunasTela = Array.isArray(dados.colunas) ? dados.colunas : [];
     } catch {
         if (id !== consulta) return;
         carregando = false;
@@ -288,7 +289,6 @@ function montarTela() {
                 secao.classList.add("quiz-secao-tipo");
                 secao.style.setProperty("--cor", CORES_FILTRO[normalizar(quadro.secao)]);
             }
-            if (quadro.formas[0].categoria === "mega") secao.classList.add("quiz-secao-megas");
             secao.innerHTML = `
                 <h2 class="quiz-secao-titulo">
                     <span>${escapar(quadro.secao)}</span>
@@ -305,49 +305,46 @@ function montarTela() {
 
         const elemento = document.createElement("li");
         elemento.className = "quiz-quadro";
-        // Mega: região de origem como etiqueta (desenhada pelo CSS a partir do data-origem)
-        if (quadro.formas[0].origem) elemento.dataset.origem = quadro.formas[0].origem;
         listas.get(quadro.secao).appendChild(elemento);
         elementos.push(elemento);
         desenharOculto(indice);
     });
 
     for (const secao of contadoresSecao.values()) atualizarSecao(secao);
-    for (const [nome, secao] of contadoresSecao) adicionarFiltroOrigem(nome, secao.elemento);
     // Uma seção só (ex.: Gen 1) ou um tipo por vez: ocupa a largura toda
     areaSecoes.classList.toggle("uma-secao", listas.size === 1 || porTipo);
+    organizarColunas();
     totalEspecies = new Set(quadros.map((quadro) => quadro.chave)).size;
     resumoTipos.hidden = true;
     resumoTipos.innerHTML = "";
     atualizarPlacar();
 }
 
-// ---------- Megas: filtro pela região de origem ----------
-// Começa em "Todas"; só esconde quadros da própria lista de Megas (o resto da tela não muda)
-function adicionarFiltroOrigem(nome, secao) {
-    const megas = quadros.filter((quadro) => quadro.secao === nome && quadro.formas[0].origem);
-    const origens = ORDEM_ORIGENS.filter((origem) => megas.some((q) => q.formas[0].origem === origem));
-    if (origens.length < 2) return;
+// ---------- Colunas ----------
+// Cada coluna empilha as suas seções de cima para baixo, como em COLUNAS_SECOES (quiz.py):
+// Kanto/Johto, Hoenn/Sinnoh, Unova/Kalos/Megas de Kalos e de ORAS, Alola/Galar/Gigantamax,
+// Hisui/Paldea/Megas de Lumiose e Hyperspace. Seções fora do desenho vão numa coluna extra.
+// Com uma seção só ou no modo por tipo, a tela fica como antes (fluxo normal).
+function organizarColunas() {
+    areaSecoes.classList.remove("em-colunas");
+    if (porTipo || contadoresSecao.size < 2) return;
+    const colunas = colunasTela.map((nomes) => nomes.filter((nome) => contadoresSecao.has(nome)));
+    const usadas = new Set(colunas.flat());
+    if (!usadas.size) return;
+    const extras = [...contadoresSecao.keys()].filter((nome) => !usadas.has(nome));
+    if (extras.length) colunas.push(extras);
 
-    const filtro = document.createElement("div");
-    filtro.className = "quiz-filtro-origem";
-    filtro.setAttribute("role", "group");
-    filtro.setAttribute("aria-label", "Filtrar as Megas pela região de origem");
-    const contar = (origem) => megas.filter((q) => !origem || q.formas[0].origem === origem).length;
-    filtro.innerHTML = ["", ...origens].map((origem) => `
-        <button type="button" class="quiz-chip-origem" data-origem="${origem}" aria-pressed="${!origem}">
-            ${origem || "Todas"} <small>${contar(origem)}</small>
-        </button>`).join("");
-    filtro.addEventListener("click", (evento) => {
-        const chip = evento.target.closest(".quiz-chip-origem");
-        if (!chip) return;
-        for (const botao of filtro.children) botao.setAttribute("aria-pressed", String(botao === chip));
-        const origem = chip.dataset.origem;
-        for (const item of secao.querySelectorAll(".quiz-quadro")) {
-            item.classList.toggle("fora-do-filtro", Boolean(origem) && item.dataset.origem !== origem);
-        }
-    });
-    secao.querySelector(".quiz-secao-titulo").after(filtro);
+    const fragmento = document.createDocumentFragment();
+    const cheias = colunas.filter((nomes) => nomes.length);
+    for (const nomes of cheias) {
+        const coluna = document.createElement("div");
+        coluna.className = "quiz-coluna";
+        for (const nome of nomes) coluna.appendChild(contadoresSecao.get(nome).elemento);
+        fragmento.appendChild(coluna);
+    }
+    areaSecoes.replaceChildren(fragmento);
+    areaSecoes.style.setProperty("--colunas", cheias.length);
+    areaSecoes.classList.add("em-colunas");
 }
 
 // ---------- Quadro ainda não nomeado ----------

@@ -705,7 +705,7 @@
 
 /* Seções (regiões, formas regionais, Megas, Gigantamax) em colunas */
 .quiz-secoes {
-    columns: 250px;
+    columns: 300px;
     column-gap: 16px;
 }
 
@@ -749,7 +749,7 @@
 .quiz-grade {
     list-style: none;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(34px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(42px, 1fr));
     gap: 4px;
 }
 
@@ -783,9 +783,9 @@
 /* O sprite fica por cima do quadro (um pouco maior), sem mudar o tamanho dele */
 .quiz-quadro img {
     position: absolute;
-    inset: -12.5%;
-    width: 125%;
-    height: 125%;
+    inset: -17.5%;
+    width: 135%;
+    height: 135%;
     max-width: none;
     object-fit: contain;
     image-rendering: pixelated;
@@ -894,251 +894,6 @@
     }
 }
 
-/* ---------- Opções de exibição: Shiny, Silhueta e Alternar formas ---------- */
-/* Um grupo branco com três chaves iguais (ícone, nome e interruptor) */
-.quiz-opcoes-jogo {
-    display: inline-flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 4px;
-    padding: 4px;
-    border: 2px solid #e4e4ea;
-    border-radius: 999px;
-    background: #fff;
-    box-shadow: 0 3px 0 rgba(0, 0, 0, 0.06);
-}
-
-.quiz-chave {
-    --cor-chave: #6d6d78;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    height: 36px;
-    padding: 0 8px 0 5px;
-    border: none;
-    border-radius: 999px;
-    background: transparent;
-    color: #3a3a44;
-    font-size: 0.86rem;
-    font-weight: 700;
-    white-space: nowrap;
-    cursor: pointer;
-    transition: background 0.15s;
-}
-
-.quiz-chave:hover {
-    background: #f3f3f7;
-}
-
-.quiz-chave:focus-visible,
-.quiz-chave:has(input:focus-visible) {
-    outline: 3px solid #ffcb05;
-    outline-offset: 1px;
-}
-
-.quiz-chave-shiny { --cor-chave: #e0a800; }
-.quiz-chave-silhueta { --cor-chave: var(--linha); }
-.quiz-chave-formas { --cor-chave: #1f7a34; }
-
-/* Ícone num círculo da cor da chave (apagado quando desligada) */
-.quiz-chave-icone {
-    display: grid;
-    place-items: center;
-    width: 26px;
-    height: 26px;
-    border-radius: 50%;
-    background: #ececf1;
-    color: #9a9aa6;
-    transition: background 0.2s, color 0.2s;
-}
-
-/* Interruptor: trilho com uma bolinha que desliza */
-.quiz-chave-estado {
-    position: relative;
-    width: 32px;
-    height: 18px;
-    border-radius: 999px;
-    background: #d4d4dc;
-    transition: background 0.2s;
-}
-
-.quiz-chave-estado::after {
-    content: "";
-    position: absolute;
-    top: 2px;
-    left: 2px;
-    width: 14px;
-    height: 14px;
-    border-radius: 50%;
-    background: #fff;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-    transition: transform 0.2s cubic-bezier(0.3, 1.4, 0.5, 1);
-}
-
-/* Ligada: botões pelo aria-pressed; "Alternar formas" pelo checkbox */
-.quiz-chave[aria-pressed="true"] .quiz-chave-icone,
-.quiz-chave:has(input:checked) .quiz-chave-icone {
-    background: var(--cor-chave);
-    color: #fff;
-}
-
-.quiz-chave[aria-pressed="true"] .quiz-chave-estado,
-.quiz-chave:has(input:checked) .quiz-chave-estado {
-    background: var(--cor-chave);
-}
-
-.quiz-chave[aria-pressed="true"] .quiz-chave-estado::after,
-.quiz-chave:has(input:checked) .quiz-chave-estado::after {
-    transform: translateX(14px);
-}
-
-/* Shiny ligado: ícone com brilho dourado */
-.quiz-chave-shiny[aria-pressed="true"] .quiz-chave-icone {
-    background: linear-gradient(135deg, #ffe066, #f5b301);
-    color: var(--linha);
-    box-shadow: 0 0 0 3px rgba(255, 203, 5, 0.3);
-}
-
-/* ---------- Faixa do modo silhueta ---------- */
-.quiz-barra-silhueta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 12px 18px;
-    margin: 0 0 16px;
-    padding: 12px 12px 12px 14px;
-    border: 2px solid var(--linha);
-    border-radius: 18px;
-    background:
-        radial-gradient(circle at 0 0, rgba(255, 203, 5, 0.14), transparent 40%),
-        linear-gradient(135deg, #2c2c34, var(--linha));
-    color: #fff;
-    box-shadow: 0 5px 0 rgba(0, 0, 0, 0.2);
-    animation: quiz-abrir 0.2s ease-out both;
-}
-
-.quiz-barra-silhueta[hidden] {
-    display: none;
-}
-
-/* "?" amarelo, como os quadros ocultos */
-.quiz-silhueta-icone {
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    border: 2px dashed rgba(255, 203, 5, 0.7);
-    background: rgba(255, 203, 5, 0.12);
-    color: #ffcb05;
-    font-size: 1.4rem;
-    font-weight: 900;
-}
-
-.quiz-silhueta-textos {
-    flex: 1 1 260px;
-    display: grid;
-    gap: 2px;
-}
-
-.quiz-silhueta-textos b {
-    font-size: 0.95rem;
-    font-weight: 800;
-}
-
-.quiz-barra-silhueta-dica {
-    margin: 0;
-    color: rgba(255, 255, 255, 0.75);
-    font-size: 0.85rem;
-    font-weight: 600;
-}
-
-.quiz-barra-silhueta kbd {
-    display: inline-grid;
-    place-items: center;
-    min-width: 24px;
-    height: 24px;
-    margin: 0 2px;
-    border-radius: 6px;
-    border: 2px solid #fff;
-    border-bottom-width: 4px;
-    background: #3a3a42;
-    color: #fff;
-    font: 800 0.95rem/1 inherit;
-    vertical-align: middle;
-}
-
-/* Progresso: números e uma barrinha amarela */
-.quiz-silhueta-progresso {
-    flex: 0 1 190px;
-    display: grid;
-    gap: 6px;
-}
-
-.quiz-silhuetas-progresso {
-    color: rgba(255, 255, 255, 0.75);
-    font-size: 0.8rem;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-}
-
-.quiz-silhuetas-progresso b {
-    color: #ffcb05;
-    font-size: 0.95rem;
-}
-
-.quiz-silhuetas-trilho {
-    display: block;
-    height: 6px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.14);
-    overflow: hidden;
-}
-
-.quiz-silhuetas-trilho i {
-    display: block;
-    width: 0;
-    height: 100%;
-    border-radius: inherit;
-    background: linear-gradient(90deg, #ffcb05, #ffe680);
-    transition: width 0.3s ease;
-}
-
-.quiz-mostrar-silhuetas {
-    flex: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    height: 40px;
-    padding: 0 18px 0 14px;
-    border: 2px solid var(--linha);
-    border-radius: 999px;
-    background: linear-gradient(180deg, #ffe066, #ffcb05);
-    color: var(--linha);
-    font-weight: 800;
-    box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
-    transition: transform 0.12s, box-shadow 0.12s;
-}
-.quiz-mostrar-silhuetas:hover { transform: translateY(-1px); box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35); }
-.quiz-mostrar-silhuetas:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.35); }
-.quiz-mostrar-silhuetas:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
-.quiz-mostrar-silhuetas:disabled {
-    background: #4a4a54;
-    border-color: #4a4a54;
-    color: #a8a8b3;
-    box-shadow: none;
-    cursor: not-allowed;
-    transform: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .quiz-barra-silhueta { animation: none; }
-    .quiz-silhuetas-trilho i,
-    .quiz-chave-estado::after { transition: none; }
-}
-
 /* Quadro oculto no modo silhueta: "?" no lugar da Pokébola */
 .quiz-interrogacao {
     width: 64%;
@@ -1172,16 +927,6 @@
     filter: brightness(0);
     user-select: none;
     -webkit-user-drag: none;
-}
-
-/* Revelada pela tecla ",": o quadro pisca em amarelo */
-.quiz-quadro.silhueta-surgindo {
-    animation: quiz-silhueta-destaque 1.2s ease-out;
-}
-
-@keyframes quiz-silhueta-destaque {
-    0%, 40% { box-shadow: 0 0 0 3px #ffcb05, 0 0 14px rgba(255, 203, 5, 0.8); }
-    100% { box-shadow: 0 0 0 0 transparent; }
 }
 
 /* Shiny: fundo rosado-dourado e brilho rápido na troca (leve: pode haver mais de mil quadros) */
@@ -1228,7 +973,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .quiz-quadro.silhueta-surgindo,
     .quiz-quadro.brilho-ativando img.quiz-sprite,
     .quiz-quadro.brilho-desativando img.quiz-sprite,
     .quiz-quadro.brilho-ativando::before {
@@ -1236,40 +980,7 @@
     }
 }
 
-@media (max-width: 760px) {
-    /* Opções de exibição ocupam a linha inteira, divididas por igual */
-    .quiz-opcoes-jogo {
-        display: flex;
-        width: 100%;
-        border-radius: 18px;
-    }
-
-    /* Ícone e nome à esquerda, chave encostada à direita */
-    .quiz-chave {
-        flex: 1 1 140px;
-        justify-content: flex-start;
-        font-size: 0.8rem;
-    }
-
-    .quiz-chave .quiz-chave-estado {
-        margin-left: auto;
-    }
-
-    /* "?" e texto lado a lado; progresso e botão embaixo, na largura toda */
-    .quiz-silhueta-textos {
-        flex: 1 1 0;
-        min-width: 0;
-    }
-
-    .quiz-silhueta-progresso,
-    .quiz-mostrar-silhuetas {
-        flex: 1 1 100%;
-        justify-content: center;
-    }
-}
-
 /* ---------- Modo por tipo ---------- */
-.quiz-chave-tipo { --cor-chave: #3b79f0; }
 
 .quiz-secao[hidden] {
     display: none;
@@ -1499,7 +1210,7 @@
 }
 
 .quiz-secao-megas .quiz-grade {
-    grid-template-columns: repeat(auto-fill, minmax(58px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
     gap: 6px;
 }
 
@@ -1577,17 +1288,6 @@
     color: #ffcb05;
 }
 
-/* ---------- Silhueta da 1ª geração: sprite cinza de Red/Blue (front_gray) ---------- */
-/* Vem com fundo branco e sem transparência: brightness(0) daria um quadrado preto.
-   Fica como está, e o multiply some com o branco sobre o fundo claro do quadro. */
-.quiz-quadro img.quiz-sombra.cinza {
-    inset: 8%;
-    width: 84%;
-    height: 84%;
-    filter: none;
-    mix-blend-mode: multiply;
-}
-
 @media (max-width: 760px) {
     .quiz-painel-tipo {
         gap: 10px 14px;
@@ -1603,10 +1303,229 @@
     }
 }
 
-/* Ícones da PokéAPI (68x68): o desenho ocupa só o miolo (~42px), então o ícone fica maior
-   que o quadro para o Pokémon ter o mesmo tamanho dos sprites do Showdown */
-.quiz-quadro img[src*="/icons/"] {
-    inset: -25%;
-    width: 150%;
-    height: 150%;
+/* ---------- Ferramentas do jogo: Shiny, Ajudar a escrever, Silhuetas, Alternar formas, Por tipo ---------- */
+/* Cartões claros sobre uma faixa verde, cada um com uma ilustração do que faz.
+   Chaves desligadas ficam apagadas; ligadas, brancas com contorno verde e um pontinho aceso. */
+.quiz-ferramentas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 16px 0 4px;
+    padding: 8px;
+    border-radius: 18px;
+    background: linear-gradient(180deg, #a3d56d, #86c14f);
+    box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.08), 0 3px 0 rgba(40, 80, 20, 0.15);
+}
+
+.quiz-ferramenta {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    height: 56px;
+    padding: 0 10px 0 16px;
+    border: none;
+    border-radius: 12px;
+    background: #f4faec;
+    color: #27301f;
+    font: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: 0 2px 0 rgba(40, 80, 20, 0.28);
+    transition: background 0.15s, color 0.15s, box-shadow 0.15s, transform 0.1s;
+}
+
+.quiz-ferramenta:hover {
+    background: #fff;
+}
+
+.quiz-ferramenta:active {
+    transform: translateY(2px);
+    box-shadow: 0 0 0 rgba(40, 80, 20, 0.28);
+}
+
+.quiz-ferramenta:focus-visible,
+.quiz-ferramenta:has(input:focus-visible) {
+    outline: 3px solid #24501a;
+    outline-offset: 2px;
+}
+
+/* Chave desligada: cartão apagado, como o "Shadows" da referência */
+.quiz-ferramenta[aria-pressed="false"],
+.quiz-ferramenta-formas:not(:has(input:checked)) {
+    background: rgba(244, 250, 236, 0.55);
+    color: #4d5d41;
+}
+
+.quiz-ferramenta[aria-pressed="false"]:hover,
+.quiz-ferramenta-formas:not(:has(input:checked)):hover {
+    background: rgba(255, 255, 255, 0.8);
+}
+
+/* Chave ligada: branco com contorno verde */
+.quiz-ferramenta[aria-pressed="true"],
+.quiz-ferramenta-formas:has(input:checked) {
+    background: #fff;
+    color: #1e2a17;
+    box-shadow: inset 0 0 0 3px #3d8a24, 0 2px 0 rgba(40, 80, 20, 0.28);
+}
+
+/* Pontinho de estado no canto das chaves */
+.quiz-ferramenta[aria-pressed]::after,
+.quiz-ferramenta-formas::after {
+    content: "";
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(77, 93, 65, 0.3);
+    transition: background 0.15s, box-shadow 0.15s;
+}
+
+.quiz-ferramenta[aria-pressed="true"]::after,
+.quiz-ferramenta-formas:has(input:checked)::after {
+    background: #3d8a24;
+    box-shadow: 0 0 0 3px rgba(61, 138, 36, 0.2);
+}
+
+/* Shiny: cartão quadrado só com a estrela rosa */
+.quiz-ferramenta-shiny {
+    justify-content: center;
+    width: 56px;
+    padding: 0;
+    color: #e8457f;
+}
+
+.quiz-ferramenta-shiny[aria-pressed="false"] {
+    color: #e8457f;
+}
+
+.quiz-ferramenta-shiny[aria-pressed="true"] {
+    background: radial-gradient(circle at 35% 30%, #fff6cc, #ffd9e8 70%);
+    color: #e0306f;
+    box-shadow: inset 0 0 0 3px #f2b705, 0 2px 0 rgba(40, 80, 20, 0.28);
+}
+
+.quiz-ferramenta-shiny svg {
+    filter: drop-shadow(0 1px 0 rgba(150, 20, 70, 0.25));
+}
+
+/* "Ajudar a escrever": a palavra errada sublinhada em vermelho e a certa embaixo */
+.quiz-ilustra-escrita {
+    display: grid;
+    justify-items: center;
+    gap: 1px;
+    padding: 3px 6px;
+    border-radius: 6px;
+    background: #fff;
+    box-shadow: inset 0 0 0 1px #e2e8da;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 0.72rem;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.quiz-ilustra-escrita s {
+    color: #9a9a9a;
+    text-decoration: underline wavy #e0302a;
+    text-decoration-skip-ink: none;
+    text-underline-offset: 2px;
+}
+
+.quiz-ilustra-escrita span {
+    color: #333;
+}
+
+/* "Silhuetas": a sombra cinza de um Pokémon */
+.quiz-ilustra-sombra {
+    width: 48px;
+    height: 48px;
+    margin: -6px -6px -6px -4px;
+    object-fit: contain;
+    image-rendering: pixelated;
+    filter: brightness(0) opacity(0.3);
+    transition: filter 0.2s;
+}
+
+.quiz-ferramenta[aria-pressed="true"] .quiz-ilustra-sombra {
+    filter: brightness(0) opacity(0.75);
+}
+
+/* "Alternar formas": a forma normal e a regional, uma por cima da outra */
+.quiz-ilustra-formas {
+    display: flex;
+    align-items: center;
+}
+
+.quiz-ilustra-formas img {
+    width: 38px;
+    height: 38px;
+    object-fit: contain;
+    image-rendering: pixelated;
+}
+
+.quiz-ilustra-formas img + img {
+    margin-left: -14px;
+}
+
+.quiz-ferramenta-formas:not(:has(input:checked)) .quiz-ilustra-formas img {
+    filter: grayscale(1);
+    opacity: 0.55;
+}
+
+/* "Modo por tipo": quatro bolinhas com as cores de tipos */
+.quiz-ilustra-tipos {
+    display: grid;
+    grid-template-columns: repeat(2, 12px);
+    gap: 4px;
+}
+
+.quiz-ilustra-tipos i {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.15);
+}
+
+.quiz-ilustra-tipos i:nth-child(1) { background: #ff6a13; }
+.quiz-ilustra-tipos i:nth-child(2) { background: #3b79f0; }
+.quiz-ilustra-tipos i:nth-child(3) { background: #16b838; }
+.quiz-ilustra-tipos i:nth-child(4) { background: #f2c200; }
+
+.quiz-ferramenta-tipo[aria-pressed="false"] .quiz-ilustra-tipos {
+    opacity: 0.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .quiz-ferramenta,
+    .quiz-ferramenta::after,
+    .quiz-ilustra-sombra {
+        transition: none;
+    }
+}
+
+@media (max-width: 760px) {
+    .quiz-ferramentas {
+        gap: 6px;
+        padding: 6px;
+    }
+
+    .quiz-ferramenta {
+        flex: 1 1 auto;
+        justify-content: space-between;
+        height: 50px;
+        padding: 0 8px 0 12px;
+        font-size: 0.85rem;
+    }
+
+    .quiz-ferramenta-shiny {
+        flex: 0 0 50px;
+        width: 50px;
+        justify-content: center;
+        padding: 0;
+    }
 }

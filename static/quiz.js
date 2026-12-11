@@ -43,8 +43,7 @@ let sufixoPendente = false;     // "Mega Charizard" já acertou: descarta o " X"
 let passoFormas = 0;
 // Só visual (nada conta como acerto nem é salvo)
 let shinyTodos = false;         // "Shiny: todos": sprites shiny nos quadros revelados
-let modoSilhueta = false;       // "?" nos quadros ocultos; "," revela silhuetas
-let silhuetas = new Set();      // posições com a silhueta revelada (valem até desligar o modo ou trocar de desafio)
+let modoSilhueta = false;       // "Silhuetas": todos os quadros ainda não nomeados mostram a sombra
 
 // Modo por tipo: um tipo por vez, só com as espécies do desafio (Megas, Gigantamax e formas
 // regionais ficam de fora). Cada espécie ganha um quadro em cada um dos seus tipos; nomear
@@ -269,7 +268,6 @@ function montarTela() {
     avisoTipo = false;
     filaTipos = [];
     tipoAtual = null;
-    silhuetas = new Set(); // desafio novo: as silhuetas do anterior não valem
     elementos = [];
     contadoresSecao = new Map();
     inicio = null;
@@ -353,55 +351,43 @@ function adicionarFiltroOrigem(nome, secao) {
 }
 
 // ---------- Quadro ainda não nomeado ----------
-// Normal: Pokébola apagada. Modo silhueta: "?" e, depois de revelada (tecla "," ou
-// "Mostrar todas"), a sombra do sprite estático: o PNG com filter: brightness(0) no CSS.
+// Normal: Pokébola apagada. Com "Silhuetas" ligado, todos mostram a sombra na hora: o PNG
+// estático do Showdown com filter: brightness(0) no CSS; sem ele, o GIF (também escurecido);
+// sem nenhum, um "?".
 function desenharOculto(indice) {
     const elemento = elementos[indice];
     const forma = quadros[indice].formas[0];
     elemento.classList.remove("oculto", "silhueta", "sem-sombra");
 
-    if (modoSilhueta && silhuetas.has(indice)) {
-        const sombra = document.createElement("img");
-        sombra.className = "quiz-sombra";
-        sombra.alt = "";
-        sombra.decoding = "async";
-        sombra.loading = "lazy"; // "Mostrar todas" pode criar mais de mil: baixa só as perto da tela
-        // Fontes, em ordem: 1) Pokémon 1 a 151: o sprite cinza de Red/Blue (front_gray do JSON
-        // da PokéAPI), mostrado como está; 2) o sprite estático com brightness(0); 3) o GIF,
-        // também escurecido. Sem nenhuma, volta ao "?".
-        const fontes = [
-            forma.silhueta && { url: forma.silhueta, cinza: true },
-            forma.foto_estatica && { url: forma.foto_estatica },
-            forma.foto && { url: forma.foto },
-        ].filter(Boolean);
-        let tentativa = 0;
-        const usar = () => {
-            sombra.classList.toggle("cinza", Boolean(fontes[tentativa].cinza));
-            sombra.src = fontes[tentativa].url;
-            vigiarCarregamento(sombra, desistir);
-        };
-        const desistir = () => {
-            tentativa++;
-            if (tentativa < fontes.length) {
-                usar();
-            } else {
-                clearTimeout(sombra.vigia);
-                if (sombra.isConnected) desenharInterrogacao(elemento, true);
-            }
-        };
-        sombra.addEventListener("error", desistir);
-        sombra.addEventListener("load", () => clearTimeout(sombra.vigia));
+    if (modoSilhueta) {
+        const fontes = [forma.foto_estatica, forma.foto].filter(Boolean);
         if (!fontes.length) {
             desenharInterrogacao(elemento, true);
-            return;
+        } else {
+            const sombra = document.createElement("img");
+            sombra.className = "quiz-sombra";
+            sombra.alt = "";
+            sombra.decoding = "async";
+            sombra.loading = "lazy"; // podem ser mais de mil: baixa só as perto da tela
+            let tentativa = 0;
+            const desistir = () => {
+                tentativa++;
+                if (tentativa < fontes.length) {
+                    sombra.src = fontes[tentativa];
+                    vigiarCarregamento(sombra, desistir);
+                } else {
+                    clearTimeout(sombra.vigia);
+                    if (sombra.isConnected) desenharInterrogacao(elemento, true);
+                }
+            };
+            sombra.addEventListener("error", desistir);
+            sombra.addEventListener("load", () => clearTimeout(sombra.vigia));
+            sombra.src = fontes[0];
+            vigiarCarregamento(sombra, desistir);
+            elemento.replaceChildren(sombra);
+            elemento.classList.add("silhueta");
         }
-        usar();
-        elemento.replaceChildren(sombra);
-        elemento.classList.add("silhueta");
         elemento.setAttribute("aria-label", "Silhueta de um Pokémon ainda não nomeado");
-    } else if (modoSilhueta) {
-        desenharInterrogacao(elemento);
-        elemento.setAttribute("aria-label", "Pokémon oculto");
     } else {
         elemento.innerHTML = '<span class="quiz-pokebola" aria-hidden="true"></span>';
         elemento.setAttribute("aria-label", "Pokémon ainda não nomeado");
@@ -427,7 +413,6 @@ function atualizarPlacar() {
     textoAcertos.textContent = feitos;
     textoTotal.textContent = total;
     barraProgresso.style.width = `${total ? (feitos / total) * 100 : 0}%`;
-    atualizarBarraSilhueta();
     atualizarPainelTipo();
 }
 
@@ -436,11 +421,10 @@ function mostrarStatus(texto, tipo = "") {
     textoStatus.className = "quiz-status" + (tipo ? " " + tipo : "");
 }
 
-// Sprites a tentar, em ordem. Primeiro o ícone pequeno do JSON da PokéAPI (PNG estático das
-// gerações 7 e 8; nem toda forma tem); depois o estático do Showdown (gen5) e, por fim, o GIF.
-// Com "Shiny: todos", tenta o shiny do Showdown antes (os ícones não têm versão shiny).
+// Sprites a tentar, em ordem. Estático (gen5) primeiro: são centenas na tela; se faltar, o GIF.
+// Com "Shiny: todos", tenta o shiny antes e, se ele não existir, cai no normal.
 function urlsDaForma(forma, shiny = shinyTodos) {
-    const normais = [forma.icone, forma.foto_estatica, forma.foto];
+    const normais = [forma.foto_estatica, forma.foto];
     return (shiny ? [forma.foto_shiny_estatica, forma.foto_shiny, ...normais] : normais).filter(Boolean);
 }
 
@@ -637,7 +621,6 @@ function pularTipo() {
     tipoAtual = filaTipos[0];
     mostrarSecoesDoTipo();
     atualizarPainelTipo();
-    atualizarBarraSilhueta();
     mostrarStatus(`Tipo pulado: ele volta no fim da fila. Agora: ${tipoAtual}.`);
     salvarSessao();
 }
@@ -743,7 +726,6 @@ function terminar(venceu) {
     textoTempo.textContent = tempo;
     campoResposta.disabled = true;
     botaoDesistir.disabled = true;
-    atualizarBarraSilhueta(); // fim de jogo: não sobra quadro para revelar
     salvarSessao();           // a partida acabou: não há o que retomar
 
     const nomeados = porTipo ? especiesAcertadas.size : acertados.size;
@@ -770,10 +752,6 @@ function terminar(venceu) {
 // ---------- "Shiny: todos" e modo silhueta ----------
 const botaoShinyTodos = document.getElementById("quiz-shiny-todos");
 const botaoSilhueta = document.getElementById("quiz-silhueta");
-const barraSilhueta = document.getElementById("quiz-barra-silhueta");
-const botaoMostrarSilhuetas = document.getElementById("quiz-mostrar-silhuetas");
-const textoSilhuetas = document.getElementById("quiz-silhuetas-progresso");
-const barraSilhuetas = document.getElementById("quiz-silhuetas-barra");
 const TROCA_SHINY = 300;   // ms: o sprite troca no auge do brilho (acompanha o quiz.css)
 const DURACAO_SHINY = 800; // ms
 
@@ -829,81 +807,73 @@ function alternarShinyTodos() {
     }
 }
 
-// Quadros que ainda podem ganhar silhueta: não nomeados, sem silhueta, com a partida aberta
-function quadrosOcultos() {
-    if (!modoSilhueta || terminado) return [];
-    return elementos.map((_, indice) => indice)
-        .filter((indice) => !acertados.has(indice) && !silhuetas.has(indice))
-        // Modo por tipo: só os quadros do tipo atual (os outros nem aparecem)
-        .filter((indice) => !porTipo || quadros[indice].secao === tipoAtual);
-}
-
-function atualizarBarraSilhueta() {
-    barraSilhueta.hidden = !modoSilhueta;
-    if (!modoSilhueta) return;
-    const ocultos = quadrosOcultos().length;
-    const reveladas = [...silhuetas].filter((indice) => !acertados.has(indice)).length;
-    textoSilhuetas.innerHTML = quadros.length
-        ? `<b>${reveladas}</b> ${reveladas === 1 ? "revelada" : "reveladas"} · <b>${ocultos}</b> ${ocultos === 1 ? "oculto" : "ocultos"}`
-        : "";
-    const total = reveladas + ocultos;
-    barraSilhuetas.style.width = total ? `${(reveladas / total) * 100}%` : "0%";
-    botaoMostrarSilhuetas.disabled = ocultos === 0;
-}
-
+// "Silhuetas": liga e todos os quadros ainda não nomeados viram sombra; desliga e voltam às Pokébolas
 function alternarModoSilhueta() {
     modoSilhueta = !modoSilhueta;
     marcarChave(botaoSilhueta, modoSilhueta);
-    // Ao desligar, as silhuetas também somem: religar começa com todos em "?"
-    if (!modoSilhueta) silhuetas.clear();
+    botaoSilhueta.title = modoSilhueta ? "Voltar às Pokébolas" : "Mostrar a sombra de todos os Pokémon ainda não nomeados";
     elementos.forEach((elemento, indice) => {
         if (!revelado(elemento)) desenharOculto(indice);
     });
-    atualizarBarraSilhueta();
 }
 
-function revelarSilhueta(indice) {
-    silhuetas.add(indice);
-    desenharOculto(indice);
+// ---------- "Ajudar a escrever" ----------
+// Corrige a grafia do que está no campo: troca pelo nome mais parecido (distância de
+// Levenshtein) entre os Pokémon deste desafio. O quiz confere a resposta na hora, como sempre.
+const botaoAjudar = document.getElementById("quiz-ajudar");
+
+function distanciaLevenshtein(a, b) {
+    if (a === b) return 0;
+    if (!a.length) return b.length;
+    if (!b.length) return a.length;
+    let anterior = Array.from({ length: b.length + 1 }, (_, j) => j);
+    for (let i = 1; i <= a.length; i++) {
+        const atual = [i];
+        for (let j = 1; j <= b.length; j++) {
+            const troca = a[i - 1] === b[j - 1] ? 0 : 1;
+            atual[j] = Math.min(anterior[j] + 1, atual[j - 1] + 1, anterior[j - 1] + troca);
+        }
+        anterior = atual;
+    }
+    return anterior[b.length];
 }
 
-function revelarSilhuetaAleatoria() {
-    const ocultos = quadrosOcultos();
-    if (!ocultos.length) {
-        mostrarStatus(terminado || !quadros.length
-            ? "Não há Pokémon ocultos nesta partida."
-            : "Todas as silhuetas desta partida já foram reveladas.");
+function chaveEscrita(texto) {
+    return normalizar(texto).replace(/[^a-z0-9]/g, "");
+}
+
+function ajudarAEscrever() {
+    const texto = campoResposta.value.trim();
+    campoResposta.focus({ preventScroll: true });
+    if (campoResposta.disabled) return;
+    if (chaveEscrita(texto).length < 3) {
+        mostrarStatus("Escreva pelo menos 3 letras do nome no campo e clique em \"Ajudar a escrever\".");
         return;
     }
-    const indice = ocultos[Math.floor(Math.random() * ocultos.length)];
-    revelarSilhueta(indice);
-    // Destaca o quadro no lugar dele; rola só se estiver fora da tela
-    const elemento = elementos[indice];
-    elemento.classList.remove("silhueta-surgindo");
-    void elemento.offsetWidth;
-    elemento.classList.add("silhueta-surgindo");
-    elemento.scrollIntoView({ block: "nearest", behavior: reduzirMovimento() ? "auto" : "smooth" });
-    atualizarBarraSilhueta();
+    const alvo = chaveEscrita(texto);
+    let melhor = null;
+    const vistos = new Set();
+    for (const quadro of quadros) {
+        for (const forma of quadro.formas) {
+            const chave = chaveEscrita(forma.nome);
+            if (vistos.has(chave)) continue;
+            vistos.add(chave);
+            const distancia = distanciaLevenshtein(alvo, chave);
+            if (!melhor || distancia < melhor.distancia) melhor = { nome: forma.nome, distancia };
+        }
+    }
+    if (!melhor) return;
+    if (melhor.distancia === 0) {
+        mostrarStatus(`"${texto}" já está escrito certo.`);
+        return;
+    }
+    campoResposta.value = melhor.nome;
+    campoResposta.dispatchEvent(new Event("input"));
+    // Se o nome corrigido não revelou nada (já nomeado), avisa qual foi a correção
+    if (campoResposta.value && !avisoTipo) mostrarStatus(`Correção: "${texto}" → ${melhor.nome}.`);
 }
 
-function mostrarTodasSilhuetas() {
-    for (const indice of quadrosOcultos()) revelarSilhueta(indice);
-    atualizarBarraSilhueta();
-}
-
-// A tecla "," só vale fora de campos (input, textarea, select): no campo de resposta ela é digitada
-function focoEmCampo(alvo) {
-    return alvo instanceof Element
-        && Boolean(alvo.closest("input, textarea, select, [contenteditable]:not([contenteditable='false'])"));
-}
-
-document.addEventListener("keydown", (evento) => {
-    if (evento.key !== "," || !modoSilhueta) return;
-    if (evento.ctrlKey || evento.metaKey || evento.altKey || evento.repeat) return;
-    if (focoEmCampo(evento.target) || focoEmCampo(document.activeElement)) return;
-    evento.preventDefault();
-    revelarSilhuetaAleatoria();
-});
+botaoAjudar.addEventListener("click", ajudarAEscrever);
 
 botaoShinyTodos.addEventListener("click", alternarShinyTodos);
 botaoSilhueta.addEventListener("click", alternarModoSilhueta);
@@ -932,7 +902,6 @@ botaoPorTipo.addEventListener("click", () => {
     prepararPartida();
 });
 botaoPularTipo.addEventListener("click", pularTipo);
-botaoMostrarSilhuetas.addEventListener("click", mostrarTodasSilhuetas);
 
 // ---------- Eventos ----------
 campoResposta.addEventListener("input", () => {

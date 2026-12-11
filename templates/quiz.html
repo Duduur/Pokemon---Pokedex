@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PokéQuiz · Pokédex</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='25') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='quiz.css', v='4') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='26') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='quiz.css', v='5') }}">
 </head>
 <body class="pagina-quiz">
 
@@ -148,7 +148,21 @@
         <div class="quiz-linha-status">
             <p id="quiz-status" class="quiz-status" aria-live="polite">Carregando desafio...</p>
             <!-- Só visual: nada disso conta como acerto nem é salvo. As três opções têm a mesma chave. -->
-            <div class="quiz-opcoes-jogo" role="group" aria-label="Opções de exibição">
+            <div class="quiz-opcoes-jogo" role="group" aria-label="Opções do jogo">
+                <!-- Modo por tipo: um tipo por vez, só com as espécies do desafio -->
+                <button type="button" id="quiz-por-tipo" class="quiz-chave quiz-chave-tipo" aria-pressed="false"
+                        aria-controls="quiz-painel-tipo" title="Nomear os Pokémon um tipo por vez">
+                    <span class="quiz-chave-icone" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="15" height="15">
+                            <circle cx="7" cy="7" r="4" fill="currentColor"/>
+                            <circle cx="17" cy="7" r="4" fill="currentColor" opacity=".55"/>
+                            <circle cx="7" cy="17" r="4" fill="currentColor" opacity=".55"/>
+                            <circle cx="17" cy="17" r="4" fill="currentColor" opacity=".55"/>
+                        </svg>
+                    </span>
+                    Modo por tipo
+                    <span class="quiz-chave-estado" aria-hidden="true"></span>
+                </button>
                 <button type="button" id="quiz-shiny-todos" class="quiz-chave quiz-chave-shiny" aria-pressed="false"
                         title="Mostrar o sprite shiny em todos os Pokémon revelados">
                     <span class="quiz-chave-icone" aria-hidden="true">
@@ -205,7 +219,28 @@
                 Mostrar todas as silhuetas
             </button>
         </div>
+        <!-- Modo por tipo: tipo atual, quanto falta e a fila dos próximos -->
+        <div id="quiz-painel-tipo" class="quiz-painel-tipo" hidden>
+            <div class="quiz-tipo-atual">
+                <small>Tipo atual</small>
+                <b id="quiz-tipo-nome"></b>
+            </div>
+            <div class="quiz-tipo-numeros" aria-live="polite">
+                <span class="quiz-tipo-restam">Restam <b id="quiz-tipo-restam">0</b> de <b id="quiz-tipo-total">0</b></span>
+                <span class="quiz-tipo-geral">Geral: <b id="quiz-tipo-geral">0</b> de <b id="quiz-tipo-geral-total">0</b></span>
+            </div>
+            <ol id="quiz-tipo-fila" class="quiz-tipo-fila" aria-label="Fila de tipos"></ol>
+            <button type="button" id="quiz-pular-tipo" class="quiz-pular-tipo" title="O tipo atual vai para o fim da fila">
+                Pular tipo
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                    <path d="M5 5l7 7-7 7M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </button>
+        </div>
         <div id="quiz-progresso" class="quiz-progresso" aria-hidden="true"><span></span></div>
+
+        <!-- Fim do modo por tipo: acertos de cada tipo -->
+        <section id="quiz-resumo-tipos" class="quiz-resumo-tipos" aria-live="polite" hidden></section>
 
         <div id="quiz-secoes" class="quiz-secoes"></div>
     </main>
@@ -226,6 +261,6 @@
         </div>
     </footer>
 
-    <script src="{{ url_for('static', filename='quiz.js', v='4') }}"></script>
+    <script src="{{ url_for('static', filename='quiz.js', v='5') }}"></script>
 </body>
 </html>

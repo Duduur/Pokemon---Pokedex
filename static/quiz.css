@@ -1267,3 +1267,346 @@
         justify-content: center;
     }
 }
+
+/* ---------- Modo por tipo ---------- */
+.quiz-chave-tipo { --cor-chave: #3b79f0; }
+
+.quiz-secao[hidden] {
+    display: none;
+}
+
+/* Seção de um tipo: título numa pílula da cor do tipo */
+.quiz-secao-tipo {
+    border-color: color-mix(in srgb, var(--cor) 35%, #e4e4ea);
+}
+
+.quiz-secao-tipo .quiz-secao-titulo span {
+    padding: 3px 12px;
+    border-radius: 999px;
+    background: var(--cor);
+    color: #fff;
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.25);
+}
+
+/* Painel: tipo atual, "restam X de Y", geral e a fila */
+.quiz-painel-tipo {
+    --cor: #3b79f0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 18px;
+    margin: 0 0 16px;
+    padding: 12px 14px;
+    border: 2px solid var(--linha);
+    border-left: 10px solid var(--cor);
+    border-radius: 18px;
+    background:
+        radial-gradient(circle at 100% 0, color-mix(in srgb, var(--cor) 16%, transparent), transparent 45%),
+        #fff;
+    box-shadow: 0 5px 0 rgba(0, 0, 0, 0.12);
+    animation: quiz-abrir 0.2s ease-out both;
+}
+
+.quiz-painel-tipo[hidden] {
+    display: none;
+}
+
+.quiz-tipo-atual {
+    display: grid;
+    gap: 2px;
+}
+
+.quiz-tipo-atual small {
+    color: #6d6d78;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.quiz-tipo-atual b {
+    justify-self: start;
+    padding: 4px 16px;
+    border-radius: 999px;
+    background: var(--cor);
+    color: #fff;
+    font-size: 1.15rem;
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.25);
+}
+
+.quiz-tipo-numeros {
+    display: grid;
+    gap: 2px;
+    color: #3a3a44;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.quiz-tipo-restam b {
+    color: var(--linha);
+    font-size: 1.1rem;
+}
+
+.quiz-tipo-geral {
+    color: #6d6d78;
+    font-size: 0.85rem;
+}
+
+/* Fila: o atual em destaque, os próximos em contorno, os completos apagados com ✓ */
+.quiz-tipo-fila {
+    flex: 1 1 300px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.quiz-tipo-fila li {
+    padding: 2px 8px;
+    border: 2px solid var(--cor);
+    border-radius: 999px;
+    color: color-mix(in srgb, var(--cor) 75%, #000);
+    font-size: 0.72rem;
+    font-weight: 800;
+}
+
+.quiz-tipo-fila li.atual {
+    background: var(--cor);
+    color: #fff;
+}
+
+.quiz-tipo-fila li.completo {
+    border-color: #d4d4dc;
+    color: #9a9aa6;
+    text-decoration: line-through;
+}
+
+.quiz-tipo-fila li.completo::before {
+    content: "✓ ";
+    color: #1f7a34;
+}
+
+.quiz-pular-tipo {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 38px;
+    padding: 0 14px;
+    border: 2px solid var(--linha);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--linha);
+    font-weight: 800;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+}
+
+.quiz-pular-tipo:hover:not(:disabled) {
+    background: var(--linha);
+    color: #fff;
+}
+
+.quiz-pular-tipo:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+/* Tela final: acertos por tipo */
+.quiz-resumo-tipos {
+    margin: 0 0 18px;
+    padding: 16px;
+    border: 2px solid var(--linha);
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 5px 0 rgba(0, 0, 0, 0.12);
+}
+
+.quiz-resumo-tipos[hidden] {
+    display: none;
+}
+
+.quiz-resumo-titulo {
+    margin: 0;
+    font-size: 1.15rem;
+}
+
+.quiz-resumo-geral {
+    margin: 2px 0 12px;
+    color: #6d6d78;
+    font-weight: 600;
+}
+
+.quiz-resumo-lista {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.quiz-resumo-lista li {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 4px 8px;
+    padding: 8px 10px;
+    border: 2px solid color-mix(in srgb, var(--cor) 30%, #e4e4ea);
+    border-radius: 12px;
+}
+
+.quiz-resumo-lista li.completo {
+    background: #fffbea;
+    border-color: #f5b301;
+}
+
+.quiz-resumo-tipo {
+    justify-self: start;
+    padding: 1px 10px;
+    border-radius: 999px;
+    background: var(--cor);
+    color: #fff;
+    font-size: 0.8rem;
+    font-weight: 800;
+}
+
+.quiz-resumo-numeros {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.quiz-resumo-trilho {
+    grid-column: 1 / -1;
+    height: 6px;
+    border-radius: 999px;
+    background: #ececf1;
+    overflow: hidden;
+}
+
+.quiz-resumo-trilho i {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--cor);
+}
+
+/* ---------- Megas: uma lista só, com a região de origem ---------- */
+/* A lista ocupa a largura toda; quadros maiores para caber a etiqueta */
+.quiz-secao-megas {
+    column-span: all;
+}
+
+.quiz-secao-megas .quiz-grade {
+    grid-template-columns: repeat(auto-fill, minmax(58px, 1fr));
+    gap: 6px;
+}
+
+.quiz-quadro[data-origem] {
+    --cor-origem: #6d6d78;
+}
+
+.quiz-quadro[data-origem="Kalos"] { --cor-origem: #2f6fdb; }
+.quiz-quadro[data-origem="Hoenn"] { --cor-origem: #1f9d55; }
+.quiz-quadro[data-origem="Lumiose"] { --cor-origem: #d98b00; }
+.quiz-quadro[data-origem="Hyperspace"] { --cor-origem: #7b4bd6; }
+
+.quiz-quadro[data-origem]::after {
+    content: attr(data-origem);
+    position: absolute;
+    left: 50%;
+    bottom: 1px;
+    z-index: 1;
+    transform: translateX(-50%);
+    max-width: 100%;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--cor-origem);
+    color: #fff;
+    font-size: 0.56rem;
+    font-weight: 800;
+    line-height: 1.5;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+.quiz-quadro.fora-do-filtro {
+    display: none;
+}
+
+/* Filtro por região de origem, no topo da lista de Megas */
+.quiz-filtro-origem {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: -2px 0 12px;
+}
+
+.quiz-chip-origem {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 12px;
+    border: 2px solid #e4e4ea;
+    border-radius: 999px;
+    background: #fff;
+    color: #3a3a44;
+    font-size: 0.8rem;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.quiz-chip-origem small {
+    color: #8a8a96;
+    font-weight: 700;
+}
+
+.quiz-chip-origem:hover {
+    border-color: var(--linha);
+}
+
+.quiz-chip-origem[aria-pressed="true"] {
+    border-color: var(--linha);
+    background: var(--linha);
+    color: #fff;
+}
+
+.quiz-chip-origem[aria-pressed="true"] small {
+    color: #ffcb05;
+}
+
+/* ---------- Silhueta da 1ª geração: sprite cinza de Red/Blue (front_gray) ---------- */
+/* Vem com fundo branco e sem transparência: brightness(0) daria um quadrado preto.
+   Fica como está, e o multiply some com o branco sobre o fundo claro do quadro. */
+.quiz-quadro img.quiz-sombra.cinza {
+    inset: 8%;
+    width: 84%;
+    height: 84%;
+    filter: none;
+    mix-blend-mode: multiply;
+}
+
+@media (max-width: 760px) {
+    .quiz-painel-tipo {
+        gap: 10px 14px;
+    }
+
+    .quiz-tipo-fila {
+        flex-basis: 100%;
+        order: 3;
+    }
+
+    .quiz-pular-tipo {
+        margin-left: auto;
+    }
+}
+
+/* Ícones da PokéAPI (68x68): o desenho ocupa só o miolo (~42px), então o ícone fica maior
+   que o quadro para o Pokémon ter o mesmo tamanho dos sprites do Showdown */
+.quiz-quadro img[src*="/icons/"] {
+    inset: -25%;
+    width: 150%;
+    height: 150%;
+}

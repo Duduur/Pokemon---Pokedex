@@ -1,30 +1,40 @@
 /* ---------- PokéQuiz ----------
    Usa style.css (cabeçalho, rodapé, botões e cores da Pokédex) e acrescenta só o jogo. */
 
-/* Escolha do desafio, no painel do cabeçalho */
+/* ---------- Escolha do desafio, no painel do cabeçalho ---------- */
 .quiz-escolha {
-    display: grid;
-    justify-items: center;
-    gap: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    max-width: 660px;
+    margin: 0 auto;
 }
 
+/* Base de todos os botões de modo */
 .quiz-modo,
 .quiz-opcao {
     min-height: 40px;
     padding: 0 16px;
     border-radius: 999px;
-    border: 2px solid rgba(255, 255, 255, 0.45);
-    background: rgba(0, 0, 0, 0.18);
+    border: 2px solid rgba(255, 255, 255, 0.28);
+    background: rgba(0, 0, 0, 0.16);
     color: #fff;
     font-weight: 700;
     font-size: 0.92rem;
-    transition: background 0.15s, border-color 0.15s, transform 0.12s;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, transform 0.12s, box-shadow 0.15s;
 }
 
 .quiz-modo:hover,
 .quiz-opcao:hover {
-    transform: translateY(-1px);
-    border-color: #fff;
+    transform: translateY(-2px);
+    border-color: rgba(255, 255, 255, 0.85);
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.quiz-modo:active,
+.quiz-opcao:active {
+    transform: translateY(0);
 }
 
 .quiz-modo:focus-visible,
@@ -33,42 +43,147 @@
     outline-offset: 2px;
 }
 
+/* Selecionado: amarelo Pokémon com contorno escuro */
 .quiz-modo[aria-pressed="true"],
 .quiz-opcao[aria-pressed="true"] {
-    background: #ffcb05;
+    background: linear-gradient(180deg, #ffd93b, #ffcb05);
     border-color: var(--linha);
     color: var(--linha);
+    box-shadow: 0 4px 0 rgba(0, 0, 0, 0.3);
 }
 
-/* "Todos os Pokémon" e "Por tipo": botões maiores, como os do pkmnquiz */
-.quiz-modo-destaque {
-    min-height: 48px;
-    min-width: 220px;
-    padding: 0 26px;
-    border-radius: 24px 8px 24px 8px;
-    font-size: 1rem;
-    background: rgba(255, 255, 255, 0.16);
+/* Títulos dos grupos: texto pequeno com uma linha até a borda */
+.quiz-grupo {
+    display: grid;
+    gap: 10px;
 }
 
-.quiz-modo-tipo {
-    background: linear-gradient(135deg, rgba(59, 121, 240, 0.85), rgba(26, 63, 166, 0.85));
+.quiz-grupo-titulo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
 }
+
+.quiz-grupo-titulo::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.25), transparent);
+}
+
+/* Modos principais: dois cartões grandes */
+.quiz-principais {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.quiz-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 76px;
+    padding: 12px 18px 12px 14px;
+    border-radius: 20px;
+    text-align: left;
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.03));
+    box-shadow: 0 4px 0 rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+
+.quiz-card:hover {
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.06));
+    box-shadow: 0 6px 0 rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.quiz-card-tipo {
+    background: linear-gradient(160deg, rgba(86, 140, 245, 0.75), rgba(26, 63, 166, 0.75));
+}
+
+.quiz-card-tipo:hover {
+    background: linear-gradient(160deg, rgba(104, 156, 255, 0.85), rgba(36, 75, 186, 0.85));
+}
+
+.quiz-card[aria-pressed="true"] {
+    box-shadow: 0 5px 0 rgba(0, 0, 0, 0.3);
+}
+
+.quiz-card-texto {
+    display: grid;
+    gap: 2px;
+    line-height: 1.2;
+}
+
+.quiz-card-texto b {
+    font-size: 1.05rem;
+    font-weight: 800;
+}
+
+.quiz-card-texto small {
+    font-size: 0.78rem;
+    font-weight: 600;
+    opacity: 0.8;
+}
+
+.quiz-card-icone {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.quiz-card:hover .quiz-card-icone {
+    transform: rotate(-18deg) scale(1.06);
+}
+
+/* Pokébola desenhada em CSS */
+.quiz-icone-pokebola {
+    border: 3px solid var(--linha);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    background:
+        radial-gradient(circle, #fff 0 5px, var(--linha) 5px 8px, transparent 8px),
+        linear-gradient(#ff4d5e 0 calc(50% - 1.5px), var(--linha) calc(50% - 1.5px) calc(50% + 1.5px), #fff calc(50% + 1.5px));
+}
+
+/* Quatro bolinhas com cores de tipos */
+.quiz-icone-tipos {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 4px;
+    padding: 6px;
+    background: rgba(0, 0, 0, 0.22);
+}
+
+.quiz-icone-tipos i {
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.85);
+}
+
+.quiz-icone-tipos i:nth-child(1) { background: #ee8130; }
+.quiz-icone-tipos i:nth-child(2) { background: #6390f0; }
+.quiz-icone-tipos i:nth-child(3) { background: #7ac74c; }
+.quiz-icone-tipos i:nth-child(4) { background: #f7d02c; }
 
 /* Gerações: grade 3 x 3 com o sprite de um inicial */
 .quiz-geracoes {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 150px));
-    gap: 8px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
 }
 
 .quiz-geracao {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 6px;
-    min-height: 52px;
-    padding: 0 6px 0 14px;
-    border-radius: 18px 6px 18px 6px;
+    gap: 8px;
+    min-height: 58px;
+    padding: 0 8px 0 16px;
+    border-radius: 16px;
     text-align: left;
 }
 
@@ -77,10 +192,27 @@
     line-height: 1.15;
 }
 
+.quiz-geracao-texto b {
+    font-size: 0.98rem;
+    font-weight: 800;
+}
+
 .quiz-geracao-texto small {
     font-size: 0.72rem;
     font-weight: 600;
-    opacity: 0.85;
+    opacity: 0.8;
+}
+
+/* Sprite sobre um "pedestal" redondo */
+.quiz-geracao-sprite {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 40%, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.06) 70%);
+    transition: background 0.15s;
 }
 
 .quiz-geracao img {
@@ -88,52 +220,96 @@
     height: 40px;
     object-fit: contain;
     image-rendering: pixelated;
-    flex: none;
+    transition: transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
 }
 
+.quiz-geracao:hover img {
+    transform: translateY(-3px) scale(1.12);
+}
+
+.quiz-geracao[aria-pressed="true"] .quiz-geracao-sprite {
+    background: radial-gradient(circle at 50% 40%, #fff, rgba(255, 255, 255, 0.4) 70%);
+}
+
+/* Lista de tipos (aparece ao escolher "Por tipo") */
 .quiz-opcoes {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
     gap: 8px;
-    max-width: 720px;
+    padding: 12px;
+    border-radius: 16px;
+    background: rgba(0, 0, 0, 0.16);
+    animation: quiz-abrir 0.2s ease-out both;
 }
 
 .quiz-opcoes[hidden] {
     display: none;
 }
 
+@keyframes quiz-abrir {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: none; }
+}
+
 /* Tipos: mesma cor dos botões de tipo da Pokédex */
 .quiz-opcoes-tipos .quiz-opcao {
-    border-radius: 18px 6px 18px 6px;
+    border-radius: 999px;
     border-color: transparent;
     background: var(--cor);
     min-width: 92px;
+    box-shadow: 0 3px 0 rgba(0, 0, 0, 0.25);
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.3);
+}
+
+.quiz-opcoes-tipos .quiz-opcao:hover {
+    background: var(--cor);
+    border-color: rgba(255, 255, 255, 0.8);
 }
 
 .quiz-opcoes-tipos .quiz-opcao[aria-pressed="true"] {
+    background: var(--cor);
     color: #fff;
     border-color: #fff;
-    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.3);
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.35), 0 3px 0 rgba(0, 0, 0, 0.25);
 }
 
+/* Especiais: pílulas com um ponto colorido */
 .quiz-especiais {
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
-    align-items: center;
     gap: 8px;
-    margin-top: 4px;
-    padding-top: 12px;
-    border-top: 1px solid rgba(255, 255, 255, 0.15);
-    width: 100%;
 }
 
-.quiz-especiais-titulo {
-    color: rgba(255, 255, 255, 0.75);
-    font-size: 0.85rem;
-    font-weight: 700;
-    margin-right: 4px;
+.quiz-especial {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 16px 0 12px;
+}
+
+.quiz-especial-ponto {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.9);
+    background: var(--ponto);
+    flex: none;
+}
+
+.quiz-especial[aria-pressed="true"] .quiz-especial-ponto {
+    border-color: var(--linha);
+}
+
+.quiz-especial-regional { --ponto: #2fbf71; }
+.quiz-especial-mega { --ponto: linear-gradient(135deg, #ff7ad9, #7b5cff); }
+.quiz-especial-gmax { --ponto: radial-gradient(circle, #ffd6dc 0 25%, #e8193a 60%); }
+.quiz-especial-completo { --ponto: conic-gradient(#ee8130, #f7d02c, #7ac74c, #6390f0, #a33ea1, #ee8130); }
+
+@media (prefers-reduced-motion: reduce) {
+    .quiz-card-icone,
+    .quiz-geracao img { transition: none; }
+    .quiz-opcoes { animation: none; }
 }
 
 /* Barra do jogo (fica presa no topo ao rolar) */
@@ -506,18 +682,59 @@
         font-size: 0.85rem;
     }
 
+    .quiz-escolha {
+        gap: 14px;
+    }
+
+    .quiz-card {
+        min-height: 64px;
+        gap: 10px;
+        padding: 10px 12px 10px 10px;
+    }
+
+    .quiz-card-icone {
+        width: 36px;
+        height: 36px;
+    }
+
+    .quiz-card-texto b {
+        font-size: 0.92rem;
+    }
+
+    .quiz-card-texto small {
+        display: none;
+    }
+
     .quiz-geracoes {
-        width: 100%;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
     }
 
     .quiz-geracao {
-        min-height: 46px;
-        padding: 0 2px 0 10px;
+        min-height: 50px;
+        padding: 0 4px 0 10px;
+    }
+
+    .quiz-geracao-sprite {
+        width: 34px;
+        height: 34px;
     }
 
     .quiz-geracao img {
         width: 32px;
         height: 32px;
+    }
+
+    .quiz-especiais {
+        justify-content: center;
+    }
+}
+
+@media (max-width: 420px) {
+    .quiz-principais {
+        grid-template-columns: 1fr;
+    }
+
+    .quiz-card-texto small {
+        display: block;
     }
 }

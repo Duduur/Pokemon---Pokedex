@@ -35,32 +35,56 @@
                 </div>
 
                 <div class="quiz-escolha" role="group" aria-labelledby="modos-titulo">
-                    <button type="button" class="quiz-modo quiz-modo-destaque" data-modo="todos" aria-pressed="false">{{ modos["todos"] }}</button>
-
-                    <div class="quiz-geracoes">
-                        {% for geracao in geracoes %}
-                        <button type="button" class="quiz-modo quiz-geracao" data-modo="geracao" data-valor="{{ geracao.numero }}" aria-pressed="false">
-                            <span class="quiz-geracao-texto">
-                                <b>Gen {{ geracao.numero }}</b>
-                                <small>{{ geracao.regiao }}</small>
+                    <!-- Modos principais: dois cartões grandes lado a lado -->
+                    <div class="quiz-principais">
+                        <button type="button" class="quiz-modo quiz-card quiz-card-todos" data-modo="todos" aria-pressed="false">
+                            <span class="quiz-card-icone quiz-icone-pokebola" aria-hidden="true"></span>
+                            <span class="quiz-card-texto">
+                                <b>{{ modos["todos"] }}</b>
+                                <small>Todas as gerações de uma vez</small>
                             </span>
-                            <img src="{{ geracao.icone }}" alt="" width="40" height="40" loading="lazy" onerror="this.remove()">
                         </button>
-                        {% endfor %}
+                        <button type="button" class="quiz-modo quiz-card quiz-card-tipo" data-modo="tipo" aria-pressed="false">
+                            <span class="quiz-card-icone quiz-icone-tipos" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                            <span class="quiz-card-texto">
+                                <b>{{ modos["tipo"] }}</b>
+                                <small>Escolha um dos 18 tipos</small>
+                            </span>
+                        </button>
                     </div>
 
-                    <button type="button" class="quiz-modo quiz-modo-destaque quiz-modo-tipo" data-modo="tipo" aria-pressed="false">{{ modos["tipo"] }}</button>
                     <div id="quiz-opcoes" class="quiz-opcoes quiz-opcoes-tipos" role="group" aria-label="Tipo do desafio" hidden>
                         {% for tipo in tipos %}
                         <button type="button" class="quiz-opcao" data-valor="{{ tipo }}" aria-pressed="false">{{ tipo }}</button>
                         {% endfor %}
                     </div>
 
-                    <div class="quiz-especiais">
-                        <span class="quiz-especiais-titulo">Especiais</span>
-                        {% for modo in ["regional", "mega", "gmax", "completo"] %}
-                        <button type="button" class="quiz-modo" data-modo="{{ modo }}" aria-pressed="false">{{ modos[modo] }}</button>
-                        {% endfor %}
+                    <div class="quiz-grupo">
+                        <span class="quiz-grupo-titulo">Por geração</span>
+                        <div class="quiz-geracoes">
+                            {% for geracao in geracoes %}
+                            <button type="button" class="quiz-modo quiz-geracao" data-modo="geracao" data-valor="{{ geracao.numero }}" aria-pressed="false">
+                                <span class="quiz-geracao-texto">
+                                    <b>Gen {{ geracao.numero }}</b>
+                                    <small>{{ geracao.regiao }}</small>
+                                </span>
+                                <span class="quiz-geracao-sprite">
+                                    <img src="{{ geracao.icone }}" alt="" width="40" height="40" loading="lazy" onerror="this.remove()">
+                                </span>
+                            </button>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="quiz-grupo">
+                        <span class="quiz-grupo-titulo">Especiais</span>
+                        <div class="quiz-especiais">
+                            {% for modo in ["regional", "mega", "gmax", "completo"] %}
+                            <button type="button" class="quiz-modo quiz-especial quiz-especial-{{ modo }}" data-modo="{{ modo }}" aria-pressed="false">
+                                <span class="quiz-especial-ponto" aria-hidden="true"></span>{{ modos[modo] }}
+                            </button>
+                            {% endfor %}
+                        </div>
                     </div>
                 </div>
             </div>

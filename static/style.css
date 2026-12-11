@@ -4285,3 +4285,241 @@ body.sem-rolagem {
         background: #0b3d0b;
     }
 }
+
+/* ---------- "Shiny: todos" e "Modo silhueta" (alternadores ON/OFF) ---------- */
+/* Mesmo formato do botão Favoritos, com um selo ON/OFF à direita */
+.acoes-direita {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
+.botao-alternar-estado {
+    min-width: 34px;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: #e4e4ea;
+    color: #6d6d78;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    text-align: center;
+}
+
+.botao-alternar {
+    white-space: nowrap;
+}
+
+.botao-alternar:focus-visible {
+    outline: 3px solid #ffcb05;
+    outline-offset: 2px;
+}
+
+/* Shiny: o mesmo dourado das estrelas shiny dos cards */
+.botao-shiny-todos:hover { border-color: #f5b301; }
+.botao-shiny-todos.ativo {
+    background:
+        radial-gradient(circle at 15% 20%, rgba(255, 214, 228, 0.9), transparent 55%),
+        linear-gradient(135deg, #fff4c2, #ffcb05);
+    border-color: #e0a800;
+}
+.botao-shiny-todos.ativo svg { color: #23232b; transform: none; }
+.botao-shiny-todos.ativo .botao-alternar-estado { background: #23232b; color: #ffcb05; }
+
+/* Silhueta: escuro, como a sombra dos cards */
+.botao-silhueta:hover { border-color: var(--linha); }
+.botao-silhueta:hover svg { color: var(--linha); }
+.botao-silhueta.ativo {
+    background: var(--linha);
+    border-color: var(--linha);
+    color: #fff;
+}
+.botao-silhueta.ativo svg { color: #fff; transform: none; }
+.botao-silhueta.ativo .botao-alternar-estado { background: #ffcb05; color: var(--linha); }
+
+/* Faixa do modo silhueta (dica da tecla, progresso e "Mostrar todas as silhuetas") */
+.barra-silhueta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+    margin-top: 18px;
+    padding: 10px 10px 10px 16px;
+    border: 2px solid var(--linha);
+    border-radius: 14px;
+    background: linear-gradient(135deg, #2a2a30, var(--linha));
+    color: #fff;
+    box-shadow: 0 4px 0 rgba(0, 0, 0, 0.18);
+}
+
+.barra-silhueta[hidden] {
+    display: none;
+}
+
+.barra-silhueta-dica {
+    margin: 0;
+    font-weight: 600;
+}
+
+.barra-silhueta kbd {
+    display: inline-grid;
+    place-items: center;
+    min-width: 26px;
+    height: 26px;
+    margin: 0 2px;
+    border-radius: 6px;
+    border: 2px solid #fff;
+    border-bottom-width: 4px;
+    background: #3a3a42;
+    font: 800 1rem/1 inherit;
+}
+
+.silhuetas-progresso {
+    margin-left: 6px;
+    color: #ffcb05;
+    font-variant-numeric: tabular-nums;
+}
+
+.botao-mostrar-silhuetas {
+    height: 40px;
+    padding: 0 18px;
+    border: 2px solid var(--linha);
+    border-radius: 999px;
+    background: #ffcb05;
+    color: var(--linha);
+    font-weight: 800;
+    transition: transform 0.12s, background 0.15s;
+}
+.botao-mostrar-silhuetas:hover { transform: translateY(-1px); background: #ffd93b; }
+.botao-mostrar-silhuetas:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.botao-mostrar-silhuetas:disabled {
+    background: #6d6d78;
+    color: #d4d4dc;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* ---------- Cards no modo silhueta ---------- */
+/* Sprite, "?" e sombra ocupam a mesma célula da imagem do card */
+.card-imagem > .card-sprite,
+.card-interrogacao,
+.card-sombra {
+    grid-area: 1 / 1;
+}
+
+.card-interrogacao,
+.card-sombra {
+    display: none;
+}
+
+/* Sombra: o PNG estático todo preto */
+.card-imagem .card-sombra {
+    filter: brightness(0);
+    -webkit-user-drag: none;
+    user-select: none;
+}
+
+.card-interrogacao {
+    width: 46%;
+    aspect-ratio: 1 / 1;
+    place-items: center;
+    border-radius: 50%;
+    border: 3px dashed #c4c4cc;
+    background: #fff;
+    color: #b4b4c0;
+    font-size: clamp(2.2rem, 5vw, 3.4rem);
+    font-weight: 900;
+    line-height: 1;
+}
+
+.card-oculto .card-imagem,
+.card-silhueta .card-imagem {
+    background:
+        radial-gradient(circle at 50% 45%, #fff 0 30%, transparent 70%),
+        #e9ebf0;
+}
+
+.card-oculto .card-sprite,
+.card-silhueta .card-sprite {
+    visibility: hidden;
+}
+
+.card-oculto .card-interrogacao,
+.card-silhueta.sem-sombra .card-interrogacao {
+    display: grid;
+}
+
+.card-silhueta:not(.sem-sombra) .card-sombra {
+    display: block;
+}
+
+/* Nada de nome, número, região ou tipo: o espaço fica reservado e aparece "???" */
+.card-oculto .card-imagem > button,
+.card-silhueta .card-imagem > button,
+.card-oculto .efeito-shiny,
+.card-silhueta .efeito-shiny {
+    display: none;
+}
+
+.card-oculto .card-info,
+.card-silhueta .card-info {
+    position: relative;
+}
+
+.card-oculto .card-info > *,
+.card-silhueta .card-info > * {
+    visibility: hidden;
+}
+
+.card-oculto .card-info::after,
+.card-silhueta .card-info::after {
+    content: "???";
+    position: absolute;
+    top: 8px;
+    left: 6px;
+    color: #b4b4c0;
+    font-size: 1.45rem;
+    font-weight: 800;
+    letter-spacing: 3px;
+}
+
+.card-oculto,
+.card-silhueta {
+    cursor: default;
+}
+
+/* Silhueta revelada pela tecla ",": a sombra surge e o card pisca em amarelo */
+.silhueta-surgindo .card-imagem {
+    animation: silhueta-destaque 1.2s ease-out;
+}
+
+.silhueta-surgindo .card-sombra {
+    animation: silhueta-surgir 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+
+@keyframes silhueta-destaque {
+    0%, 40% { box-shadow: 0 0 0 4px #ffcb05, 0 0 22px rgba(255, 203, 5, 0.7); }
+    100% { box-shadow: 0 0 0 0 transparent; }
+}
+
+@keyframes silhueta-surgir {
+    from { opacity: 0; transform: scale(0.4); }
+    to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .silhueta-surgindo .card-imagem,
+    .silhueta-surgindo .card-sombra {
+        animation: none;
+    }
+}
+
+@media (max-width: 760px) {
+    .barra-silhueta {
+        padding: 10px 12px;
+    }
+
+    .botao-mostrar-silhuetas {
+        width: 100%;
+    }
+}

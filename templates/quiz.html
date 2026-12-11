@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PokéQuiz · Pokédex</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='25') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='quiz.css', v='3') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='quiz.css', v='4') }}">
 </head>
 <body class="pagina-quiz">
 
@@ -37,11 +37,15 @@
                 <div class="quiz-escolha" role="group" aria-labelledby="modos-titulo">
                     <!-- Modos principais: dois cartões grandes lado a lado -->
                     <div class="quiz-principais">
-                        <button type="button" class="quiz-modo quiz-card quiz-card-todos" data-modo="todos" aria-pressed="false">
+                        <!-- "Todos os Pokémon" traz tudo: espécies, formas regionais, Megas e Gigantamax (modo "completo") -->
+                        <button type="button" class="quiz-modo quiz-card quiz-card-todos" data-modo="completo" aria-pressed="false">
                             <span class="quiz-card-icone quiz-icone-pokebola" aria-hidden="true"></span>
                             <span class="quiz-card-texto">
                                 <b>{{ modos["todos"] }}</b>
-                                <small>Todas as gerações de uma vez</small>
+                                <small>Com Megas e Gigantamax</small>
+                            </span>
+                            <span class="quiz-card-seta" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" width="18" height="18"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
                             </span>
                         </button>
                         <button type="button" class="quiz-modo quiz-card quiz-card-tipo" data-modo="tipo" aria-pressed="false">
@@ -49,6 +53,9 @@
                             <span class="quiz-card-texto">
                                 <b>{{ modos["tipo"] }}</b>
                                 <small>Escolha um dos 18 tipos</small>
+                            </span>
+                            <span class="quiz-card-seta" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" width="18" height="18"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
                             </span>
                         </button>
                     </div>
@@ -63,10 +70,12 @@
                         <span class="quiz-grupo-titulo">Por geração</span>
                         <div class="quiz-geracoes">
                             {% for geracao in geracoes %}
-                            <button type="button" class="quiz-modo quiz-geracao" data-modo="geracao" data-valor="{{ geracao.numero }}" aria-pressed="false">
-                                <span class="quiz-geracao-texto">
-                                    <b>Gen {{ geracao.numero }}</b>
-                                    <small>{{ geracao.regiao }}</small>
+                            <button type="button" class="quiz-modo quiz-geracao quiz-geracao-{{ geracao.numero }}" data-modo="geracao" data-valor="{{ geracao.numero }}" aria-pressed="false"
+                                    aria-label="Geração {{ geracao.numero }}: {{ geracao.regiao }}">
+                                <span class="quiz-geracao-numero" aria-hidden="true">{{ geracao.numero }}</span>
+                                <span class="quiz-geracao-texto" aria-hidden="true">
+                                    <small>Geração</small>
+                                    <b>{{ geracao.regiao }}</b>
                                 </span>
                                 <span class="quiz-geracao-sprite">
                                     <img src="{{ geracao.icone }}" alt="" width="40" height="40" loading="lazy" onerror="this.remove()">
@@ -79,11 +88,24 @@
                     <div class="quiz-grupo">
                         <span class="quiz-grupo-titulo">Especiais</span>
                         <div class="quiz-especiais">
-                            {% for modo in ["regional", "mega", "gmax", "completo"] %}
-                            <button type="button" class="quiz-modo quiz-especial quiz-especial-{{ modo }}" data-modo="{{ modo }}" aria-pressed="false">
-                                <span class="quiz-especial-ponto" aria-hidden="true"></span>{{ modos[modo] }}
+                            <button type="button" class="quiz-modo quiz-especial quiz-especial-regional" data-modo="regional" aria-pressed="false">
+                                <span class="quiz-especial-icone" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 21.5s-7-6.1-7-11.8a7 7 0 0 1 14 0c0 5.7-7 11.8-7 11.8z" fill="currentColor"/><circle cx="12" cy="9.6" r="2.6" fill="var(--fundo-icone)"/></svg>
+                                </span>
+                                <span class="quiz-especial-texto"><b>{{ modos["regional"] }}</b><small>Alola, Galar, Hisui, Paldea</small></span>
                             </button>
-                            {% endfor %}
+                            <button type="button" class="quiz-modo quiz-especial quiz-especial-mega" data-modo="mega" aria-pressed="false">
+                                <span class="quiz-especial-icone" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 2.5l2.6 6.3 6.9.6-5.2 4.5 1.6 6.7L12 17l-5.9 3.6 1.6-6.7-5.2-4.5 6.9-.6z" fill="currentColor"/></svg>
+                                </span>
+                                <span class="quiz-especial-texto"><b>{{ modos["mega"] }}</b><small>Inclui Mega X e Mega Y</small></span>
+                            </button>
+                            <button type="button" class="quiz-modo quiz-especial quiz-especial-gmax" data-modo="gmax" aria-pressed="false">
+                                <span class="quiz-especial-icone" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="20" height="20"><path d="M6.5 18.5a4.5 4.5 0 0 1-.6-8.96A6.5 6.5 0 0 1 18.4 8.6a5 5 0 0 1-.9 9.9z" fill="currentColor"/><path d="M9 12l6 4M15 12l-6 4" stroke="var(--fundo-icone)" stroke-width="2" stroke-linecap="round"/></svg>
+                                </span>
+                                <span class="quiz-especial-texto"><b>{{ modos["gmax"] }}</b><small>Formas gigantes de Galar</small></span>
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -125,40 +147,63 @@
 
         <div class="quiz-linha-status">
             <p id="quiz-status" class="quiz-status" aria-live="polite">Carregando desafio...</p>
-            <div class="quiz-opcoes-jogo">
-                <!-- Só visual: nada disso conta como acerto nem é salvo -->
+            <!-- Só visual: nada disso conta como acerto nem é salvo. As três opções têm a mesma chave. -->
+            <div class="quiz-opcoes-jogo" role="group" aria-label="Opções de exibição">
                 <button type="button" id="quiz-shiny-todos" class="quiz-chave quiz-chave-shiny" aria-pressed="false"
                         title="Mostrar o sprite shiny em todos os Pokémon revelados">
-                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-                        <path d="M10 5.5Q10 14 18.5 14Q10 14 10 22.5Q10 14 1.5 14Q10 14 10 5.5Z" fill="currentColor"/>
-                        <path d="M18 1.5Q18 6 22.5 6Q18 6 18 10.5Q18 6 13.5 6Q18 6 18 1.5Z" fill="currentColor"/>
-                    </svg>
-                    Shiny: todos
-                    <span class="quiz-chave-estado" aria-hidden="true">OFF</span>
+                    <span class="quiz-chave-icone" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="15" height="15">
+                            <path d="M10 5.5Q10 14 18.5 14Q10 14 10 22.5Q10 14 1.5 14Q10 14 10 5.5Z" fill="currentColor"/>
+                            <path d="M18 1.5Q18 6 22.5 6Q18 6 18 10.5Q18 6 13.5 6Q18 6 18 1.5Z" fill="currentColor"/>
+                        </svg>
+                    </span>
+                    Shiny
+                    <span class="quiz-chave-estado" aria-hidden="true"></span>
                 </button>
                 <button type="button" id="quiz-silhueta" class="quiz-chave quiz-chave-silhueta" aria-pressed="false"
                         aria-controls="quiz-barra-silhueta" title="Trocar as Pokébolas por ? e revelar silhuetas como dica">
-                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-                        <circle cx="12" cy="7.5" r="4" fill="currentColor"/>
-                        <path d="M4 21c0-4.6 3.6-8 8-8s8 3.4 8 8z" fill="currentColor"/>
-                    </svg>
-                    Modo silhueta
-                    <span class="quiz-chave-estado" aria-hidden="true">OFF</span>
+                    <span class="quiz-chave-icone" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="15" height="15">
+                            <circle cx="12" cy="7.5" r="4" fill="currentColor"/>
+                            <path d="M4 21c0-4.6 3.6-8 8-8s8 3.4 8 8z" fill="currentColor"/>
+                        </svg>
+                    </span>
+                    Silhueta
+                    <span class="quiz-chave-estado" aria-hidden="true"></span>
                 </button>
-                <label class="quiz-alternar">
-                    <input type="checkbox" id="quiz-alternar" checked>
-                    <span>Alternar formas</span>
+                <label class="quiz-chave quiz-chave-formas">
+                    <input type="checkbox" id="quiz-alternar" class="visualmente-oculto" checked>
+                    <span class="quiz-chave-icone" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="15" height="15">
+                            <path d="M4 9h13l-3.5-3.5M20 15H7l3.5 3.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </span>
+                    Alternar formas
+                    <span class="quiz-chave-estado" aria-hidden="true"></span>
                 </label>
             </div>
         </div>
 
         <!-- Modo silhueta: aparece só com o modo ligado -->
         <div id="quiz-barra-silhueta" class="quiz-barra-silhueta" hidden>
-            <p class="quiz-barra-silhueta-dica">
-                Clique fora do campo de resposta e aperte <kbd>,</kbd> para revelar a silhueta de um Pokémon ao acaso.
+            <span class="quiz-silhueta-icone" aria-hidden="true">?</span>
+            <div class="quiz-silhueta-textos">
+                <b>Modo silhueta</b>
+                <p class="quiz-barra-silhueta-dica">
+                    Clique fora do campo de resposta e aperte <kbd>,</kbd> para revelar um Pokémon ao acaso.
+                </p>
+            </div>
+            <div class="quiz-silhueta-progresso">
                 <span id="quiz-silhuetas-progresso" class="quiz-silhuetas-progresso" aria-live="polite"></span>
-            </p>
-            <button type="button" id="quiz-mostrar-silhuetas" class="quiz-mostrar-silhuetas">Mostrar todas as silhuetas</button>
+                <span class="quiz-silhuetas-trilho" aria-hidden="true"><i id="quiz-silhuetas-barra"></i></span>
+            </div>
+            <button type="button" id="quiz-mostrar-silhuetas" class="quiz-mostrar-silhuetas">
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                    <path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2.4"/>
+                    <circle cx="12" cy="12" r="3" fill="currentColor"/>
+                </svg>
+                Mostrar todas as silhuetas
+            </button>
         </div>
         <div id="quiz-progresso" class="quiz-progresso" aria-hidden="true"><span></span></div>
 
@@ -181,6 +226,6 @@
         </div>
     </footer>
 
-    <script src="{{ url_for('static', filename='quiz.js', v='3') }}"></script>
+    <script src="{{ url_for('static', filename='quiz.js', v='4') }}"></script>
 </body>
 </html>

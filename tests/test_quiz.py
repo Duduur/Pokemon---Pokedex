@@ -257,7 +257,7 @@ class TestRotasQuiz(unittest.TestCase):
         resposta = self.cliente.get("/quiz")
         self.assertEqual(resposta.status_code, 200)
         self.assertIn(b"quiz.js", resposta.data)
-        self.assertIn("Gen 9".encode(), resposta.data)
+        self.assertIn("Geração 9: Paldea".encode(), resposta.data)
         self.assertIn(b"/gen5/squirtle.png", resposta.data)
 
     def test_desafio(self):

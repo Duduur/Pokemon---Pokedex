@@ -28,7 +28,7 @@ const botaoDesistir = document.getElementById("quiz-desistir");
 const botaoReiniciar = document.getElementById("quiz-reiniciar");
 const chaveAlternar = document.getElementById("quiz-alternar");
 
-let modo = "todos";
+let modo = "completo";          // "Todos os Pokémon": espécies, formas, Megas e Gigantamax
 let valor = "";
 let quadros = [];               // quadros do desafio atual, na ordem das seções
 let porChave = new Map();       // chave da espécie -> posições em "quadros"
@@ -490,12 +490,13 @@ const botaoSilhueta = document.getElementById("quiz-silhueta");
 const barraSilhueta = document.getElementById("quiz-barra-silhueta");
 const botaoMostrarSilhuetas = document.getElementById("quiz-mostrar-silhuetas");
 const textoSilhuetas = document.getElementById("quiz-silhuetas-progresso");
+const barraSilhuetas = document.getElementById("quiz-silhuetas-barra");
 const TROCA_SHINY = 300;   // ms: o sprite troca no auge do brilho (acompanha o quiz.css)
 const DURACAO_SHINY = 800; // ms
 
+// A chave (bolinha que desliza) é desenhada no CSS a partir do aria-pressed
 function marcarChave(botao, ligado) {
     botao.setAttribute("aria-pressed", String(ligado));
-    botao.querySelector(".quiz-chave-estado").textContent = ligado ? "ON" : "OFF";
 }
 
 function reduzirMovimento() {
@@ -557,9 +558,11 @@ function atualizarBarraSilhueta() {
     if (!modoSilhueta) return;
     const ocultos = quadrosOcultos().length;
     const reveladas = [...silhuetas].filter((indice) => !acertados.has(indice)).length;
-    textoSilhuetas.textContent = quadros.length
-        ? `${reveladas} ${reveladas === 1 ? "silhueta revelada" : "silhuetas reveladas"} · ${ocultos} ${ocultos === 1 ? "oculto" : "ocultos"}.`
+    textoSilhuetas.innerHTML = quadros.length
+        ? `<b>${reveladas}</b> ${reveladas === 1 ? "revelada" : "reveladas"} · <b>${ocultos}</b> ${ocultos === 1 ? "oculto" : "ocultos"}`
         : "";
+    const total = reveladas + ocultos;
+    barraSilhuetas.style.width = total ? `${(reveladas / total) * 100}%` : "0%";
     botaoMostrarSilhuetas.disabled = ocultos === 0;
 }
 

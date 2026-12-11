@@ -1,6 +1,8 @@
 """PokéQuiz: geração da lista, desafios, respostas e rotas, com a PokéAPI simulada (sem internet)."""
 
+import gzip
 import importlib
+import json
 import unittest
 from contextlib import redirect_stdout
 from io import StringIO
@@ -450,6 +452,18 @@ class TestRotasQuiz(unittest.TestCase):
         self.assertEqual(lendarios["total"], 1)
         self.assertEqual({f["raridade"] for f in lendarios["quadros"][0]["formas"]}, {"lendario"})
         self.assertIn("Lendários e míticos".encode(), self.cliente.get("/quiz").data)
+
+    def test_json_grande_vai_com_gzip(self):
+        normal = self.cliente.get("/api/quiz?modo=completo")
+        self.assertNotIn("Content-Encoding", normal.headers)
+        comprimido = self.cliente.get("/api/quiz?modo=completo", headers={"Accept-Encoding": "gzip, br"})
+        self.assertEqual(comprimido.headers["Content-Encoding"], "gzip")
+        self.assertIn("Accept-Encoding", comprimido.headers["Vary"])
+        self.assertLess(len(comprimido.data), len(normal.data))
+        self.assertEqual(json.loads(gzip.decompress(comprimido.data)), normal.get_json())
+        # Resposta pequena (erro) segue sem compressão
+        erro = self.cliente.get("/api/quiz?modo=abc", headers={"Accept-Encoding": "gzip"})
+        self.assertNotIn("Content-Encoding", erro.headers)
 
     def test_desafio_traz_icone_silhueta_e_origem(self):
         dados = self.cliente.get("/api/quiz?modo=completo").get_json()

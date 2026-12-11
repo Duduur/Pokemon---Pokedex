@@ -716,6 +716,9 @@
 
 .quiz-secao {
     break-inside: avoid;
+    /* Cards fora da tela não são desenhados (centenas de sprites a menos para o navegador) */
+    content-visibility: auto;
+    contain-intrinsic-size: auto 520px;
     margin-bottom: 16px;
     padding: 12px 12px 14px;
     background: #fff;
@@ -792,7 +795,9 @@
     max-width: none;
     object-fit: contain;
     image-rendering: pixelated;
-    animation: quiz-aparecer 0.35s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+    /* backwards (não both): terminada, a animação sai da lista do navegador em vez de ficar
+       aplicada para sempre em centenas de imagens */
+    animation: quiz-aparecer 0.35s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
 }
 
 /* Revelado: só o Pokémon, sem fundo */
@@ -934,6 +939,7 @@
 
 /* Silhueta: o sprite estático todo preto (por cima do quadro, como os sprites revelados) */
 .quiz-quadro img.quiz-sombra {
+    animation: none; /* podem ser mais de mil de uma vez */
     filter: brightness(0);
     user-select: none;
     -webkit-user-drag: none;

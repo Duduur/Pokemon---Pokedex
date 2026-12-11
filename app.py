@@ -1,5 +1,6 @@
 """Aplicação Flask e entrada WSGI para execução local, Vercel e Gunicorn."""
 
+import gzip
 import os
 from functools import lru_cache, wraps
 from inspect import signature
@@ -82,7 +83,23 @@ def com_catalogo(funcao):
 def evitar_cache_da_api(resposta):
     if request.path.startswith("/api/"):
         resposta.headers["Cache-Control"] = "no-store"
+        comprimir_json(resposta)
     return resposta
+
+
+# JSON grande (o desafio "Todos os Pokémon" passa de 1 MB, quase tudo URLs repetidas) vai com
+# gzip quando o navegador aceita: cai para algumas dezenas de KB.
+def comprimir_json(resposta):
+    if (resposta.mimetype != "application/json" or resposta.direct_passthrough
+            or "Content-Encoding" in resposta.headers
+            or "gzip" not in request.headers.get("Accept-Encoding", "").lower()):
+        return
+    dados = resposta.get_data()
+    if len(dados) < 1024:
+        return
+    resposta.set_data(gzip.compress(dados, compresslevel=6))
+    resposta.headers["Content-Encoding"] = "gzip"
+    resposta.headers.add("Vary", "Accept-Encoding")
 
 
 # Funções auxiliares

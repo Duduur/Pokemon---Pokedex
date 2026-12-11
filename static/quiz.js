@@ -262,8 +262,53 @@ function quadrosPorTipo(lista) {
     return resultado;
 }
 
+// ---------- Desempenho ----------
+// Cards perto da tela (IntersectionObserver): só os quadros deles trocam de forma e brilham no
+// shiny. Os outros (podem ser mais de mil) não gastam nada até aparecerem. O observador vigia os
+// cards (uns 15), não os quadros: vigiar 1300 quadros custava mais que o que economizava.
+const secoesVisiveis = new Set();
+const observadorSecoes = "IntersectionObserver" in window
+    ? new IntersectionObserver((entradas) => {
+        for (const entrada of entradas) {
+            if (entrada.isIntersecting) secoesVisiveis.add(entrada.target);
+            else secoesVisiveis.delete(entrada.target);
+        }
+    }, { rootMargin: "200px 0px" })
+    : null;
+
+function estaVisivel(elemento) {
+    return observadorSecoes ? secoesVisiveis.has(elemento.secaoQuadro) : quadroNaTela(elemento);
+}
+
+function* quadrosNaTela() {
+    if (!observadorSecoes) {
+        yield* elementos;
+        return;
+    }
+    for (const secao of secoesVisiveis) yield* secao.quadrosDaSecao;
+}
+
+// Trabalho grande (revelar tudo, shiny, silhuetas) em pedaços, um por quadro de animação, para a
+// tela não congelar. Os quadros visíveis vão primeiro. Trocar de desafio cancela o que falta.
+let versaoTela = 0;
+function emLotes(indices, fazer, tamanho = 60) {
+    const versao = versaoTela;
+    const ordem = [...indices].sort((a, b) => estaVisivel(elementos[b]) - estaVisivel(elementos[a]));
+    let posicao = 0;
+    const passo = () => {
+        if (versao !== versaoTela) return;
+        const fim = Math.min(posicao + tamanho, ordem.length);
+        for (; posicao < fim; posicao++) fazer(ordem[posicao]);
+        if (posicao < ordem.length) requestAnimationFrame(passo);
+    };
+    passo();
+}
+
 // ---------- Tela ----------
 function montarTela() {
+    versaoTela++;
+    if (observadorSecoes) observadorSecoes.disconnect();
+    secoesVisiveis.clear();
     porChave = new Map();
     acertados = new Set();
     silhuetasVirgula = new Set(); // desafio novo: as sombras sorteadas do anterior não valem
@@ -298,6 +343,8 @@ function montarTela() {
                 </h2>
                 <ul class="quiz-grade"></ul>`;
             areaSecoes.appendChild(secao);
+            secao.quadrosDaSecao = [];
+            if (observadorSecoes) observadorSecoes.observe(secao);
             listas.set(quadro.secao, secao.querySelector(".quiz-grade"));
             contadoresSecao.set(quadro.secao, {
                 elemento: secao, contador: secao.querySelector(".quiz-secao-contador"), acertos: 0, total: 0
@@ -307,6 +354,10 @@ function montarTela() {
 
         const elemento = document.createElement("li");
         elemento.className = "quiz-quadro";
+        elemento.indiceQuadro = indice;
+        const secaoDoQuadro = contadoresSecao.get(quadro.secao).elemento;
+        elemento.secaoQuadro = secaoDoQuadro;
+        secaoDoQuadro.quadrosDaSecao.push(elemento);
         listas.get(quadro.secao).appendChild(elemento);
         elementos.push(elemento);
         desenharOculto(indice);
@@ -525,9 +576,12 @@ function mostrarQuadro(indice, classe) {
 
     elemento.innerHTML = "";
     elemento.classList.remove("oculto", "silhueta", "sem-sombra", "silhueta-surgindo");
+    // O "pulo" de entrada só nos quadros da tela: ao desistir são centenas de uma vez
+    const animar = estaVisivel(elemento);
     quadro.formas.forEach((forma, posicao) => {
         const imagem = criarImagem(forma, quadro);
         imagem.hidden = posicao !== 0;
+        if (!animar) imagem.classList.add("sem-entrada");
         elemento.appendChild(imagem);
     });
     elemento.classList.add(classe);
@@ -537,31 +591,44 @@ function mostrarQuadro(indice, classe) {
     mostrarForma(indice, 0);
 }
 
-function mostrarForma(indice, posicao) {
+function mostrarForma(indice, posicao, trocando = false) {
     const quadro = quadros[indice];
     const elemento = elementos[indice];
     const forma = quadro.formas[posicao];
-    [...elemento.children].forEach((filho, i) => (filho.hidden = i !== posicao));
+    [...elemento.children].forEach((filho, i) => {
+        // Na troca automática, a forma nova aparece sem o "pulo" de entrada (centenas ao mesmo tempo)
+        if (trocando) filho.classList.add("sem-entrada");
+        filho.hidden = i !== posicao;
+    });
     elemento.title = `${formatarNumero(quadro.numero_pokedex)} · ${forma.nome}`;
     elemento.setAttribute("aria-label", forma.nome);
 }
 
 // Alterna as formas de todos os quadros revelados ao mesmo tempo, sempre (sem botão)
 setInterval(() => {
+    if (document.hidden) return; // aba em segundo plano: nada a mostrar
     passoFormas++;
-    elementos.forEach((elemento, indice) => {
+    for (const elemento of quadrosNaTela()) {
+        const indice = elemento.indiceQuadro;
+        if (elementos[indice] !== elemento) continue; // quadro de um desafio anterior
         const total = quadros[indice].formas.length;
         if (total > 1 && elemento.classList.contains("varias-formas") && elemento.children.length === total) {
-            mostrarForma(indice, passoFormas % total);
+            mostrarForma(indice, passoFormas % total, true);
         }
-    });
+    }
 }, INTERVALO_FORMAS);
 
 // ---------- Partida ----------
+// Só mexe na tela quando o texto muda (uma vez por segundo, não quatro)
+function atualizarRelogio() {
+    const texto = formatarTempo(Date.now() - inicio);
+    if (textoTempo.textContent !== texto) textoTempo.textContent = texto;
+}
+
 function iniciarRelogio() {
     if (inicio !== null) return;
     inicio = Date.now();
-    relogio = setInterval(() => (textoTempo.textContent = formatarTempo(Date.now() - inicio)), 250);
+    relogio = setInterval(atualizarRelogio, 250);
 }
 
 function pararRelogio() {
@@ -740,7 +807,7 @@ function retomarPartidaSalva() {
     if (especiesAcertadas.size) {
         inicio = Date.now() - (Number(salva.tempo) || 0);
         textoTempo.textContent = formatarTempo(Date.now() - inicio);
-        relogio = setInterval(() => (textoTempo.textContent = formatarTempo(Date.now() - inicio)), 250);
+        relogio = setInterval(atualizarRelogio, 250);
     }
 }
 
@@ -766,10 +833,9 @@ function terminar(venceu) {
         return;
     }
 
-    // Revela os que faltaram
-    quadros.forEach((_, indice) => {
-        if (!acertados.has(indice)) mostrarQuadro(indice, "faltou");
-    });
+    // Revela os que faltaram, em lotes (os da tela primeiro)
+    const faltaram = quadros.map((_, indice) => indice).filter((indice) => !acertados.has(indice));
+    emLotes(faltaram, (indice) => mostrarQuadro(indice, "faltou"));
     mostrarStatus(`Você nomeou ${nomeados} de ${total} Pokémon em ${tempo}. ` +
                   "Os que faltaram aparecem em destaque.", "erro");
 }
@@ -827,9 +893,14 @@ function alternarShinyTodos() {
     shinyTodos = !shinyTodos;
     marcarChave(botaoShinyTodos, shinyTodos);
     botaoShinyTodos.title = shinyTodos ? "Voltar ao sprite normal" : "Mostrar o sprite shiny em todos os Pokémon revelados";
-    for (const elemento of elementos) {
-        if (revelado(elemento)) trocarShinyQuadro(elemento, quadroNaTela(elemento));
-    }
+    const revelados = [];
+    elementos.forEach((elemento, indice) => {
+        if (revelado(elemento)) revelados.push(indice);
+    });
+    emLotes(revelados, (indice) => {
+        const elemento = elementos[indice];
+        trocarShinyQuadro(elemento, estaVisivel(elemento) && quadroNaTela(elemento));
+    });
 }
 
 // "Silhuetas": liga e todos os quadros ainda não nomeados viram sombra; desliga e voltam às Pokébolas
@@ -837,9 +908,13 @@ function alternarModoSilhueta() {
     modoSilhueta = !modoSilhueta;
     marcarChave(botaoSilhueta, modoSilhueta);
     botaoSilhueta.title = modoSilhueta ? "Voltar às Pokébolas" : "Mostrar a sombra de todos os Pokémon ainda não nomeados";
+    const ocultos = [];
     elementos.forEach((elemento, indice) => {
-        if (!revelado(elemento)) desenharOculto(indice);
+        if (!revelado(elemento)) ocultos.push(indice);
     });
+    emLotes(ocultos, (indice) => {
+        if (!revelado(elementos[indice])) desenharOculto(indice);
+    }, 120);
 }
 
 // ---------- Botão ",": uma silhueta aleatória a cada vírgula ----------

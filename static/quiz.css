@@ -1,0 +1,523 @@
+/* ---------- PokéQuiz ----------
+   Usa style.css (cabeçalho, rodapé, botões e cores da Pokédex) e acrescenta só o jogo. */
+
+/* Escolha do desafio, no painel do cabeçalho */
+.quiz-escolha {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+}
+
+.quiz-modo,
+.quiz-opcao {
+    min-height: 40px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 2px solid rgba(255, 255, 255, 0.45);
+    background: rgba(0, 0, 0, 0.18);
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.92rem;
+    transition: background 0.15s, border-color 0.15s, transform 0.12s;
+}
+
+.quiz-modo:hover,
+.quiz-opcao:hover {
+    transform: translateY(-1px);
+    border-color: #fff;
+}
+
+.quiz-modo:focus-visible,
+.quiz-opcao:focus-visible {
+    outline: 3px solid #ffcb05;
+    outline-offset: 2px;
+}
+
+.quiz-modo[aria-pressed="true"],
+.quiz-opcao[aria-pressed="true"] {
+    background: #ffcb05;
+    border-color: var(--linha);
+    color: var(--linha);
+}
+
+/* "Todos os Pokémon" e "Por tipo": botões maiores, como os do pkmnquiz */
+.quiz-modo-destaque {
+    min-height: 48px;
+    min-width: 220px;
+    padding: 0 26px;
+    border-radius: 24px 8px 24px 8px;
+    font-size: 1rem;
+    background: rgba(255, 255, 255, 0.16);
+}
+
+.quiz-modo-tipo {
+    background: linear-gradient(135deg, rgba(59, 121, 240, 0.85), rgba(26, 63, 166, 0.85));
+}
+
+/* Gerações: grade 3 x 3 com o sprite de um inicial */
+.quiz-geracoes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 150px));
+    gap: 8px;
+}
+
+.quiz-geracao {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    min-height: 52px;
+    padding: 0 6px 0 14px;
+    border-radius: 18px 6px 18px 6px;
+    text-align: left;
+}
+
+.quiz-geracao-texto {
+    display: grid;
+    line-height: 1.15;
+}
+
+.quiz-geracao-texto small {
+    font-size: 0.72rem;
+    font-weight: 600;
+    opacity: 0.85;
+}
+
+.quiz-geracao img {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+    image-rendering: pixelated;
+    flex: none;
+}
+
+.quiz-opcoes {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    max-width: 720px;
+}
+
+.quiz-opcoes[hidden] {
+    display: none;
+}
+
+/* Tipos: mesma cor dos botões de tipo da Pokédex */
+.quiz-opcoes-tipos .quiz-opcao {
+    border-radius: 18px 6px 18px 6px;
+    border-color: transparent;
+    background: var(--cor);
+    min-width: 92px;
+}
+
+.quiz-opcoes-tipos .quiz-opcao[aria-pressed="true"] {
+    color: #fff;
+    border-color: #fff;
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.3);
+}
+
+.quiz-especiais {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+    width: 100%;
+}
+
+.quiz-especiais-titulo {
+    color: rgba(255, 255, 255, 0.75);
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-right: 4px;
+}
+
+/* Barra do jogo (fica presa no topo ao rolar) */
+.quiz-barra {
+    position: sticky;
+    top: 10px;
+    z-index: 5;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+    padding: 8px 8px 8px 16px;
+    background: #fff;
+    border: 3px solid var(--linha);
+    border-radius: 22px;
+    box-shadow: 0 5px 0 rgba(0, 0, 0, 0.2);
+}
+
+.quiz-barra:focus-within {
+    box-shadow: 0 5px 0 rgba(0, 0, 0, 0.2), 0 0 0 5px rgba(255, 203, 5, 0.55);
+}
+
+.quiz-campo {
+    flex: 1 1 260px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.quiz-campo input {
+    flex: 1;
+    min-width: 0;
+    height: 46px;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #23232b;
+    font-size: 1.15rem;
+    font-weight: 600;
+}
+
+.quiz-campo input::placeholder {
+    color: #a8a8b3;
+    font-weight: 400;
+}
+
+.quiz-placar {
+    display: flex;
+    gap: 8px;
+}
+
+.quiz-placar-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 40px;
+    padding: 0 14px;
+    border-radius: 999px;
+    background: #f1f1f5;
+    color: #23232b;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.quiz-placar-item b {
+    color: var(--vermelho);
+}
+
+.quiz-tempo svg {
+    color: #6d6d78;
+}
+
+.quiz-botoes {
+    display: flex;
+    gap: 8px;
+}
+
+.quiz-botoes .botao {
+    border-radius: 999px;
+    height: 40px;
+    padding: 0 18px;
+}
+
+.quiz-botoes .botao:disabled {
+    cursor: not-allowed;
+}
+
+/* Mensagens, chave "Alternar formas" e progresso */
+.quiz-linha-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 16px;
+    margin: 16px 4px 8px;
+}
+
+.quiz-alternar {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #5f6f74;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.quiz-alternar input {
+    appearance: none;
+    position: relative;
+    width: 40px;
+    height: 22px;
+    margin: 0;
+    border-radius: 999px;
+    background: #c9c9d2;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+.quiz-alternar input::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform 0.15s;
+}
+
+.quiz-alternar input:checked {
+    background: #1f7a34;
+}
+
+.quiz-alternar input:checked::after {
+    transform: translateX(18px);
+}
+
+.quiz-alternar input:focus-visible {
+    outline: 3px solid #ffcb05;
+    outline-offset: 2px;
+}
+
+.quiz-status {
+    margin: 0;
+    min-height: 1.5em;
+    color: #5f6f74;
+    font-weight: 600;
+}
+
+.quiz-status.acerto { color: #1f7a34; }
+.quiz-status.vitoria { color: #1f7a34; font-size: 1.1rem; }
+.quiz-status.erro { color: var(--vermelho); }
+
+.quiz-progresso {
+    height: 8px;
+    margin-bottom: 18px;
+    border-radius: 999px;
+    background: rgba(22, 22, 24, 0.08);
+    overflow: hidden;
+}
+
+.quiz-progresso span {
+    display: block;
+    width: 0;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #ffcb05, var(--vermelho-claro));
+    transition: width 0.3s ease;
+}
+
+/* Seções (regiões, formas regionais, Megas, Gigantamax) em colunas */
+.quiz-secoes {
+    columns: 250px;
+    column-gap: 16px;
+}
+
+.quiz-secoes.uma-secao {
+    columns: auto;
+}
+
+.quiz-secao {
+    break-inside: avoid;
+    margin-bottom: 16px;
+    padding: 12px 12px 14px;
+    background: #fff;
+    border: 2px solid #e4e4ea;
+    border-radius: 16px;
+    transition: border-color 0.3s, background 0.3s;
+}
+
+.quiz-secao.completa {
+    border-color: #f5b301;
+    background: #fffbea;
+}
+
+.quiz-secao-titulo {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 10px;
+    font-size: 0.95rem;
+    color: #23232b;
+}
+
+.quiz-secao-contador {
+    color: #8a8a96;
+    font-size: 0.8rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.quiz-grade {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(34px, 1fr));
+    gap: 4px;
+}
+
+.quiz-quadro {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    display: grid;
+    place-items: center;
+    border-radius: 8px;
+}
+
+/* Pokébola apagada no lugar do Pokémon ainda não nomeado */
+.quiz-pokebola {
+    position: relative;
+    width: 58%;
+    aspect-ratio: 1 / 1;
+    border-radius: 50%;
+    border: 2px solid #d4d4dc;
+    background: linear-gradient(#ececf1 0 44%, #d4d4dc 44% 56%, #f7f7fa 56%);
+}
+
+.quiz-pokebola::after {
+    content: "";
+    position: absolute;
+    inset: 32%;
+    border-radius: 50%;
+    border: 2px solid #d4d4dc;
+    background: #fff;
+}
+
+/* O sprite fica por cima do quadro (um pouco maior), sem mudar o tamanho dele */
+.quiz-quadro img {
+    position: absolute;
+    inset: -12.5%;
+    width: 125%;
+    height: 125%;
+    max-width: none;
+    object-fit: contain;
+    image-rendering: pixelated;
+    animation: quiz-aparecer 0.35s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+
+.quiz-quadro.acertou {
+    background: #eef9f0;
+}
+
+.quiz-quadro [hidden] {
+    display: none;
+}
+
+/* Quadro com várias formas: um pontinho no canto */
+.quiz-quadro.varias-formas::after {
+    content: "";
+    position: absolute;
+    right: 3px;
+    bottom: 3px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #f5b301;
+}
+
+/* Revelados ao desistir */
+.quiz-quadro.faltou {
+    background: #fde7e2;
+    box-shadow: inset 0 0 0 2px #f3a99a;
+}
+
+.quiz-quadro.faltou img {
+    animation: none;
+    filter: saturate(0.6);
+}
+
+.quiz-sem-sprite {
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: #6d6d78;
+}
+
+@keyframes quiz-aparecer {
+    from { transform: scale(0.3); opacity: 0; }
+    to { transform: none; opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .quiz-quadro img { animation: none; }
+    .quiz-progresso span { transition: none; }
+}
+
+/* ---------- Telas menores ---------- */
+@media (max-width: 760px) {
+    .quiz-barra {
+        top: 6px;
+        padding: 8px;
+        border-radius: 18px;
+    }
+
+    .quiz-campo {
+        flex-basis: 100%;
+        padding-left: 6px;
+    }
+
+    .quiz-campo input {
+        height: 40px;
+    }
+
+    /* Placar e botões numa linha só, abaixo do campo */
+    .quiz-placar,
+    .quiz-botoes {
+        gap: 6px;
+    }
+
+    .quiz-botoes {
+        margin-left: auto;
+    }
+
+    .quiz-placar-item {
+        height: 34px;
+        padding: 0 10px;
+        font-size: 0.9rem;
+    }
+
+    .quiz-tempo svg {
+        display: none;
+    }
+
+    .quiz-botoes .botao {
+        height: 34px;
+        padding: 0 12px;
+        font-size: 0.9rem;
+    }
+
+    /* Reiniciar vira só o ícone */
+    .quiz-botao-texto {
+        display: none;
+    }
+
+    #quiz-reiniciar {
+        width: 38px;
+        padding: 0;
+    }
+
+    .quiz-modo,
+    .quiz-opcao {
+        min-height: 36px;
+        padding: 0 12px;
+        font-size: 0.85rem;
+    }
+
+    .quiz-geracoes {
+        width: 100%;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .quiz-geracao {
+        min-height: 46px;
+        padding: 0 2px 0 10px;
+    }
+
+    .quiz-geracao img {
+        width: 32px;
+        height: 32px;
+    }
+}

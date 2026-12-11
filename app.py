@@ -14,9 +14,13 @@ from armazenamento import criar_armazenamento, ErroArmazenamento
 from jogo import (buscar_efetividade, buscar_atributos, buscar_golpes,
                   buscar_detalhe_golpe, buscar_evolucoes, buscar_habilidades,
                   validar_pokemon_api, sugerir_pokemon, buscar_dados_oficiais)
+from jogo import REGIOES, TIPOS_API
+from quiz import ICONES_GERACOES, MODOS, Quiz
 
 # Caminho absoluto, independentemente da pasta usada para iniciar o servidor.
 CAMINHO_CSV = Path(__file__).resolve().with_name("catalogo_pokemons.csv")
+# Lista do PokéQuiz (somente leitura), gerada por scripts/gerar_quiz.py
+CAMINHO_QUIZ = Path(__file__).resolve().with_name("quiz_pokemons.csv")
 
 # Paginação da listagem: 24 Pokémon por carregamento.
 POR_PAGINA = 24
@@ -518,6 +522,74 @@ def alternar_favorito(numero):
 
     salvar()
     return jsonify(pokemon_para_dict(pokemon))
+
+
+# ---------- PokéQuiz ----------
+
+# A lista do quiz não muda durante a execução: é lida do CSV uma vez por instância.
+# Se o arquivo ainda não existir, nada fica guardado e a próxima requisição tenta de novo.
+@lru_cache(maxsize=1)
+def carregar_quiz():
+    quiz = Quiz()
+    quiz.importar_csv(CAMINHO_QUIZ)
+    return quiz
+
+
+def pokemon_quiz_para_dict(pokemon):
+    return {
+        "nome": pokemon.nome,
+        "tipo1": pokemon.tipo1,
+        "tipo2": pokemon.tipo2,
+        "geracao": pokemon.geracao,
+        "regiao": pokemon.regiao,
+        "categoria": pokemon.categoria,
+        "foto": pokemon.foto,
+        "foto_estatica": pokemon.foto_estatica,
+    }
+
+
+def quadro_para_dict(quadro):
+    return {
+        "chave": quadro.chave,
+        "numero_pokedex": quadro.numero_pokedex,
+        "secao": quadro.secao,
+        "formas": [pokemon_quiz_para_dict(p) for p in quadro.formas],
+    }
+
+
+@app.route("/quiz")
+def pagina_quiz():
+    # Botões das gerações: número, região e o sprite de um inicial (regra de buscar_foto)
+    geracoes = [{"numero": numero,
+                 "regiao": "Galar · Hisui" if numero == 8 else REGIOES[numero],
+                 "icone": buscar_foto(inicial, False, False)}
+                for numero, inicial in ICONES_GERACOES.items()]
+    return render_template("quiz.html", modos=MODOS, geracoes=geracoes, tipos=list(TIPOS_API.values()))
+
+
+# Quadros de uma partida: ?modo=todos|geracao|tipo|regional|mega|gmax|completo&valor=
+@app.route("/api/quiz")
+def desafio_quiz():
+    modo = request.args.get("modo", "todos")
+    valor = request.args.get("valor", "")
+
+    try:
+        quiz = carregar_quiz()
+    except FileNotFoundError:
+        return jsonify({"erro": "A lista do PokéQuiz ainda não foi gerada. "
+                                "Rode: python scripts/gerar_quiz.py"}), 503
+
+    try:
+        quadros = quiz.montar_desafio(modo, valor)
+    except ValueError as erro:
+        return jsonify({"erro": str(erro)}), 400
+
+    return jsonify({
+        "modo": modo,
+        "valor": valor,
+        "total": len(quadros),
+        "quadros": [quadro_para_dict(q) for q in quadros],
+    })
 
 
 if __name__ == "__main__":

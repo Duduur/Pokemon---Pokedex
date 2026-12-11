@@ -1,0 +1,1340 @@
+nome,chave,numero_pokedex,tipo1,tipo2,geracao,regiao,categoria,sprite
+Bulbasaur,bulbasaur,1,Planta,Veneno,1,Kanto,especie,bulbasaur
+Ivysaur,ivysaur,2,Planta,Veneno,1,Kanto,especie,ivysaur
+Venusaur,venusaur,3,Planta,Veneno,1,Kanto,especie,venusaur
+Mega Venusaur,venusaur,3,Planta,Veneno,1,Kanto,mega,venusaur-mega
+Gigantamax Venusaur,venusaur,3,Planta,Veneno,1,Kanto,gmax,venusaur-gmax
+Charmander,charmander,4,Fogo,,1,Kanto,especie,charmander
+Charmeleon,charmeleon,5,Fogo,,1,Kanto,especie,charmeleon
+Charizard,charizard,6,Fogo,Voador,1,Kanto,especie,charizard
+Mega Charizard X,charizard,6,Fogo,Dragão,1,Kanto,mega,charizard-megax
+Mega Charizard Y,charizard,6,Fogo,Voador,1,Kanto,mega,charizard-megay
+Gigantamax Charizard,charizard,6,Fogo,Voador,1,Kanto,gmax,charizard-gmax
+Squirtle,squirtle,7,Água,,1,Kanto,especie,squirtle
+Wartortle,wartortle,8,Água,,1,Kanto,especie,wartortle
+Blastoise,blastoise,9,Água,,1,Kanto,especie,blastoise
+Mega Blastoise,blastoise,9,Água,,1,Kanto,mega,blastoise-mega
+Gigantamax Blastoise,blastoise,9,Água,,1,Kanto,gmax,blastoise-gmax
+Caterpie,caterpie,10,Inseto,,1,Kanto,especie,caterpie
+Metapod,metapod,11,Inseto,,1,Kanto,especie,metapod
+Butterfree,butterfree,12,Inseto,Voador,1,Kanto,especie,butterfree
+Gigantamax Butterfree,butterfree,12,Inseto,Voador,1,Kanto,gmax,butterfree-gmax
+Weedle,weedle,13,Inseto,Veneno,1,Kanto,especie,weedle
+Kakuna,kakuna,14,Inseto,Veneno,1,Kanto,especie,kakuna
+Beedrill,beedrill,15,Inseto,Veneno,1,Kanto,especie,beedrill
+Mega Beedrill,beedrill,15,Inseto,Veneno,1,Kanto,mega,beedrill-mega
+Pidgey,pidgey,16,Normal,Voador,1,Kanto,especie,pidgey
+Pidgeotto,pidgeotto,17,Normal,Voador,1,Kanto,especie,pidgeotto
+Pidgeot,pidgeot,18,Normal,Voador,1,Kanto,especie,pidgeot
+Mega Pidgeot,pidgeot,18,Normal,Voador,1,Kanto,mega,pidgeot-mega
+Rattata,rattata,19,Normal,,1,Kanto,especie,rattata
+Rattata-Alola,rattata,19,Sombrio,Normal,7,Alola,regional,rattata-alola
+Raticate,raticate,20,Normal,,1,Kanto,especie,raticate
+Raticate-Alola,raticate,20,Sombrio,Normal,7,Alola,regional,raticate-alola
+Spearow,spearow,21,Normal,Voador,1,Kanto,especie,spearow
+Fearow,fearow,22,Normal,Voador,1,Kanto,especie,fearow
+Ekans,ekans,23,Veneno,,1,Kanto,especie,ekans
+Arbok,arbok,24,Veneno,,1,Kanto,especie,arbok
+Pikachu,pikachu,25,Elétrico,,1,Kanto,especie,pikachu
+Pikachu (Rock Star),pikachu,25,Elétrico,,1,Kanto,forma,pikachu-rockstar
+Pikachu (Belle),pikachu,25,Elétrico,,1,Kanto,forma,pikachu-belle
+Pikachu (Pop Star),pikachu,25,Elétrico,,1,Kanto,forma,pikachu-popstar
+Pikachu (Phd),pikachu,25,Elétrico,,1,Kanto,forma,pikachu-phd
+Pikachu (Libre),pikachu,25,Elétrico,,1,Kanto,forma,pikachu-libre
+Pikachu (Cosplay),pikachu,25,Elétrico,,1,Kanto,forma,pikachu-cosplay
+Pikachu (Original Cap),pikachu,25,Elétrico,,1,Kanto,forma,pikachu-original
+Pikachu (Hoenn Cap),pikachu,25,Elétrico,,1,Kanto,forma,pikachu-hoenn
+Pikachu (Sinnoh Cap),pikachu,25,Elétrico,,1,Kanto,forma,pikachu-sinnoh
+Pikachu (Unova Cap),pikachu,25,Elétrico,,1,Kanto,forma,pikachu-unova
+Pikachu (Kalos Cap),pikachu,25,Elétrico,,1,Kanto,forma,pikachu-kalos
+Pikachu (Alola Cap),pikachu,25,Elétrico,,1,Kanto,forma,pikachu-alola
+Pikachu (Partner Cap),pikachu,25,Elétrico,,1,Kanto,forma,pikachu-partner
+Pikachu (Starter),pikachu,25,Elétrico,,1,Kanto,forma,pikachu-starter
+Pikachu (World Cap),pikachu,25,Elétrico,,1,Kanto,forma,pikachu-world
+Gigantamax Pikachu,pikachu,25,Elétrico,,1,Kanto,gmax,pikachu-gmax
+Raichu,raichu,26,Elétrico,,1,Kanto,especie,raichu
+Raichu-Alola,raichu,26,Elétrico,Psíquico,7,Alola,regional,raichu-alola
+Mega Raichu X,raichu,26,Elétrico,,1,Kanto,mega,raichu-megax
+Mega Raichu Y,raichu,26,Elétrico,,1,Kanto,mega,raichu-megay
+Sandshrew,sandshrew,27,Terrestre,,1,Kanto,especie,sandshrew
+Sandshrew-Alola,sandshrew,27,Gelo,Aço,7,Alola,regional,sandshrew-alola
+Sandslash,sandslash,28,Terrestre,,1,Kanto,especie,sandslash
+Sandslash-Alola,sandslash,28,Gelo,Aço,7,Alola,regional,sandslash-alola
+Nidoran♀,nidoranf,29,Veneno,,1,Kanto,especie,nidoranf
+Nidorina,nidorina,30,Veneno,,1,Kanto,especie,nidorina
+Nidoqueen,nidoqueen,31,Veneno,Terrestre,1,Kanto,especie,nidoqueen
+Nidoran♂,nidoranm,32,Veneno,,1,Kanto,especie,nidoranm
+Nidorino,nidorino,33,Veneno,,1,Kanto,especie,nidorino
+Nidoking,nidoking,34,Veneno,Terrestre,1,Kanto,especie,nidoking
+Clefairy,clefairy,35,Fada,,1,Kanto,especie,clefairy
+Clefable,clefable,36,Fada,,1,Kanto,especie,clefable
+Mega Clefable,clefable,36,Fada,Voador,1,Kanto,mega,clefable-mega
+Vulpix,vulpix,37,Fogo,,1,Kanto,especie,vulpix
+Vulpix-Alola,vulpix,37,Gelo,,7,Alola,regional,vulpix-alola
+Ninetales,ninetales,38,Fogo,,1,Kanto,especie,ninetales
+Ninetales-Alola,ninetales,38,Gelo,Fada,7,Alola,regional,ninetales-alola
+Jigglypuff,jigglypuff,39,Normal,Fada,1,Kanto,especie,jigglypuff
+Wigglytuff,wigglytuff,40,Normal,Fada,1,Kanto,especie,wigglytuff
+Zubat,zubat,41,Veneno,Voador,1,Kanto,especie,zubat
+Golbat,golbat,42,Veneno,Voador,1,Kanto,especie,golbat
+Oddish,oddish,43,Planta,Veneno,1,Kanto,especie,oddish
+Gloom,gloom,44,Planta,Veneno,1,Kanto,especie,gloom
+Vileplume,vileplume,45,Planta,Veneno,1,Kanto,especie,vileplume
+Paras,paras,46,Inseto,Planta,1,Kanto,especie,paras
+Parasect,parasect,47,Inseto,Planta,1,Kanto,especie,parasect
+Venonat,venonat,48,Inseto,Veneno,1,Kanto,especie,venonat
+Venomoth,venomoth,49,Inseto,Veneno,1,Kanto,especie,venomoth
+Diglett,diglett,50,Terrestre,,1,Kanto,especie,diglett
+Diglett-Alola,diglett,50,Terrestre,Aço,7,Alola,regional,diglett-alola
+Dugtrio,dugtrio,51,Terrestre,,1,Kanto,especie,dugtrio
+Dugtrio-Alola,dugtrio,51,Terrestre,Aço,7,Alola,regional,dugtrio-alola
+Meowth,meowth,52,Normal,,1,Kanto,especie,meowth
+Meowth-Alola,meowth,52,Sombrio,,7,Alola,regional,meowth-alola
+Meowth-Galar,meowth,52,Aço,,8,Galar,regional,meowth-galar
+Gigantamax Meowth,meowth,52,Normal,,1,Kanto,gmax,meowth-gmax
+Persian,persian,53,Normal,,1,Kanto,especie,persian
+Persian-Alola,persian,53,Sombrio,,7,Alola,regional,persian-alola
+Psyduck,psyduck,54,Água,,1,Kanto,especie,psyduck
+Golduck,golduck,55,Água,,1,Kanto,especie,golduck
+Mankey,mankey,56,Lutador,,1,Kanto,especie,mankey
+Primeape,primeape,57,Lutador,,1,Kanto,especie,primeape
+Growlithe,growlithe,58,Fogo,,1,Kanto,especie,growlithe
+Growlithe-Hisui,growlithe,58,Fogo,Pedra,8,Hisui,regional,growlithe-hisui
+Arcanine,arcanine,59,Fogo,,1,Kanto,especie,arcanine
+Arcanine-Hisui,arcanine,59,Fogo,Pedra,8,Hisui,regional,arcanine-hisui
+Poliwag,poliwag,60,Água,,1,Kanto,especie,poliwag
+Poliwhirl,poliwhirl,61,Água,,1,Kanto,especie,poliwhirl
+Poliwrath,poliwrath,62,Água,Lutador,1,Kanto,especie,poliwrath
+Abra,abra,63,Psíquico,,1,Kanto,especie,abra
+Kadabra,kadabra,64,Psíquico,,1,Kanto,especie,kadabra
+Alakazam,alakazam,65,Psíquico,,1,Kanto,especie,alakazam
+Mega Alakazam,alakazam,65,Psíquico,,1,Kanto,mega,alakazam-mega
+Machop,machop,66,Lutador,,1,Kanto,especie,machop
+Machoke,machoke,67,Lutador,,1,Kanto,especie,machoke
+Machamp,machamp,68,Lutador,,1,Kanto,especie,machamp
+Gigantamax Machamp,machamp,68,Lutador,,1,Kanto,gmax,machamp-gmax
+Bellsprout,bellsprout,69,Planta,Veneno,1,Kanto,especie,bellsprout
+Weepinbell,weepinbell,70,Planta,Veneno,1,Kanto,especie,weepinbell
+Victreebel,victreebel,71,Planta,Veneno,1,Kanto,especie,victreebel
+Mega Victreebel,victreebel,71,Planta,Veneno,1,Kanto,mega,victreebel-mega
+Tentacool,tentacool,72,Água,Veneno,1,Kanto,especie,tentacool
+Tentacruel,tentacruel,73,Água,Veneno,1,Kanto,especie,tentacruel
+Geodude,geodude,74,Pedra,Terrestre,1,Kanto,especie,geodude
+Geodude-Alola,geodude,74,Pedra,Elétrico,7,Alola,regional,geodude-alola
+Graveler,graveler,75,Pedra,Terrestre,1,Kanto,especie,graveler
+Graveler-Alola,graveler,75,Pedra,Elétrico,7,Alola,regional,graveler-alola
+Golem,golem,76,Pedra,Terrestre,1,Kanto,especie,golem
+Golem-Alola,golem,76,Pedra,Elétrico,7,Alola,regional,golem-alola
+Ponyta,ponyta,77,Fogo,,1,Kanto,especie,ponyta
+Ponyta-Galar,ponyta,77,Psíquico,,8,Galar,regional,ponyta-galar
+Rapidash,rapidash,78,Fogo,,1,Kanto,especie,rapidash
+Rapidash-Galar,rapidash,78,Psíquico,Fada,8,Galar,regional,rapidash-galar
+Slowpoke,slowpoke,79,Água,Psíquico,1,Kanto,especie,slowpoke
+Slowpoke-Galar,slowpoke,79,Psíquico,,8,Galar,regional,slowpoke-galar
+Slowbro,slowbro,80,Água,Psíquico,1,Kanto,especie,slowbro
+Mega Slowbro,slowbro,80,Água,Psíquico,1,Kanto,mega,slowbro-mega
+Slowbro-Galar,slowbro,80,Veneno,Psíquico,8,Galar,regional,slowbro-galar
+Magnemite,magnemite,81,Elétrico,Aço,1,Kanto,especie,magnemite
+Magneton,magneton,82,Elétrico,Aço,1,Kanto,especie,magneton
+Farfetch’d,farfetchd,83,Normal,Voador,1,Kanto,especie,farfetchd
+Farfetch’d-Galar,farfetchd,83,Lutador,,8,Galar,regional,farfetchd-galar
+Doduo,doduo,84,Normal,Voador,1,Kanto,especie,doduo
+Dodrio,dodrio,85,Normal,Voador,1,Kanto,especie,dodrio
+Seel,seel,86,Água,,1,Kanto,especie,seel
+Dewgong,dewgong,87,Água,Gelo,1,Kanto,especie,dewgong
+Grimer,grimer,88,Veneno,,1,Kanto,especie,grimer
+Grimer-Alola,grimer,88,Veneno,Sombrio,7,Alola,regional,grimer-alola
+Muk,muk,89,Veneno,,1,Kanto,especie,muk
+Muk-Alola,muk,89,Veneno,Sombrio,7,Alola,regional,muk-alola
+Shellder,shellder,90,Água,,1,Kanto,especie,shellder
+Cloyster,cloyster,91,Água,Gelo,1,Kanto,especie,cloyster
+Gastly,gastly,92,Fantasma,Veneno,1,Kanto,especie,gastly
+Haunter,haunter,93,Fantasma,Veneno,1,Kanto,especie,haunter
+Gengar,gengar,94,Fantasma,Veneno,1,Kanto,especie,gengar
+Mega Gengar,gengar,94,Fantasma,Veneno,1,Kanto,mega,gengar-mega
+Gigantamax Gengar,gengar,94,Fantasma,Veneno,1,Kanto,gmax,gengar-gmax
+Onix,onix,95,Pedra,Terrestre,1,Kanto,especie,onix
+Drowzee,drowzee,96,Psíquico,,1,Kanto,especie,drowzee
+Hypno,hypno,97,Psíquico,,1,Kanto,especie,hypno
+Krabby,krabby,98,Água,,1,Kanto,especie,krabby
+Kingler,kingler,99,Água,,1,Kanto,especie,kingler
+Gigantamax Kingler,kingler,99,Água,,1,Kanto,gmax,kingler-gmax
+Voltorb,voltorb,100,Elétrico,,1,Kanto,especie,voltorb
+Voltorb-Hisui,voltorb,100,Elétrico,Planta,8,Hisui,regional,voltorb-hisui
+Electrode,electrode,101,Elétrico,,1,Kanto,especie,electrode
+Electrode-Hisui,electrode,101,Elétrico,Planta,8,Hisui,regional,electrode-hisui
+Exeggcute,exeggcute,102,Planta,Psíquico,1,Kanto,especie,exeggcute
+Exeggutor,exeggutor,103,Planta,Psíquico,1,Kanto,especie,exeggutor
+Exeggutor-Alola,exeggutor,103,Planta,Dragão,7,Alola,regional,exeggutor-alola
+Cubone,cubone,104,Terrestre,,1,Kanto,especie,cubone
+Marowak,marowak,105,Terrestre,,1,Kanto,especie,marowak
+Marowak-Alola,marowak,105,Fogo,Fantasma,7,Alola,regional,marowak-alola
+Hitmonlee,hitmonlee,106,Lutador,,1,Kanto,especie,hitmonlee
+Hitmonchan,hitmonchan,107,Lutador,,1,Kanto,especie,hitmonchan
+Lickitung,lickitung,108,Normal,,1,Kanto,especie,lickitung
+Koffing,koffing,109,Veneno,,1,Kanto,especie,koffing
+Weezing,weezing,110,Veneno,,1,Kanto,especie,weezing
+Weezing-Galar,weezing,110,Veneno,Fada,8,Galar,regional,weezing-galar
+Rhyhorn,rhyhorn,111,Terrestre,Pedra,1,Kanto,especie,rhyhorn
+Rhydon,rhydon,112,Terrestre,Pedra,1,Kanto,especie,rhydon
+Chansey,chansey,113,Normal,,1,Kanto,especie,chansey
+Tangela,tangela,114,Planta,,1,Kanto,especie,tangela
+Kangaskhan,kangaskhan,115,Normal,,1,Kanto,especie,kangaskhan
+Mega Kangaskhan,kangaskhan,115,Normal,,1,Kanto,mega,kangaskhan-mega
+Horsea,horsea,116,Água,,1,Kanto,especie,horsea
+Seadra,seadra,117,Água,,1,Kanto,especie,seadra
+Goldeen,goldeen,118,Água,,1,Kanto,especie,goldeen
+Seaking,seaking,119,Água,,1,Kanto,especie,seaking
+Staryu,staryu,120,Água,,1,Kanto,especie,staryu
+Starmie,starmie,121,Água,Psíquico,1,Kanto,especie,starmie
+Mega Starmie,starmie,121,Água,Psíquico,1,Kanto,mega,starmie-mega
+Mr. Mime,mrmime,122,Psíquico,Fada,1,Kanto,especie,mrmime
+Mr. Mime-Galar,mrmime,122,Gelo,Psíquico,8,Galar,regional,mrmime-galar
+Scyther,scyther,123,Inseto,Voador,1,Kanto,especie,scyther
+Jynx,jynx,124,Gelo,Psíquico,1,Kanto,especie,jynx
+Electabuzz,electabuzz,125,Elétrico,,1,Kanto,especie,electabuzz
+Magmar,magmar,126,Fogo,,1,Kanto,especie,magmar
+Pinsir,pinsir,127,Inseto,,1,Kanto,especie,pinsir
+Mega Pinsir,pinsir,127,Inseto,Voador,1,Kanto,mega,pinsir-mega
+Tauros,tauros,128,Normal,,1,Kanto,especie,tauros
+Tauros-Paldea Combat Breed,tauros,128,Lutador,,9,Paldea,regional,tauros-paldeacombat
+Tauros-Paldea Blaze Breed,tauros,128,Lutador,Fogo,9,Paldea,regional,tauros-paldeablaze
+Tauros-Paldea Aqua Breed,tauros,128,Lutador,Água,9,Paldea,regional,tauros-paldeaaqua
+Magikarp,magikarp,129,Água,,1,Kanto,especie,magikarp
+Gyarados,gyarados,130,Água,Voador,1,Kanto,especie,gyarados
+Mega Gyarados,gyarados,130,Água,Sombrio,1,Kanto,mega,gyarados-mega
+Lapras,lapras,131,Água,Gelo,1,Kanto,especie,lapras
+Gigantamax Lapras,lapras,131,Água,Gelo,1,Kanto,gmax,lapras-gmax
+Ditto,ditto,132,Normal,,1,Kanto,especie,ditto
+Eevee,eevee,133,Normal,,1,Kanto,especie,eevee
+Eevee (Starter),eevee,133,Normal,,1,Kanto,forma,eevee-starter
+Gigantamax Eevee,eevee,133,Normal,,1,Kanto,gmax,eevee-gmax
+Vaporeon,vaporeon,134,Água,,1,Kanto,especie,vaporeon
+Jolteon,jolteon,135,Elétrico,,1,Kanto,especie,jolteon
+Flareon,flareon,136,Fogo,,1,Kanto,especie,flareon
+Porygon,porygon,137,Normal,,1,Kanto,especie,porygon
+Omanyte,omanyte,138,Pedra,Água,1,Kanto,especie,omanyte
+Omastar,omastar,139,Pedra,Água,1,Kanto,especie,omastar
+Kabuto,kabuto,140,Pedra,Água,1,Kanto,especie,kabuto
+Kabutops,kabutops,141,Pedra,Água,1,Kanto,especie,kabutops
+Aerodactyl,aerodactyl,142,Pedra,Voador,1,Kanto,especie,aerodactyl
+Mega Aerodactyl,aerodactyl,142,Pedra,Voador,1,Kanto,mega,aerodactyl-mega
+Snorlax,snorlax,143,Normal,,1,Kanto,especie,snorlax
+Gigantamax Snorlax,snorlax,143,Normal,,1,Kanto,gmax,snorlax-gmax
+Articuno,articuno,144,Gelo,Voador,1,Kanto,especie,articuno
+Articuno-Galar,articuno,144,Psíquico,Voador,8,Galar,regional,articuno-galar
+Zapdos,zapdos,145,Elétrico,Voador,1,Kanto,especie,zapdos
+Zapdos-Galar,zapdos,145,Lutador,Voador,8,Galar,regional,zapdos-galar
+Moltres,moltres,146,Fogo,Voador,1,Kanto,especie,moltres
+Moltres-Galar,moltres,146,Sombrio,Voador,8,Galar,regional,moltres-galar
+Dratini,dratini,147,Dragão,,1,Kanto,especie,dratini
+Dragonair,dragonair,148,Dragão,,1,Kanto,especie,dragonair
+Dragonite,dragonite,149,Dragão,Voador,1,Kanto,especie,dragonite
+Mega Dragonite,dragonite,149,Dragão,Voador,1,Kanto,mega,dragonite-mega
+Mewtwo,mewtwo,150,Psíquico,,1,Kanto,especie,mewtwo
+Mega Mewtwo X,mewtwo,150,Psíquico,Lutador,1,Kanto,mega,mewtwo-megax
+Mega Mewtwo Y,mewtwo,150,Psíquico,,1,Kanto,mega,mewtwo-megay
+Mew,mew,151,Psíquico,,1,Kanto,especie,mew
+Chikorita,chikorita,152,Planta,,2,Johto,especie,chikorita
+Bayleef,bayleef,153,Planta,,2,Johto,especie,bayleef
+Meganium,meganium,154,Planta,,2,Johto,especie,meganium
+Mega Meganium,meganium,154,Planta,Fada,2,Johto,mega,meganium-mega
+Cyndaquil,cyndaquil,155,Fogo,,2,Johto,especie,cyndaquil
+Quilava,quilava,156,Fogo,,2,Johto,especie,quilava
+Typhlosion,typhlosion,157,Fogo,,2,Johto,especie,typhlosion
+Typhlosion-Hisui,typhlosion,157,Fogo,Fantasma,8,Hisui,regional,typhlosion-hisui
+Totodile,totodile,158,Água,,2,Johto,especie,totodile
+Croconaw,croconaw,159,Água,,2,Johto,especie,croconaw
+Feraligatr,feraligatr,160,Água,,2,Johto,especie,feraligatr
+Mega Feraligatr,feraligatr,160,Água,Dragão,2,Johto,mega,feraligatr-mega
+Sentret,sentret,161,Normal,,2,Johto,especie,sentret
+Furret,furret,162,Normal,,2,Johto,especie,furret
+Hoothoot,hoothoot,163,Normal,Voador,2,Johto,especie,hoothoot
+Noctowl,noctowl,164,Normal,Voador,2,Johto,especie,noctowl
+Ledyba,ledyba,165,Inseto,Voador,2,Johto,especie,ledyba
+Ledian,ledian,166,Inseto,Voador,2,Johto,especie,ledian
+Spinarak,spinarak,167,Inseto,Veneno,2,Johto,especie,spinarak
+Ariados,ariados,168,Inseto,Veneno,2,Johto,especie,ariados
+Crobat,crobat,169,Veneno,Voador,2,Johto,especie,crobat
+Chinchou,chinchou,170,Água,Elétrico,2,Johto,especie,chinchou
+Lanturn,lanturn,171,Água,Elétrico,2,Johto,especie,lanturn
+Pichu,pichu,172,Elétrico,,2,Johto,especie,pichu
+Cleffa,cleffa,173,Fada,,2,Johto,especie,cleffa
+Igglybuff,igglybuff,174,Normal,Fada,2,Johto,especie,igglybuff
+Togepi,togepi,175,Fada,,2,Johto,especie,togepi
+Togetic,togetic,176,Fada,Voador,2,Johto,especie,togetic
+Natu,natu,177,Psíquico,Voador,2,Johto,especie,natu
+Xatu,xatu,178,Psíquico,Voador,2,Johto,especie,xatu
+Mareep,mareep,179,Elétrico,,2,Johto,especie,mareep
+Flaaffy,flaaffy,180,Elétrico,,2,Johto,especie,flaaffy
+Ampharos,ampharos,181,Elétrico,,2,Johto,especie,ampharos
+Mega Ampharos,ampharos,181,Elétrico,Dragão,2,Johto,mega,ampharos-mega
+Bellossom,bellossom,182,Planta,,2,Johto,especie,bellossom
+Marill,marill,183,Água,Fada,2,Johto,especie,marill
+Azumarill,azumarill,184,Água,Fada,2,Johto,especie,azumarill
+Sudowoodo,sudowoodo,185,Pedra,,2,Johto,especie,sudowoodo
+Politoed,politoed,186,Água,,2,Johto,especie,politoed
+Hoppip,hoppip,187,Planta,Voador,2,Johto,especie,hoppip
+Skiploom,skiploom,188,Planta,Voador,2,Johto,especie,skiploom
+Jumpluff,jumpluff,189,Planta,Voador,2,Johto,especie,jumpluff
+Aipom,aipom,190,Normal,,2,Johto,especie,aipom
+Sunkern,sunkern,191,Planta,,2,Johto,especie,sunkern
+Sunflora,sunflora,192,Planta,,2,Johto,especie,sunflora
+Yanma,yanma,193,Inseto,Voador,2,Johto,especie,yanma
+Wooper,wooper,194,Água,Terrestre,2,Johto,especie,wooper
+Wooper-Paldea,wooper,194,Veneno,Terrestre,9,Paldea,regional,wooper-paldea
+Quagsire,quagsire,195,Água,Terrestre,2,Johto,especie,quagsire
+Espeon,espeon,196,Psíquico,,2,Johto,especie,espeon
+Umbreon,umbreon,197,Sombrio,,2,Johto,especie,umbreon
+Murkrow,murkrow,198,Sombrio,Voador,2,Johto,especie,murkrow
+Slowking,slowking,199,Água,Psíquico,2,Johto,especie,slowking
+Slowking-Galar,slowking,199,Veneno,Psíquico,8,Galar,regional,slowking-galar
+Misdreavus,misdreavus,200,Fantasma,,2,Johto,especie,misdreavus
+Unown,unown,201,Psíquico,,2,Johto,especie,unown
+Wobbuffet,wobbuffet,202,Psíquico,,2,Johto,especie,wobbuffet
+Girafarig,girafarig,203,Normal,Psíquico,2,Johto,especie,girafarig
+Pineco,pineco,204,Inseto,,2,Johto,especie,pineco
+Forretress,forretress,205,Inseto,Aço,2,Johto,especie,forretress
+Dunsparce,dunsparce,206,Normal,,2,Johto,especie,dunsparce
+Gligar,gligar,207,Terrestre,Voador,2,Johto,especie,gligar
+Steelix,steelix,208,Aço,Terrestre,2,Johto,especie,steelix
+Mega Steelix,steelix,208,Aço,Terrestre,2,Johto,mega,steelix-mega
+Snubbull,snubbull,209,Fada,,2,Johto,especie,snubbull
+Granbull,granbull,210,Fada,,2,Johto,especie,granbull
+Qwilfish,qwilfish,211,Água,Veneno,2,Johto,especie,qwilfish
+Qwilfish-Hisui,qwilfish,211,Sombrio,Veneno,8,Hisui,regional,qwilfish-hisui
+Scizor,scizor,212,Inseto,Aço,2,Johto,especie,scizor
+Mega Scizor,scizor,212,Inseto,Aço,2,Johto,mega,scizor-mega
+Shuckle,shuckle,213,Inseto,Pedra,2,Johto,especie,shuckle
+Heracross,heracross,214,Inseto,Lutador,2,Johto,especie,heracross
+Mega Heracross,heracross,214,Inseto,Lutador,2,Johto,mega,heracross-mega
+Sneasel,sneasel,215,Sombrio,Gelo,2,Johto,especie,sneasel
+Sneasel-Hisui,sneasel,215,Lutador,Veneno,8,Hisui,regional,sneasel-hisui
+Teddiursa,teddiursa,216,Normal,,2,Johto,especie,teddiursa
+Ursaring,ursaring,217,Normal,,2,Johto,especie,ursaring
+Slugma,slugma,218,Fogo,,2,Johto,especie,slugma
+Magcargo,magcargo,219,Fogo,Pedra,2,Johto,especie,magcargo
+Swinub,swinub,220,Gelo,Terrestre,2,Johto,especie,swinub
+Piloswine,piloswine,221,Gelo,Terrestre,2,Johto,especie,piloswine
+Corsola,corsola,222,Água,Pedra,2,Johto,especie,corsola
+Corsola-Galar,corsola,222,Fantasma,,8,Galar,regional,corsola-galar
+Remoraid,remoraid,223,Água,,2,Johto,especie,remoraid
+Octillery,octillery,224,Água,,2,Johto,especie,octillery
+Delibird,delibird,225,Gelo,Voador,2,Johto,especie,delibird
+Mantine,mantine,226,Água,Voador,2,Johto,especie,mantine
+Skarmory,skarmory,227,Aço,Voador,2,Johto,especie,skarmory
+Mega Skarmory,skarmory,227,Aço,Voador,2,Johto,mega,skarmory-mega
+Houndour,houndour,228,Sombrio,Fogo,2,Johto,especie,houndour
+Houndoom,houndoom,229,Sombrio,Fogo,2,Johto,especie,houndoom
+Mega Houndoom,houndoom,229,Sombrio,Fogo,2,Johto,mega,houndoom-mega
+Kingdra,kingdra,230,Água,Dragão,2,Johto,especie,kingdra
+Phanpy,phanpy,231,Terrestre,,2,Johto,especie,phanpy
+Donphan,donphan,232,Terrestre,,2,Johto,especie,donphan
+Porygon2,porygon2,233,Normal,,2,Johto,especie,porygon2
+Stantler,stantler,234,Normal,,2,Johto,especie,stantler
+Smeargle,smeargle,235,Normal,,2,Johto,especie,smeargle
+Tyrogue,tyrogue,236,Lutador,,2,Johto,especie,tyrogue
+Hitmontop,hitmontop,237,Lutador,,2,Johto,especie,hitmontop
+Smoochum,smoochum,238,Gelo,Psíquico,2,Johto,especie,smoochum
+Elekid,elekid,239,Elétrico,,2,Johto,especie,elekid
+Magby,magby,240,Fogo,,2,Johto,especie,magby
+Miltank,miltank,241,Normal,,2,Johto,especie,miltank
+Blissey,blissey,242,Normal,,2,Johto,especie,blissey
+Raikou,raikou,243,Elétrico,,2,Johto,especie,raikou
+Entei,entei,244,Fogo,,2,Johto,especie,entei
+Suicune,suicune,245,Água,,2,Johto,especie,suicune
+Larvitar,larvitar,246,Pedra,Terrestre,2,Johto,especie,larvitar
+Pupitar,pupitar,247,Pedra,Terrestre,2,Johto,especie,pupitar
+Tyranitar,tyranitar,248,Pedra,Sombrio,2,Johto,especie,tyranitar
+Mega Tyranitar,tyranitar,248,Pedra,Sombrio,2,Johto,mega,tyranitar-mega
+Lugia,lugia,249,Psíquico,Voador,2,Johto,especie,lugia
+Ho-Oh,hooh,250,Fogo,Voador,2,Johto,especie,hooh
+Celebi,celebi,251,Psíquico,Planta,2,Johto,especie,celebi
+Treecko,treecko,252,Planta,,3,Hoenn,especie,treecko
+Grovyle,grovyle,253,Planta,,3,Hoenn,especie,grovyle
+Sceptile,sceptile,254,Planta,,3,Hoenn,especie,sceptile
+Mega Sceptile,sceptile,254,Planta,Dragão,3,Hoenn,mega,sceptile-mega
+Torchic,torchic,255,Fogo,,3,Hoenn,especie,torchic
+Combusken,combusken,256,Fogo,Lutador,3,Hoenn,especie,combusken
+Blaziken,blaziken,257,Fogo,Lutador,3,Hoenn,especie,blaziken
+Mega Blaziken,blaziken,257,Fogo,Lutador,3,Hoenn,mega,blaziken-mega
+Mudkip,mudkip,258,Água,,3,Hoenn,especie,mudkip
+Marshtomp,marshtomp,259,Água,Terrestre,3,Hoenn,especie,marshtomp
+Swampert,swampert,260,Água,Terrestre,3,Hoenn,especie,swampert
+Mega Swampert,swampert,260,Água,Terrestre,3,Hoenn,mega,swampert-mega
+Poochyena,poochyena,261,Sombrio,,3,Hoenn,especie,poochyena
+Mightyena,mightyena,262,Sombrio,,3,Hoenn,especie,mightyena
+Zigzagoon,zigzagoon,263,Normal,,3,Hoenn,especie,zigzagoon
+Zigzagoon-Galar,zigzagoon,263,Sombrio,Normal,8,Galar,regional,zigzagoon-galar
+Linoone,linoone,264,Normal,,3,Hoenn,especie,linoone
+Linoone-Galar,linoone,264,Sombrio,Normal,8,Galar,regional,linoone-galar
+Wurmple,wurmple,265,Inseto,,3,Hoenn,especie,wurmple
+Silcoon,silcoon,266,Inseto,,3,Hoenn,especie,silcoon
+Beautifly,beautifly,267,Inseto,Voador,3,Hoenn,especie,beautifly
+Cascoon,cascoon,268,Inseto,,3,Hoenn,especie,cascoon
+Dustox,dustox,269,Inseto,Veneno,3,Hoenn,especie,dustox
+Lotad,lotad,270,Água,Planta,3,Hoenn,especie,lotad
+Lombre,lombre,271,Água,Planta,3,Hoenn,especie,lombre
+Ludicolo,ludicolo,272,Água,Planta,3,Hoenn,especie,ludicolo
+Seedot,seedot,273,Planta,,3,Hoenn,especie,seedot
+Nuzleaf,nuzleaf,274,Planta,Sombrio,3,Hoenn,especie,nuzleaf
+Shiftry,shiftry,275,Planta,Sombrio,3,Hoenn,especie,shiftry
+Taillow,taillow,276,Normal,Voador,3,Hoenn,especie,taillow
+Swellow,swellow,277,Normal,Voador,3,Hoenn,especie,swellow
+Wingull,wingull,278,Água,Voador,3,Hoenn,especie,wingull
+Pelipper,pelipper,279,Água,Voador,3,Hoenn,especie,pelipper
+Ralts,ralts,280,Psíquico,Fada,3,Hoenn,especie,ralts
+Kirlia,kirlia,281,Psíquico,Fada,3,Hoenn,especie,kirlia
+Gardevoir,gardevoir,282,Psíquico,Fada,3,Hoenn,especie,gardevoir
+Mega Gardevoir,gardevoir,282,Psíquico,Fada,3,Hoenn,mega,gardevoir-mega
+Surskit,surskit,283,Inseto,Água,3,Hoenn,especie,surskit
+Masquerain,masquerain,284,Inseto,Voador,3,Hoenn,especie,masquerain
+Shroomish,shroomish,285,Planta,,3,Hoenn,especie,shroomish
+Breloom,breloom,286,Planta,Lutador,3,Hoenn,especie,breloom
+Slakoth,slakoth,287,Normal,,3,Hoenn,especie,slakoth
+Vigoroth,vigoroth,288,Normal,,3,Hoenn,especie,vigoroth
+Slaking,slaking,289,Normal,,3,Hoenn,especie,slaking
+Nincada,nincada,290,Inseto,Terrestre,3,Hoenn,especie,nincada
+Ninjask,ninjask,291,Inseto,Voador,3,Hoenn,especie,ninjask
+Shedinja,shedinja,292,Inseto,Fantasma,3,Hoenn,especie,shedinja
+Whismur,whismur,293,Normal,,3,Hoenn,especie,whismur
+Loudred,loudred,294,Normal,,3,Hoenn,especie,loudred
+Exploud,exploud,295,Normal,,3,Hoenn,especie,exploud
+Makuhita,makuhita,296,Lutador,,3,Hoenn,especie,makuhita
+Hariyama,hariyama,297,Lutador,,3,Hoenn,especie,hariyama
+Azurill,azurill,298,Normal,Fada,3,Hoenn,especie,azurill
+Nosepass,nosepass,299,Pedra,,3,Hoenn,especie,nosepass
+Skitty,skitty,300,Normal,,3,Hoenn,especie,skitty
+Delcatty,delcatty,301,Normal,,3,Hoenn,especie,delcatty
+Sableye,sableye,302,Sombrio,Fantasma,3,Hoenn,especie,sableye
+Mega Sableye,sableye,302,Sombrio,Fantasma,3,Hoenn,mega,sableye-mega
+Mawile,mawile,303,Aço,Fada,3,Hoenn,especie,mawile
+Mega Mawile,mawile,303,Aço,Fada,3,Hoenn,mega,mawile-mega
+Aron,aron,304,Aço,Pedra,3,Hoenn,especie,aron
+Lairon,lairon,305,Aço,Pedra,3,Hoenn,especie,lairon
+Aggron,aggron,306,Aço,Pedra,3,Hoenn,especie,aggron
+Mega Aggron,aggron,306,Aço,,3,Hoenn,mega,aggron-mega
+Meditite,meditite,307,Lutador,Psíquico,3,Hoenn,especie,meditite
+Medicham,medicham,308,Lutador,Psíquico,3,Hoenn,especie,medicham
+Mega Medicham,medicham,308,Lutador,Psíquico,3,Hoenn,mega,medicham-mega
+Electrike,electrike,309,Elétrico,,3,Hoenn,especie,electrike
+Manectric,manectric,310,Elétrico,,3,Hoenn,especie,manectric
+Mega Manectric,manectric,310,Elétrico,,3,Hoenn,mega,manectric-mega
+Plusle,plusle,311,Elétrico,,3,Hoenn,especie,plusle
+Minun,minun,312,Elétrico,,3,Hoenn,especie,minun
+Volbeat,volbeat,313,Inseto,,3,Hoenn,especie,volbeat
+Illumise,illumise,314,Inseto,,3,Hoenn,especie,illumise
+Roselia,roselia,315,Planta,Veneno,3,Hoenn,especie,roselia
+Gulpin,gulpin,316,Veneno,,3,Hoenn,especie,gulpin
+Swalot,swalot,317,Veneno,,3,Hoenn,especie,swalot
+Carvanha,carvanha,318,Água,Sombrio,3,Hoenn,especie,carvanha
+Sharpedo,sharpedo,319,Água,Sombrio,3,Hoenn,especie,sharpedo
+Mega Sharpedo,sharpedo,319,Água,Sombrio,3,Hoenn,mega,sharpedo-mega
+Wailmer,wailmer,320,Água,,3,Hoenn,especie,wailmer
+Wailord,wailord,321,Água,,3,Hoenn,especie,wailord
+Numel,numel,322,Fogo,Terrestre,3,Hoenn,especie,numel
+Camerupt,camerupt,323,Fogo,Terrestre,3,Hoenn,especie,camerupt
+Mega Camerupt,camerupt,323,Fogo,Terrestre,3,Hoenn,mega,camerupt-mega
+Torkoal,torkoal,324,Fogo,,3,Hoenn,especie,torkoal
+Spoink,spoink,325,Psíquico,,3,Hoenn,especie,spoink
+Grumpig,grumpig,326,Psíquico,,3,Hoenn,especie,grumpig
+Spinda,spinda,327,Normal,,3,Hoenn,especie,spinda
+Trapinch,trapinch,328,Terrestre,,3,Hoenn,especie,trapinch
+Vibrava,vibrava,329,Terrestre,Dragão,3,Hoenn,especie,vibrava
+Flygon,flygon,330,Terrestre,Dragão,3,Hoenn,especie,flygon
+Cacnea,cacnea,331,Planta,,3,Hoenn,especie,cacnea
+Cacturne,cacturne,332,Planta,Sombrio,3,Hoenn,especie,cacturne
+Swablu,swablu,333,Normal,Voador,3,Hoenn,especie,swablu
+Altaria,altaria,334,Dragão,Voador,3,Hoenn,especie,altaria
+Mega Altaria,altaria,334,Dragão,Fada,3,Hoenn,mega,altaria-mega
+Zangoose,zangoose,335,Normal,,3,Hoenn,especie,zangoose
+Seviper,seviper,336,Veneno,,3,Hoenn,especie,seviper
+Lunatone,lunatone,337,Pedra,Psíquico,3,Hoenn,especie,lunatone
+Solrock,solrock,338,Pedra,Psíquico,3,Hoenn,especie,solrock
+Barboach,barboach,339,Água,Terrestre,3,Hoenn,especie,barboach
+Whiscash,whiscash,340,Água,Terrestre,3,Hoenn,especie,whiscash
+Corphish,corphish,341,Água,,3,Hoenn,especie,corphish
+Crawdaunt,crawdaunt,342,Água,Sombrio,3,Hoenn,especie,crawdaunt
+Baltoy,baltoy,343,Terrestre,Psíquico,3,Hoenn,especie,baltoy
+Claydol,claydol,344,Terrestre,Psíquico,3,Hoenn,especie,claydol
+Lileep,lileep,345,Pedra,Planta,3,Hoenn,especie,lileep
+Cradily,cradily,346,Pedra,Planta,3,Hoenn,especie,cradily
+Anorith,anorith,347,Pedra,Inseto,3,Hoenn,especie,anorith
+Armaldo,armaldo,348,Pedra,Inseto,3,Hoenn,especie,armaldo
+Feebas,feebas,349,Água,,3,Hoenn,especie,feebas
+Milotic,milotic,350,Água,,3,Hoenn,especie,milotic
+Castform,castform,351,Normal,,3,Hoenn,especie,castform
+Castform (Sunny),castform,351,Fogo,,3,Hoenn,forma,castform-sunny
+Castform (Rainy),castform,351,Água,,3,Hoenn,forma,castform-rainy
+Castform (Snowy),castform,351,Gelo,,3,Hoenn,forma,castform-snowy
+Kecleon,kecleon,352,Normal,,3,Hoenn,especie,kecleon
+Shuppet,shuppet,353,Fantasma,,3,Hoenn,especie,shuppet
+Banette,banette,354,Fantasma,,3,Hoenn,especie,banette
+Mega Banette,banette,354,Fantasma,,3,Hoenn,mega,banette-mega
+Duskull,duskull,355,Fantasma,,3,Hoenn,especie,duskull
+Dusclops,dusclops,356,Fantasma,,3,Hoenn,especie,dusclops
+Tropius,tropius,357,Planta,Voador,3,Hoenn,especie,tropius
+Chimecho,chimecho,358,Psíquico,,3,Hoenn,especie,chimecho
+Mega Chimecho,chimecho,358,Psíquico,Aço,3,Hoenn,mega,chimecho-mega
+Absol,absol,359,Sombrio,,3,Hoenn,especie,absol
+Mega Absol,absol,359,Sombrio,,3,Hoenn,mega,absol-mega
+Absol (Mega Z),absol,359,Sombrio,Fantasma,3,Hoenn,forma,absol-megaz
+Wynaut,wynaut,360,Psíquico,,3,Hoenn,especie,wynaut
+Snorunt,snorunt,361,Gelo,,3,Hoenn,especie,snorunt
+Glalie,glalie,362,Gelo,,3,Hoenn,especie,glalie
+Mega Glalie,glalie,362,Gelo,,3,Hoenn,mega,glalie-mega
+Spheal,spheal,363,Gelo,Água,3,Hoenn,especie,spheal
+Sealeo,sealeo,364,Gelo,Água,3,Hoenn,especie,sealeo
+Walrein,walrein,365,Gelo,Água,3,Hoenn,especie,walrein
+Clamperl,clamperl,366,Água,,3,Hoenn,especie,clamperl
+Huntail,huntail,367,Água,,3,Hoenn,especie,huntail
+Gorebyss,gorebyss,368,Água,,3,Hoenn,especie,gorebyss
+Relicanth,relicanth,369,Água,Pedra,3,Hoenn,especie,relicanth
+Luvdisc,luvdisc,370,Água,,3,Hoenn,especie,luvdisc
+Bagon,bagon,371,Dragão,,3,Hoenn,especie,bagon
+Shelgon,shelgon,372,Dragão,,3,Hoenn,especie,shelgon
+Salamence,salamence,373,Dragão,Voador,3,Hoenn,especie,salamence
+Mega Salamence,salamence,373,Dragão,Voador,3,Hoenn,mega,salamence-mega
+Beldum,beldum,374,Aço,Psíquico,3,Hoenn,especie,beldum
+Metang,metang,375,Aço,Psíquico,3,Hoenn,especie,metang
+Metagross,metagross,376,Aço,Psíquico,3,Hoenn,especie,metagross
+Mega Metagross,metagross,376,Aço,Psíquico,3,Hoenn,mega,metagross-mega
+Regirock,regirock,377,Pedra,,3,Hoenn,especie,regirock
+Regice,regice,378,Gelo,,3,Hoenn,especie,regice
+Registeel,registeel,379,Aço,,3,Hoenn,especie,registeel
+Latias,latias,380,Dragão,Psíquico,3,Hoenn,especie,latias
+Mega Latias,latias,380,Dragão,Psíquico,3,Hoenn,mega,latias-mega
+Latios,latios,381,Dragão,Psíquico,3,Hoenn,especie,latios
+Mega Latios,latios,381,Dragão,Psíquico,3,Hoenn,mega,latios-mega
+Kyogre,kyogre,382,Água,,3,Hoenn,especie,kyogre
+Kyogre (Primal),kyogre,382,Água,,3,Hoenn,forma,kyogre-primal
+Groudon,groudon,383,Terrestre,,3,Hoenn,especie,groudon
+Groudon (Primal),groudon,383,Terrestre,Fogo,3,Hoenn,forma,groudon-primal
+Rayquaza,rayquaza,384,Dragão,Voador,3,Hoenn,especie,rayquaza
+Mega Rayquaza,rayquaza,384,Dragão,Voador,3,Hoenn,mega,rayquaza-mega
+Jirachi,jirachi,385,Aço,Psíquico,3,Hoenn,especie,jirachi
+Deoxys,deoxys,386,Psíquico,,3,Hoenn,especie,deoxys
+Deoxys (Attack),deoxys,386,Psíquico,,3,Hoenn,forma,deoxys-attack
+Deoxys (Defense),deoxys,386,Psíquico,,3,Hoenn,forma,deoxys-defense
+Deoxys (Speed),deoxys,386,Psíquico,,3,Hoenn,forma,deoxys-speed
+Turtwig,turtwig,387,Planta,,4,Sinnoh,especie,turtwig
+Grotle,grotle,388,Planta,,4,Sinnoh,especie,grotle
+Torterra,torterra,389,Planta,Terrestre,4,Sinnoh,especie,torterra
+Chimchar,chimchar,390,Fogo,,4,Sinnoh,especie,chimchar
+Monferno,monferno,391,Fogo,Lutador,4,Sinnoh,especie,monferno
+Infernape,infernape,392,Fogo,Lutador,4,Sinnoh,especie,infernape
+Piplup,piplup,393,Água,,4,Sinnoh,especie,piplup
+Prinplup,prinplup,394,Água,,4,Sinnoh,especie,prinplup
+Empoleon,empoleon,395,Água,Aço,4,Sinnoh,especie,empoleon
+Starly,starly,396,Normal,Voador,4,Sinnoh,especie,starly
+Staravia,staravia,397,Normal,Voador,4,Sinnoh,especie,staravia
+Staraptor,staraptor,398,Normal,Voador,4,Sinnoh,especie,staraptor
+Mega Staraptor,staraptor,398,Lutador,Voador,4,Sinnoh,mega,staraptor-mega
+Bidoof,bidoof,399,Normal,,4,Sinnoh,especie,bidoof
+Bibarel,bibarel,400,Normal,Água,4,Sinnoh,especie,bibarel
+Kricketot,kricketot,401,Inseto,,4,Sinnoh,especie,kricketot
+Kricketune,kricketune,402,Inseto,,4,Sinnoh,especie,kricketune
+Shinx,shinx,403,Elétrico,,4,Sinnoh,especie,shinx
+Luxio,luxio,404,Elétrico,,4,Sinnoh,especie,luxio
+Luxray,luxray,405,Elétrico,,4,Sinnoh,especie,luxray
+Budew,budew,406,Planta,Veneno,4,Sinnoh,especie,budew
+Roserade,roserade,407,Planta,Veneno,4,Sinnoh,especie,roserade
+Cranidos,cranidos,408,Pedra,,4,Sinnoh,especie,cranidos
+Rampardos,rampardos,409,Pedra,,4,Sinnoh,especie,rampardos
+Shieldon,shieldon,410,Pedra,Aço,4,Sinnoh,especie,shieldon
+Bastiodon,bastiodon,411,Pedra,Aço,4,Sinnoh,especie,bastiodon
+Burmy,burmy,412,Inseto,,4,Sinnoh,especie,burmy
+Wormadam,wormadam,413,Inseto,Planta,4,Sinnoh,especie,wormadam
+Wormadam (Sandy),wormadam,413,Inseto,Terrestre,4,Sinnoh,forma,wormadam-sandy
+Wormadam (Trash),wormadam,413,Inseto,Aço,4,Sinnoh,forma,wormadam-trash
+Mothim,mothim,414,Inseto,Voador,4,Sinnoh,especie,mothim
+Combee,combee,415,Inseto,Voador,4,Sinnoh,especie,combee
+Vespiquen,vespiquen,416,Inseto,Voador,4,Sinnoh,especie,vespiquen
+Pachirisu,pachirisu,417,Elétrico,,4,Sinnoh,especie,pachirisu
+Buizel,buizel,418,Água,,4,Sinnoh,especie,buizel
+Floatzel,floatzel,419,Água,,4,Sinnoh,especie,floatzel
+Cherubi,cherubi,420,Planta,,4,Sinnoh,especie,cherubi
+Cherrim,cherrim,421,Planta,,4,Sinnoh,especie,cherrim
+Shellos,shellos,422,Água,,4,Sinnoh,especie,shellos
+Gastrodon,gastrodon,423,Água,Terrestre,4,Sinnoh,especie,gastrodon
+Ambipom,ambipom,424,Normal,,4,Sinnoh,especie,ambipom
+Drifloon,drifloon,425,Fantasma,Voador,4,Sinnoh,especie,drifloon
+Drifblim,drifblim,426,Fantasma,Voador,4,Sinnoh,especie,drifblim
+Buneary,buneary,427,Normal,,4,Sinnoh,especie,buneary
+Lopunny,lopunny,428,Normal,,4,Sinnoh,especie,lopunny
+Mega Lopunny,lopunny,428,Normal,Lutador,4,Sinnoh,mega,lopunny-mega
+Mismagius,mismagius,429,Fantasma,,4,Sinnoh,especie,mismagius
+Honchkrow,honchkrow,430,Sombrio,Voador,4,Sinnoh,especie,honchkrow
+Glameow,glameow,431,Normal,,4,Sinnoh,especie,glameow
+Purugly,purugly,432,Normal,,4,Sinnoh,especie,purugly
+Chingling,chingling,433,Psíquico,,4,Sinnoh,especie,chingling
+Stunky,stunky,434,Veneno,Sombrio,4,Sinnoh,especie,stunky
+Skuntank,skuntank,435,Veneno,Sombrio,4,Sinnoh,especie,skuntank
+Bronzor,bronzor,436,Aço,Psíquico,4,Sinnoh,especie,bronzor
+Bronzong,bronzong,437,Aço,Psíquico,4,Sinnoh,especie,bronzong
+Bonsly,bonsly,438,Pedra,,4,Sinnoh,especie,bonsly
+Mime Jr.,mimejr,439,Psíquico,Fada,4,Sinnoh,especie,mimejr
+Happiny,happiny,440,Normal,,4,Sinnoh,especie,happiny
+Chatot,chatot,441,Normal,Voador,4,Sinnoh,especie,chatot
+Spiritomb,spiritomb,442,Fantasma,Sombrio,4,Sinnoh,especie,spiritomb
+Gible,gible,443,Dragão,Terrestre,4,Sinnoh,especie,gible
+Gabite,gabite,444,Dragão,Terrestre,4,Sinnoh,especie,gabite
+Garchomp,garchomp,445,Dragão,Terrestre,4,Sinnoh,especie,garchomp
+Mega Garchomp,garchomp,445,Dragão,Terrestre,4,Sinnoh,mega,garchomp-mega
+Garchomp (Mega Z),garchomp,445,Dragão,,4,Sinnoh,forma,garchomp-megaz
+Munchlax,munchlax,446,Normal,,4,Sinnoh,especie,munchlax
+Riolu,riolu,447,Lutador,,4,Sinnoh,especie,riolu
+Lucario,lucario,448,Lutador,Aço,4,Sinnoh,especie,lucario
+Mega Lucario,lucario,448,Lutador,Aço,4,Sinnoh,mega,lucario-mega
+Lucario (Mega Z),lucario,448,Lutador,Aço,4,Sinnoh,forma,lucario-megaz
+Hippopotas,hippopotas,449,Terrestre,,4,Sinnoh,especie,hippopotas
+Hippowdon,hippowdon,450,Terrestre,,4,Sinnoh,especie,hippowdon
+Skorupi,skorupi,451,Veneno,Inseto,4,Sinnoh,especie,skorupi
+Drapion,drapion,452,Veneno,Sombrio,4,Sinnoh,especie,drapion
+Croagunk,croagunk,453,Veneno,Lutador,4,Sinnoh,especie,croagunk
+Toxicroak,toxicroak,454,Veneno,Lutador,4,Sinnoh,especie,toxicroak
+Carnivine,carnivine,455,Planta,,4,Sinnoh,especie,carnivine
+Finneon,finneon,456,Água,,4,Sinnoh,especie,finneon
+Lumineon,lumineon,457,Água,,4,Sinnoh,especie,lumineon
+Mantyke,mantyke,458,Água,Voador,4,Sinnoh,especie,mantyke
+Snover,snover,459,Planta,Gelo,4,Sinnoh,especie,snover
+Abomasnow,abomasnow,460,Planta,Gelo,4,Sinnoh,especie,abomasnow
+Mega Abomasnow,abomasnow,460,Planta,Gelo,4,Sinnoh,mega,abomasnow-mega
+Weavile,weavile,461,Sombrio,Gelo,4,Sinnoh,especie,weavile
+Magnezone,magnezone,462,Elétrico,Aço,4,Sinnoh,especie,magnezone
+Lickilicky,lickilicky,463,Normal,,4,Sinnoh,especie,lickilicky
+Rhyperior,rhyperior,464,Terrestre,Pedra,4,Sinnoh,especie,rhyperior
+Tangrowth,tangrowth,465,Planta,,4,Sinnoh,especie,tangrowth
+Electivire,electivire,466,Elétrico,,4,Sinnoh,especie,electivire
+Magmortar,magmortar,467,Fogo,,4,Sinnoh,especie,magmortar
+Togekiss,togekiss,468,Fada,Voador,4,Sinnoh,especie,togekiss
+Yanmega,yanmega,469,Inseto,Voador,4,Sinnoh,especie,yanmega
+Leafeon,leafeon,470,Planta,,4,Sinnoh,especie,leafeon
+Glaceon,glaceon,471,Gelo,,4,Sinnoh,especie,glaceon
+Gliscor,gliscor,472,Terrestre,Voador,4,Sinnoh,especie,gliscor
+Mamoswine,mamoswine,473,Gelo,Terrestre,4,Sinnoh,especie,mamoswine
+Porygon-Z,porygonz,474,Normal,,4,Sinnoh,especie,porygonz
+Gallade,gallade,475,Psíquico,Lutador,4,Sinnoh,especie,gallade
+Mega Gallade,gallade,475,Psíquico,Lutador,4,Sinnoh,mega,gallade-mega
+Probopass,probopass,476,Pedra,Aço,4,Sinnoh,especie,probopass
+Dusknoir,dusknoir,477,Fantasma,,4,Sinnoh,especie,dusknoir
+Froslass,froslass,478,Gelo,Fantasma,4,Sinnoh,especie,froslass
+Mega Froslass,froslass,478,Gelo,Fantasma,4,Sinnoh,mega,froslass-mega
+Rotom,rotom,479,Elétrico,Fantasma,4,Sinnoh,especie,rotom
+Rotom (Heat),rotom,479,Elétrico,Fogo,4,Sinnoh,forma,rotom-heat
+Rotom (Wash),rotom,479,Elétrico,Água,4,Sinnoh,forma,rotom-wash
+Rotom (Frost),rotom,479,Elétrico,Gelo,4,Sinnoh,forma,rotom-frost
+Rotom (Fan),rotom,479,Elétrico,Voador,4,Sinnoh,forma,rotom-fan
+Rotom (Mow),rotom,479,Elétrico,Planta,4,Sinnoh,forma,rotom-mow
+Uxie,uxie,480,Psíquico,,4,Sinnoh,especie,uxie
+Mesprit,mesprit,481,Psíquico,,4,Sinnoh,especie,mesprit
+Azelf,azelf,482,Psíquico,,4,Sinnoh,especie,azelf
+Dialga,dialga,483,Aço,Dragão,4,Sinnoh,especie,dialga
+Dialga (Origin),dialga,483,Aço,Dragão,4,Sinnoh,forma,dialga-origin
+Palkia,palkia,484,Água,Dragão,4,Sinnoh,especie,palkia
+Palkia (Origin),palkia,484,Água,Dragão,4,Sinnoh,forma,palkia-origin
+Heatran,heatran,485,Fogo,Aço,4,Sinnoh,especie,heatran
+Mega Heatran,heatran,485,Fogo,Aço,4,Sinnoh,mega,heatran-mega
+Regigigas,regigigas,486,Normal,,4,Sinnoh,especie,regigigas
+Giratina,giratina,487,Fantasma,Dragão,4,Sinnoh,especie,giratina
+Giratina (Origin),giratina,487,Fantasma,Dragão,4,Sinnoh,forma,giratina-origin
+Cresselia,cresselia,488,Psíquico,,4,Sinnoh,especie,cresselia
+Phione,phione,489,Água,,4,Sinnoh,especie,phione
+Manaphy,manaphy,490,Água,,4,Sinnoh,especie,manaphy
+Darkrai,darkrai,491,Sombrio,,4,Sinnoh,especie,darkrai
+Mega Darkrai,darkrai,491,Sombrio,,4,Sinnoh,mega,darkrai-mega
+Shaymin,shaymin,492,Planta,,4,Sinnoh,especie,shaymin
+Shaymin (Sky),shaymin,492,Planta,Voador,4,Sinnoh,forma,shaymin-sky
+Arceus,arceus,493,Normal,,4,Sinnoh,especie,arceus
+Victini,victini,494,Psíquico,Fogo,5,Unova,especie,victini
+Snivy,snivy,495,Planta,,5,Unova,especie,snivy
+Servine,servine,496,Planta,,5,Unova,especie,servine
+Serperior,serperior,497,Planta,,5,Unova,especie,serperior
+Tepig,tepig,498,Fogo,,5,Unova,especie,tepig
+Pignite,pignite,499,Fogo,Lutador,5,Unova,especie,pignite
+Emboar,emboar,500,Fogo,Lutador,5,Unova,especie,emboar
+Mega Emboar,emboar,500,Fogo,Lutador,5,Unova,mega,emboar-mega
+Oshawott,oshawott,501,Água,,5,Unova,especie,oshawott
+Dewott,dewott,502,Água,,5,Unova,especie,dewott
+Samurott,samurott,503,Água,,5,Unova,especie,samurott
+Samurott-Hisui,samurott,503,Água,Sombrio,8,Hisui,regional,samurott-hisui
+Patrat,patrat,504,Normal,,5,Unova,especie,patrat
+Watchog,watchog,505,Normal,,5,Unova,especie,watchog
+Lillipup,lillipup,506,Normal,,5,Unova,especie,lillipup
+Herdier,herdier,507,Normal,,5,Unova,especie,herdier
+Stoutland,stoutland,508,Normal,,5,Unova,especie,stoutland
+Purrloin,purrloin,509,Sombrio,,5,Unova,especie,purrloin
+Liepard,liepard,510,Sombrio,,5,Unova,especie,liepard
+Pansage,pansage,511,Planta,,5,Unova,especie,pansage
+Simisage,simisage,512,Planta,,5,Unova,especie,simisage
+Pansear,pansear,513,Fogo,,5,Unova,especie,pansear
+Simisear,simisear,514,Fogo,,5,Unova,especie,simisear
+Panpour,panpour,515,Água,,5,Unova,especie,panpour
+Simipour,simipour,516,Água,,5,Unova,especie,simipour
+Munna,munna,517,Psíquico,,5,Unova,especie,munna
+Musharna,musharna,518,Psíquico,,5,Unova,especie,musharna
+Pidove,pidove,519,Normal,Voador,5,Unova,especie,pidove
+Tranquill,tranquill,520,Normal,Voador,5,Unova,especie,tranquill
+Unfezant,unfezant,521,Normal,Voador,5,Unova,especie,unfezant
+Blitzle,blitzle,522,Elétrico,,5,Unova,especie,blitzle
+Zebstrika,zebstrika,523,Elétrico,,5,Unova,especie,zebstrika
+Roggenrola,roggenrola,524,Pedra,,5,Unova,especie,roggenrola
+Boldore,boldore,525,Pedra,,5,Unova,especie,boldore
+Gigalith,gigalith,526,Pedra,,5,Unova,especie,gigalith
+Woobat,woobat,527,Psíquico,Voador,5,Unova,especie,woobat
+Swoobat,swoobat,528,Psíquico,Voador,5,Unova,especie,swoobat
+Drilbur,drilbur,529,Terrestre,,5,Unova,especie,drilbur
+Excadrill,excadrill,530,Terrestre,Aço,5,Unova,especie,excadrill
+Mega Excadrill,excadrill,530,Terrestre,Aço,5,Unova,mega,excadrill-mega
+Audino,audino,531,Normal,,5,Unova,especie,audino
+Mega Audino,audino,531,Normal,Fada,5,Unova,mega,audino-mega
+Timburr,timburr,532,Lutador,,5,Unova,especie,timburr
+Gurdurr,gurdurr,533,Lutador,,5,Unova,especie,gurdurr
+Conkeldurr,conkeldurr,534,Lutador,,5,Unova,especie,conkeldurr
+Tympole,tympole,535,Água,,5,Unova,especie,tympole
+Palpitoad,palpitoad,536,Água,Terrestre,5,Unova,especie,palpitoad
+Seismitoad,seismitoad,537,Água,Terrestre,5,Unova,especie,seismitoad
+Throh,throh,538,Lutador,,5,Unova,especie,throh
+Sawk,sawk,539,Lutador,,5,Unova,especie,sawk
+Sewaddle,sewaddle,540,Inseto,Planta,5,Unova,especie,sewaddle
+Swadloon,swadloon,541,Inseto,Planta,5,Unova,especie,swadloon
+Leavanny,leavanny,542,Inseto,Planta,5,Unova,especie,leavanny
+Venipede,venipede,543,Inseto,Veneno,5,Unova,especie,venipede
+Whirlipede,whirlipede,544,Inseto,Veneno,5,Unova,especie,whirlipede
+Scolipede,scolipede,545,Inseto,Veneno,5,Unova,especie,scolipede
+Mega Scolipede,scolipede,545,Inseto,Veneno,5,Unova,mega,scolipede-mega
+Cottonee,cottonee,546,Planta,Fada,5,Unova,especie,cottonee
+Whimsicott,whimsicott,547,Planta,Fada,5,Unova,especie,whimsicott
+Petilil,petilil,548,Planta,,5,Unova,especie,petilil
+Lilligant,lilligant,549,Planta,,5,Unova,especie,lilligant
+Lilligant-Hisui,lilligant,549,Planta,Lutador,8,Hisui,regional,lilligant-hisui
+Basculin,basculin,550,Água,,5,Unova,especie,basculin
+Basculin (Blue Striped),basculin,550,Água,,5,Unova,forma,basculin-bluestriped
+Basculin (White Striped),basculin,550,Água,,5,Unova,forma,basculin-whitestriped
+Sandile,sandile,551,Terrestre,Sombrio,5,Unova,especie,sandile
+Krokorok,krokorok,552,Terrestre,Sombrio,5,Unova,especie,krokorok
+Krookodile,krookodile,553,Terrestre,Sombrio,5,Unova,especie,krookodile
+Darumaka,darumaka,554,Fogo,,5,Unova,especie,darumaka
+Darumaka-Galar,darumaka,554,Gelo,,8,Galar,regional,darumaka-galar
+Darmanitan,darmanitan,555,Fogo,,5,Unova,especie,darmanitan
+Darmanitan (Zen),darmanitan,555,Fogo,Psíquico,5,Unova,forma,darmanitan-zen
+Darmanitan-Galar,darmanitan,555,Gelo,,8,Galar,regional,darmanitan-galar
+Darmanitan-Galar Zen,darmanitan,555,Gelo,Fogo,8,Galar,regional,darmanitan-galarzen
+Maractus,maractus,556,Planta,,5,Unova,especie,maractus
+Dwebble,dwebble,557,Inseto,Pedra,5,Unova,especie,dwebble
+Crustle,crustle,558,Inseto,Pedra,5,Unova,especie,crustle
+Scraggy,scraggy,559,Sombrio,Lutador,5,Unova,especie,scraggy
+Scrafty,scrafty,560,Sombrio,Lutador,5,Unova,especie,scrafty
+Mega Scrafty,scrafty,560,Sombrio,Lutador,5,Unova,mega,scrafty-mega
+Sigilyph,sigilyph,561,Psíquico,Voador,5,Unova,especie,sigilyph
+Yamask,yamask,562,Fantasma,,5,Unova,especie,yamask
+Yamask-Galar,yamask,562,Terrestre,Fantasma,8,Galar,regional,yamask-galar
+Cofagrigus,cofagrigus,563,Fantasma,,5,Unova,especie,cofagrigus
+Tirtouga,tirtouga,564,Água,Pedra,5,Unova,especie,tirtouga
+Carracosta,carracosta,565,Água,Pedra,5,Unova,especie,carracosta
+Archen,archen,566,Pedra,Voador,5,Unova,especie,archen
+Archeops,archeops,567,Pedra,Voador,5,Unova,especie,archeops
+Trubbish,trubbish,568,Veneno,,5,Unova,especie,trubbish
+Garbodor,garbodor,569,Veneno,,5,Unova,especie,garbodor
+Gigantamax Garbodor,garbodor,569,Veneno,,5,Unova,gmax,garbodor-gmax
+Zorua,zorua,570,Sombrio,,5,Unova,especie,zorua
+Zorua-Hisui,zorua,570,Normal,Fantasma,8,Hisui,regional,zorua-hisui
+Zoroark,zoroark,571,Sombrio,,5,Unova,especie,zoroark
+Zoroark-Hisui,zoroark,571,Normal,Fantasma,8,Hisui,regional,zoroark-hisui
+Minccino,minccino,572,Normal,,5,Unova,especie,minccino
+Cinccino,cinccino,573,Normal,,5,Unova,especie,cinccino
+Gothita,gothita,574,Psíquico,,5,Unova,especie,gothita
+Gothorita,gothorita,575,Psíquico,,5,Unova,especie,gothorita
+Gothitelle,gothitelle,576,Psíquico,,5,Unova,especie,gothitelle
+Solosis,solosis,577,Psíquico,,5,Unova,especie,solosis
+Duosion,duosion,578,Psíquico,,5,Unova,especie,duosion
+Reuniclus,reuniclus,579,Psíquico,,5,Unova,especie,reuniclus
+Ducklett,ducklett,580,Água,Voador,5,Unova,especie,ducklett
+Swanna,swanna,581,Água,Voador,5,Unova,especie,swanna
+Vanillite,vanillite,582,Gelo,,5,Unova,especie,vanillite
+Vanillish,vanillish,583,Gelo,,5,Unova,especie,vanillish
+Vanilluxe,vanilluxe,584,Gelo,,5,Unova,especie,vanilluxe
+Deerling,deerling,585,Normal,Planta,5,Unova,especie,deerling
+Sawsbuck,sawsbuck,586,Normal,Planta,5,Unova,especie,sawsbuck
+Emolga,emolga,587,Elétrico,Voador,5,Unova,especie,emolga
+Karrablast,karrablast,588,Inseto,,5,Unova,especie,karrablast
+Escavalier,escavalier,589,Inseto,Aço,5,Unova,especie,escavalier
+Foongus,foongus,590,Planta,Veneno,5,Unova,especie,foongus
+Amoonguss,amoonguss,591,Planta,Veneno,5,Unova,especie,amoonguss
+Frillish,frillish,592,Água,Fantasma,5,Unova,especie,frillish
+Jellicent,jellicent,593,Água,Fantasma,5,Unova,especie,jellicent
+Alomomola,alomomola,594,Água,,5,Unova,especie,alomomola
+Joltik,joltik,595,Inseto,Elétrico,5,Unova,especie,joltik
+Galvantula,galvantula,596,Inseto,Elétrico,5,Unova,especie,galvantula
+Ferroseed,ferroseed,597,Planta,Aço,5,Unova,especie,ferroseed
+Ferrothorn,ferrothorn,598,Planta,Aço,5,Unova,especie,ferrothorn
+Klink,klink,599,Aço,,5,Unova,especie,klink
+Klang,klang,600,Aço,,5,Unova,especie,klang
+Klinklang,klinklang,601,Aço,,5,Unova,especie,klinklang
+Tynamo,tynamo,602,Elétrico,,5,Unova,especie,tynamo
+Eelektrik,eelektrik,603,Elétrico,,5,Unova,especie,eelektrik
+Eelektross,eelektross,604,Elétrico,,5,Unova,especie,eelektross
+Mega Eelektross,eelektross,604,Elétrico,,5,Unova,mega,eelektross-mega
+Elgyem,elgyem,605,Psíquico,,5,Unova,especie,elgyem
+Beheeyem,beheeyem,606,Psíquico,,5,Unova,especie,beheeyem
+Litwick,litwick,607,Fantasma,Fogo,5,Unova,especie,litwick
+Lampent,lampent,608,Fantasma,Fogo,5,Unova,especie,lampent
+Chandelure,chandelure,609,Fantasma,Fogo,5,Unova,especie,chandelure
+Mega Chandelure,chandelure,609,Fantasma,Fogo,5,Unova,mega,chandelure-mega
+Axew,axew,610,Dragão,,5,Unova,especie,axew
+Fraxure,fraxure,611,Dragão,,5,Unova,especie,fraxure
+Haxorus,haxorus,612,Dragão,,5,Unova,especie,haxorus
+Cubchoo,cubchoo,613,Gelo,,5,Unova,especie,cubchoo
+Beartic,beartic,614,Gelo,,5,Unova,especie,beartic
+Cryogonal,cryogonal,615,Gelo,,5,Unova,especie,cryogonal
+Shelmet,shelmet,616,Inseto,,5,Unova,especie,shelmet
+Accelgor,accelgor,617,Inseto,,5,Unova,especie,accelgor
+Stunfisk,stunfisk,618,Terrestre,Elétrico,5,Unova,especie,stunfisk
+Stunfisk-Galar,stunfisk,618,Terrestre,Aço,8,Galar,regional,stunfisk-galar
+Mienfoo,mienfoo,619,Lutador,,5,Unova,especie,mienfoo
+Mienshao,mienshao,620,Lutador,,5,Unova,especie,mienshao
+Druddigon,druddigon,621,Dragão,,5,Unova,especie,druddigon
+Golett,golett,622,Terrestre,Fantasma,5,Unova,especie,golett
+Golurk,golurk,623,Terrestre,Fantasma,5,Unova,especie,golurk
+Mega Golurk,golurk,623,Terrestre,Fantasma,5,Unova,mega,golurk-mega
+Pawniard,pawniard,624,Sombrio,Aço,5,Unova,especie,pawniard
+Bisharp,bisharp,625,Sombrio,Aço,5,Unova,especie,bisharp
+Bouffalant,bouffalant,626,Normal,,5,Unova,especie,bouffalant
+Rufflet,rufflet,627,Normal,Voador,5,Unova,especie,rufflet
+Braviary,braviary,628,Normal,Voador,5,Unova,especie,braviary
+Braviary-Hisui,braviary,628,Psíquico,Voador,8,Hisui,regional,braviary-hisui
+Vullaby,vullaby,629,Sombrio,Voador,5,Unova,especie,vullaby
+Mandibuzz,mandibuzz,630,Sombrio,Voador,5,Unova,especie,mandibuzz
+Heatmor,heatmor,631,Fogo,,5,Unova,especie,heatmor
+Durant,durant,632,Inseto,Aço,5,Unova,especie,durant
+Deino,deino,633,Sombrio,Dragão,5,Unova,especie,deino
+Zweilous,zweilous,634,Sombrio,Dragão,5,Unova,especie,zweilous
+Hydreigon,hydreigon,635,Sombrio,Dragão,5,Unova,especie,hydreigon
+Larvesta,larvesta,636,Inseto,Fogo,5,Unova,especie,larvesta
+Volcarona,volcarona,637,Inseto,Fogo,5,Unova,especie,volcarona
+Cobalion,cobalion,638,Aço,Lutador,5,Unova,especie,cobalion
+Terrakion,terrakion,639,Pedra,Lutador,5,Unova,especie,terrakion
+Virizion,virizion,640,Planta,Lutador,5,Unova,especie,virizion
+Tornadus,tornadus,641,Voador,,5,Unova,especie,tornadus
+Tornadus (Therian),tornadus,641,Voador,,5,Unova,forma,tornadus-therian
+Thundurus,thundurus,642,Elétrico,Voador,5,Unova,especie,thundurus
+Thundurus (Therian),thundurus,642,Elétrico,Voador,5,Unova,forma,thundurus-therian
+Reshiram,reshiram,643,Dragão,Fogo,5,Unova,especie,reshiram
+Zekrom,zekrom,644,Dragão,Elétrico,5,Unova,especie,zekrom
+Landorus,landorus,645,Terrestre,Voador,5,Unova,especie,landorus
+Landorus (Therian),landorus,645,Terrestre,Voador,5,Unova,forma,landorus-therian
+Kyurem,kyurem,646,Dragão,Gelo,5,Unova,especie,kyurem
+Kyurem (Black),kyurem,646,Dragão,Gelo,5,Unova,forma,kyurem-black
+Kyurem (White),kyurem,646,Dragão,Gelo,5,Unova,forma,kyurem-white
+Keldeo,keldeo,647,Água,Lutador,5,Unova,especie,keldeo
+Keldeo (Resolute),keldeo,647,Água,Lutador,5,Unova,forma,keldeo-resolute
+Meloetta,meloetta,648,Normal,Psíquico,5,Unova,especie,meloetta
+Meloetta (Pirouette),meloetta,648,Normal,Lutador,5,Unova,forma,meloetta-pirouette
+Genesect,genesect,649,Inseto,Aço,5,Unova,especie,genesect
+Chespin,chespin,650,Planta,,6,Kalos,especie,chespin
+Quilladin,quilladin,651,Planta,,6,Kalos,especie,quilladin
+Chesnaught,chesnaught,652,Planta,Lutador,6,Kalos,especie,chesnaught
+Mega Chesnaught,chesnaught,652,Planta,Lutador,6,Kalos,mega,chesnaught-mega
+Fennekin,fennekin,653,Fogo,,6,Kalos,especie,fennekin
+Braixen,braixen,654,Fogo,,6,Kalos,especie,braixen
+Delphox,delphox,655,Fogo,Psíquico,6,Kalos,especie,delphox
+Mega Delphox,delphox,655,Fogo,Psíquico,6,Kalos,mega,delphox-mega
+Froakie,froakie,656,Água,,6,Kalos,especie,froakie
+Frogadier,frogadier,657,Água,,6,Kalos,especie,frogadier
+Greninja,greninja,658,Água,Sombrio,6,Kalos,especie,greninja
+Greninja (Battle Bond),greninja,658,Água,Sombrio,6,Kalos,forma,greninja-battlebond
+Greninja (Ash),greninja,658,Água,Sombrio,6,Kalos,forma,greninja-ash
+Mega Greninja,greninja,658,Água,Sombrio,6,Kalos,mega,greninja-mega
+Bunnelby,bunnelby,659,Normal,,6,Kalos,especie,bunnelby
+Diggersby,diggersby,660,Normal,Terrestre,6,Kalos,especie,diggersby
+Fletchling,fletchling,661,Normal,Voador,6,Kalos,especie,fletchling
+Fletchinder,fletchinder,662,Fogo,Voador,6,Kalos,especie,fletchinder
+Talonflame,talonflame,663,Fogo,Voador,6,Kalos,especie,talonflame
+Scatterbug,scatterbug,664,Inseto,,6,Kalos,especie,scatterbug
+Spewpa,spewpa,665,Inseto,,6,Kalos,especie,spewpa
+Vivillon,vivillon,666,Inseto,Voador,6,Kalos,especie,vivillon
+Litleo,litleo,667,Fogo,Normal,6,Kalos,especie,litleo
+Pyroar,pyroar,668,Fogo,Normal,6,Kalos,especie,pyroar
+Mega Pyroar,pyroar,668,Fogo,Normal,6,Kalos,mega,pyroar-mega
+Flabébé,flabebe,669,Fada,,6,Kalos,especie,flabebe
+Floette,floette,670,Fada,,6,Kalos,especie,floette
+Floette (Eternal),floette,670,Fada,,6,Kalos,forma,floette-eternal
+Mega Floette,floette,670,Fada,,6,Kalos,mega,floette-mega
+Florges,florges,671,Fada,,6,Kalos,especie,florges
+Skiddo,skiddo,672,Planta,,6,Kalos,especie,skiddo
+Gogoat,gogoat,673,Planta,,6,Kalos,especie,gogoat
+Pancham,pancham,674,Lutador,,6,Kalos,especie,pancham
+Pangoro,pangoro,675,Lutador,Sombrio,6,Kalos,especie,pangoro
+Furfrou,furfrou,676,Normal,,6,Kalos,especie,furfrou
+Espurr,espurr,677,Psíquico,,6,Kalos,especie,espurr
+Meowstic,meowstic,678,Psíquico,,6,Kalos,especie,meowstic
+Meowstic (Female),meowstic,678,Psíquico,,6,Kalos,forma,meowstic-female
+Mega Meowstic Male,meowstic,678,Psíquico,,6,Kalos,mega,meowstic-malemega
+Mega Meowstic Female,meowstic,678,Psíquico,,6,Kalos,mega,meowstic-femalemega
+Honedge,honedge,679,Aço,Fantasma,6,Kalos,especie,honedge
+Doublade,doublade,680,Aço,Fantasma,6,Kalos,especie,doublade
+Aegislash,aegislash,681,Aço,Fantasma,6,Kalos,especie,aegislash
+Aegislash (Blade),aegislash,681,Aço,Fantasma,6,Kalos,forma,aegislash-blade
+Spritzee,spritzee,682,Fada,,6,Kalos,especie,spritzee
+Aromatisse,aromatisse,683,Fada,,6,Kalos,especie,aromatisse
+Swirlix,swirlix,684,Fada,,6,Kalos,especie,swirlix
+Slurpuff,slurpuff,685,Fada,,6,Kalos,especie,slurpuff
+Inkay,inkay,686,Sombrio,Psíquico,6,Kalos,especie,inkay
+Malamar,malamar,687,Sombrio,Psíquico,6,Kalos,especie,malamar
+Mega Malamar,malamar,687,Sombrio,Psíquico,6,Kalos,mega,malamar-mega
+Binacle,binacle,688,Pedra,Água,6,Kalos,especie,binacle
+Barbaracle,barbaracle,689,Pedra,Água,6,Kalos,especie,barbaracle
+Mega Barbaracle,barbaracle,689,Pedra,Lutador,6,Kalos,mega,barbaracle-mega
+Skrelp,skrelp,690,Veneno,Água,6,Kalos,especie,skrelp
+Dragalge,dragalge,691,Veneno,Dragão,6,Kalos,especie,dragalge
+Mega Dragalge,dragalge,691,Veneno,Dragão,6,Kalos,mega,dragalge-mega
+Clauncher,clauncher,692,Água,,6,Kalos,especie,clauncher
+Clawitzer,clawitzer,693,Água,,6,Kalos,especie,clawitzer
+Helioptile,helioptile,694,Elétrico,Normal,6,Kalos,especie,helioptile
+Heliolisk,heliolisk,695,Elétrico,Normal,6,Kalos,especie,heliolisk
+Tyrunt,tyrunt,696,Pedra,Dragão,6,Kalos,especie,tyrunt
+Tyrantrum,tyrantrum,697,Pedra,Dragão,6,Kalos,especie,tyrantrum
+Amaura,amaura,698,Pedra,Gelo,6,Kalos,especie,amaura
+Aurorus,aurorus,699,Pedra,Gelo,6,Kalos,especie,aurorus
+Sylveon,sylveon,700,Fada,,6,Kalos,especie,sylveon
+Hawlucha,hawlucha,701,Lutador,Voador,6,Kalos,especie,hawlucha
+Mega Hawlucha,hawlucha,701,Lutador,Voador,6,Kalos,mega,hawlucha-mega
+Dedenne,dedenne,702,Elétrico,Fada,6,Kalos,especie,dedenne
+Carbink,carbink,703,Pedra,Fada,6,Kalos,especie,carbink
+Goomy,goomy,704,Dragão,,6,Kalos,especie,goomy
+Sliggoo,sliggoo,705,Dragão,,6,Kalos,especie,sliggoo
+Sliggoo-Hisui,sliggoo,705,Aço,Dragão,8,Hisui,regional,sliggoo-hisui
+Goodra,goodra,706,Dragão,,6,Kalos,especie,goodra
+Goodra-Hisui,goodra,706,Aço,Dragão,8,Hisui,regional,goodra-hisui
+Klefki,klefki,707,Aço,Fada,6,Kalos,especie,klefki
+Phantump,phantump,708,Fantasma,Planta,6,Kalos,especie,phantump
+Trevenant,trevenant,709,Fantasma,Planta,6,Kalos,especie,trevenant
+Pumpkaboo,pumpkaboo,710,Fantasma,Planta,6,Kalos,especie,pumpkaboo
+Pumpkaboo (Small),pumpkaboo,710,Fantasma,Planta,6,Kalos,forma,pumpkaboo-small
+Pumpkaboo (Large),pumpkaboo,710,Fantasma,Planta,6,Kalos,forma,pumpkaboo-large
+Pumpkaboo (Super),pumpkaboo,710,Fantasma,Planta,6,Kalos,forma,pumpkaboo-super
+Gourgeist,gourgeist,711,Fantasma,Planta,6,Kalos,especie,gourgeist
+Gourgeist (Small),gourgeist,711,Fantasma,Planta,6,Kalos,forma,gourgeist-small
+Gourgeist (Large),gourgeist,711,Fantasma,Planta,6,Kalos,forma,gourgeist-large
+Gourgeist (Super),gourgeist,711,Fantasma,Planta,6,Kalos,forma,gourgeist-super
+Bergmite,bergmite,712,Gelo,,6,Kalos,especie,bergmite
+Avalugg,avalugg,713,Gelo,,6,Kalos,especie,avalugg
+Avalugg-Hisui,avalugg,713,Gelo,Pedra,8,Hisui,regional,avalugg-hisui
+Noibat,noibat,714,Voador,Dragão,6,Kalos,especie,noibat
+Noivern,noivern,715,Voador,Dragão,6,Kalos,especie,noivern
+Xerneas,xerneas,716,Fada,,6,Kalos,especie,xerneas
+Yveltal,yveltal,717,Sombrio,Voador,6,Kalos,especie,yveltal
+Zygarde,zygarde,718,Dragão,Terrestre,6,Kalos,especie,zygarde
+Zygarde (10 Power Construct),zygarde,718,Dragão,Terrestre,6,Kalos,forma,zygarde-10powerconstruct
+Zygarde (50 Power Construct),zygarde,718,Dragão,Terrestre,6,Kalos,forma,zygarde-50powerconstruct
+Zygarde (Complete),zygarde,718,Dragão,Terrestre,6,Kalos,forma,zygarde-complete
+Zygarde (10),zygarde,718,Dragão,Terrestre,6,Kalos,forma,zygarde-10
+Mega Zygarde,zygarde,718,Dragão,Terrestre,6,Kalos,mega,zygarde-mega
+Diancie,diancie,719,Pedra,Fada,6,Kalos,especie,diancie
+Mega Diancie,diancie,719,Pedra,Fada,6,Kalos,mega,diancie-mega
+Hoopa,hoopa,720,Psíquico,Fantasma,6,Kalos,especie,hoopa
+Hoopa (Unbound),hoopa,720,Psíquico,Sombrio,6,Kalos,forma,hoopa-unbound
+Volcanion,volcanion,721,Fogo,Água,6,Kalos,especie,volcanion
+Rowlet,rowlet,722,Planta,Voador,7,Alola,especie,rowlet
+Dartrix,dartrix,723,Planta,Voador,7,Alola,especie,dartrix
+Decidueye,decidueye,724,Planta,Fantasma,7,Alola,especie,decidueye
+Decidueye-Hisui,decidueye,724,Planta,Lutador,8,Hisui,regional,decidueye-hisui
+Litten,litten,725,Fogo,,7,Alola,especie,litten
+Torracat,torracat,726,Fogo,,7,Alola,especie,torracat
+Incineroar,incineroar,727,Fogo,Sombrio,7,Alola,especie,incineroar
+Popplio,popplio,728,Água,,7,Alola,especie,popplio
+Brionne,brionne,729,Água,,7,Alola,especie,brionne
+Primarina,primarina,730,Água,Fada,7,Alola,especie,primarina
+Pikipek,pikipek,731,Normal,Voador,7,Alola,especie,pikipek
+Trumbeak,trumbeak,732,Normal,Voador,7,Alola,especie,trumbeak
+Toucannon,toucannon,733,Normal,Voador,7,Alola,especie,toucannon
+Yungoos,yungoos,734,Normal,,7,Alola,especie,yungoos
+Gumshoos,gumshoos,735,Normal,,7,Alola,especie,gumshoos
+Grubbin,grubbin,736,Inseto,,7,Alola,especie,grubbin
+Charjabug,charjabug,737,Inseto,Elétrico,7,Alola,especie,charjabug
+Vikavolt,vikavolt,738,Inseto,Elétrico,7,Alola,especie,vikavolt
+Crabrawler,crabrawler,739,Lutador,,7,Alola,especie,crabrawler
+Crabominable,crabominable,740,Lutador,Gelo,7,Alola,especie,crabominable
+Mega Crabominable,crabominable,740,Lutador,Gelo,7,Alola,mega,crabominable-mega
+Oricorio,oricorio,741,Fogo,Voador,7,Alola,especie,oricorio
+Oricorio (Pom Pom),oricorio,741,Elétrico,Voador,7,Alola,forma,oricorio-pompom
+Oricorio (Pau),oricorio,741,Psíquico,Voador,7,Alola,forma,oricorio-pau
+Oricorio (Sensu),oricorio,741,Fantasma,Voador,7,Alola,forma,oricorio-sensu
+Cutiefly,cutiefly,742,Inseto,Fada,7,Alola,especie,cutiefly
+Ribombee,ribombee,743,Inseto,Fada,7,Alola,especie,ribombee
+Rockruff,rockruff,744,Pedra,,7,Alola,especie,rockruff
+Rockruff (Own Tempo),rockruff,744,Pedra,,7,Alola,forma,rockruff-owntempo
+Lycanroc,lycanroc,745,Pedra,,7,Alola,especie,lycanroc
+Lycanroc (Midnight),lycanroc,745,Pedra,,7,Alola,forma,lycanroc-midnight
+Lycanroc (Dusk),lycanroc,745,Pedra,,7,Alola,forma,lycanroc-dusk
+Wishiwashi,wishiwashi,746,Água,,7,Alola,especie,wishiwashi
+Wishiwashi (School),wishiwashi,746,Água,,7,Alola,forma,wishiwashi-school
+Mareanie,mareanie,747,Veneno,Água,7,Alola,especie,mareanie
+Toxapex,toxapex,748,Veneno,Água,7,Alola,especie,toxapex
+Mudbray,mudbray,749,Terrestre,,7,Alola,especie,mudbray
+Mudsdale,mudsdale,750,Terrestre,,7,Alola,especie,mudsdale
+Dewpider,dewpider,751,Água,Inseto,7,Alola,especie,dewpider
+Araquanid,araquanid,752,Água,Inseto,7,Alola,especie,araquanid
+Fomantis,fomantis,753,Planta,,7,Alola,especie,fomantis
+Lurantis,lurantis,754,Planta,,7,Alola,especie,lurantis
+Morelull,morelull,755,Planta,Fada,7,Alola,especie,morelull
+Shiinotic,shiinotic,756,Planta,Fada,7,Alola,especie,shiinotic
+Salandit,salandit,757,Veneno,Fogo,7,Alola,especie,salandit
+Salazzle,salazzle,758,Veneno,Fogo,7,Alola,especie,salazzle
+Stufful,stufful,759,Normal,Lutador,7,Alola,especie,stufful
+Bewear,bewear,760,Normal,Lutador,7,Alola,especie,bewear
+Bounsweet,bounsweet,761,Planta,,7,Alola,especie,bounsweet
+Steenee,steenee,762,Planta,,7,Alola,especie,steenee
+Tsareena,tsareena,763,Planta,,7,Alola,especie,tsareena
+Comfey,comfey,764,Fada,,7,Alola,especie,comfey
+Oranguru,oranguru,765,Normal,Psíquico,7,Alola,especie,oranguru
+Passimian,passimian,766,Lutador,,7,Alola,especie,passimian
+Wimpod,wimpod,767,Inseto,Água,7,Alola,especie,wimpod
+Golisopod,golisopod,768,Inseto,Água,7,Alola,especie,golisopod
+Mega Golisopod,golisopod,768,Inseto,Aço,7,Alola,mega,golisopod-mega
+Sandygast,sandygast,769,Fantasma,Terrestre,7,Alola,especie,sandygast
+Palossand,palossand,770,Fantasma,Terrestre,7,Alola,especie,palossand
+Pyukumuku,pyukumuku,771,Água,,7,Alola,especie,pyukumuku
+Type: Null,typenull,772,Normal,,7,Alola,especie,typenull
+Silvally,silvally,773,Normal,,7,Alola,especie,silvally
+Minior,minior,774,Pedra,Voador,7,Alola,especie,minior
+Minior (Orange Meteor),minior,774,Pedra,Voador,7,Alola,forma,minior-orangemeteor
+Minior (Yellow Meteor),minior,774,Pedra,Voador,7,Alola,forma,minior-yellowmeteor
+Minior (Green Meteor),minior,774,Pedra,Voador,7,Alola,forma,minior-greenmeteor
+Minior (Blue Meteor),minior,774,Pedra,Voador,7,Alola,forma,minior-bluemeteor
+Minior (Indigo Meteor),minior,774,Pedra,Voador,7,Alola,forma,minior-indigometeor
+Minior (Violet Meteor),minior,774,Pedra,Voador,7,Alola,forma,minior-violetmeteor
+Minior (Red),minior,774,Pedra,Voador,7,Alola,forma,minior-red
+Minior (Orange),minior,774,Pedra,Voador,7,Alola,forma,minior-orange
+Minior (Yellow),minior,774,Pedra,Voador,7,Alola,forma,minior-yellow
+Minior (Green),minior,774,Pedra,Voador,7,Alola,forma,minior-green
+Minior (Blue),minior,774,Pedra,Voador,7,Alola,forma,minior-blue
+Minior (Indigo),minior,774,Pedra,Voador,7,Alola,forma,minior-indigo
+Minior (Violet),minior,774,Pedra,Voador,7,Alola,forma,minior-violet
+Komala,komala,775,Normal,,7,Alola,especie,komala
+Turtonator,turtonator,776,Fogo,Dragão,7,Alola,especie,turtonator
+Togedemaru,togedemaru,777,Elétrico,Aço,7,Alola,especie,togedemaru
+Mimikyu,mimikyu,778,Fantasma,Fada,7,Alola,especie,mimikyu
+Mimikyu (Busted),mimikyu,778,Fantasma,Fada,7,Alola,forma,mimikyu-busted
+Bruxish,bruxish,779,Água,Psíquico,7,Alola,especie,bruxish
+Drampa,drampa,780,Normal,Dragão,7,Alola,especie,drampa
+Mega Drampa,drampa,780,Normal,Dragão,7,Alola,mega,drampa-mega
+Dhelmise,dhelmise,781,Fantasma,Planta,7,Alola,especie,dhelmise
+Jangmo-o,jangmoo,782,Dragão,,7,Alola,especie,jangmoo
+Hakamo-o,hakamoo,783,Dragão,Lutador,7,Alola,especie,hakamoo
+Kommo-o,kommoo,784,Dragão,Lutador,7,Alola,especie,kommoo
+Tapu Koko,tapukoko,785,Elétrico,Fada,7,Alola,especie,tapukoko
+Tapu Lele,tapulele,786,Psíquico,Fada,7,Alola,especie,tapulele
+Tapu Bulu,tapubulu,787,Planta,Fada,7,Alola,especie,tapubulu
+Tapu Fini,tapufini,788,Água,Fada,7,Alola,especie,tapufini
+Cosmog,cosmog,789,Psíquico,,7,Alola,especie,cosmog
+Cosmoem,cosmoem,790,Psíquico,,7,Alola,especie,cosmoem
+Solgaleo,solgaleo,791,Psíquico,Aço,7,Alola,especie,solgaleo
+Lunala,lunala,792,Psíquico,Fantasma,7,Alola,especie,lunala
+Nihilego,nihilego,793,Pedra,Veneno,7,Alola,especie,nihilego
+Buzzwole,buzzwole,794,Inseto,Lutador,7,Alola,especie,buzzwole
+Pheromosa,pheromosa,795,Inseto,Lutador,7,Alola,especie,pheromosa
+Xurkitree,xurkitree,796,Elétrico,,7,Alola,especie,xurkitree
+Celesteela,celesteela,797,Aço,Voador,7,Alola,especie,celesteela
+Kartana,kartana,798,Planta,Aço,7,Alola,especie,kartana
+Guzzlord,guzzlord,799,Sombrio,Dragão,7,Alola,especie,guzzlord
+Necrozma,necrozma,800,Psíquico,,7,Alola,especie,necrozma
+Necrozma (Dusk),necrozma,800,Psíquico,Aço,7,Alola,forma,necrozma-dusk
+Necrozma (Dawn),necrozma,800,Psíquico,Fantasma,7,Alola,forma,necrozma-dawn
+Necrozma (Ultra),necrozma,800,Psíquico,Dragão,7,Alola,forma,necrozma-ultra
+Magearna,magearna,801,Aço,Fada,7,Alola,especie,magearna
+Magearna (Original),magearna,801,Aço,Fada,7,Alola,forma,magearna-original
+Mega Magearna,magearna,801,Aço,Fada,7,Alola,mega,magearna-mega
+Mega Magearna Original,magearna,801,Aço,Fada,7,Alola,mega,magearna-originalmega
+Marshadow,marshadow,802,Lutador,Fantasma,7,Alola,especie,marshadow
+Poipole,poipole,803,Veneno,,7,Alola,especie,poipole
+Naganadel,naganadel,804,Veneno,Dragão,7,Alola,especie,naganadel
+Stakataka,stakataka,805,Pedra,Aço,7,Alola,especie,stakataka
+Blacephalon,blacephalon,806,Fogo,Fantasma,7,Alola,especie,blacephalon
+Zeraora,zeraora,807,Elétrico,,7,Alola,especie,zeraora
+Mega Zeraora,zeraora,807,Elétrico,,7,Alola,mega,zeraora-mega
+Meltan,meltan,808,Aço,,7,Alola,especie,meltan
+Melmetal,melmetal,809,Aço,,7,Alola,especie,melmetal
+Gigantamax Melmetal,melmetal,809,Aço,,7,Alola,gmax,melmetal-gmax
+Grookey,grookey,810,Planta,,8,Galar,especie,grookey
+Thwackey,thwackey,811,Planta,,8,Galar,especie,thwackey
+Rillaboom,rillaboom,812,Planta,,8,Galar,especie,rillaboom
+Gigantamax Rillaboom,rillaboom,812,Planta,,8,Galar,gmax,rillaboom-gmax
+Scorbunny,scorbunny,813,Fogo,,8,Galar,especie,scorbunny
+Raboot,raboot,814,Fogo,,8,Galar,especie,raboot
+Cinderace,cinderace,815,Fogo,,8,Galar,especie,cinderace
+Gigantamax Cinderace,cinderace,815,Fogo,,8,Galar,gmax,cinderace-gmax
+Sobble,sobble,816,Água,,8,Galar,especie,sobble
+Drizzile,drizzile,817,Água,,8,Galar,especie,drizzile
+Inteleon,inteleon,818,Água,,8,Galar,especie,inteleon
+Gigantamax Inteleon,inteleon,818,Água,,8,Galar,gmax,inteleon-gmax
+Skwovet,skwovet,819,Normal,,8,Galar,especie,skwovet
+Greedent,greedent,820,Normal,,8,Galar,especie,greedent
+Rookidee,rookidee,821,Voador,,8,Galar,especie,rookidee
+Corvisquire,corvisquire,822,Voador,,8,Galar,especie,corvisquire
+Corviknight,corviknight,823,Voador,Aço,8,Galar,especie,corviknight
+Gigantamax Corviknight,corviknight,823,Voador,Aço,8,Galar,gmax,corviknight-gmax
+Blipbug,blipbug,824,Inseto,,8,Galar,especie,blipbug
+Dottler,dottler,825,Inseto,Psíquico,8,Galar,especie,dottler
+Orbeetle,orbeetle,826,Inseto,Psíquico,8,Galar,especie,orbeetle
+Gigantamax Orbeetle,orbeetle,826,Inseto,Psíquico,8,Galar,gmax,orbeetle-gmax
+Nickit,nickit,827,Sombrio,,8,Galar,especie,nickit
+Thievul,thievul,828,Sombrio,,8,Galar,especie,thievul
+Gossifleur,gossifleur,829,Planta,,8,Galar,especie,gossifleur
+Eldegoss,eldegoss,830,Planta,,8,Galar,especie,eldegoss
+Wooloo,wooloo,831,Normal,,8,Galar,especie,wooloo
+Dubwool,dubwool,832,Normal,,8,Galar,especie,dubwool
+Chewtle,chewtle,833,Água,,8,Galar,especie,chewtle
+Drednaw,drednaw,834,Água,Pedra,8,Galar,especie,drednaw
+Gigantamax Drednaw,drednaw,834,Água,Pedra,8,Galar,gmax,drednaw-gmax
+Yamper,yamper,835,Elétrico,,8,Galar,especie,yamper
+Boltund,boltund,836,Elétrico,,8,Galar,especie,boltund
+Rolycoly,rolycoly,837,Pedra,,8,Galar,especie,rolycoly
+Carkol,carkol,838,Pedra,Fogo,8,Galar,especie,carkol
+Coalossal,coalossal,839,Pedra,Fogo,8,Galar,especie,coalossal
+Gigantamax Coalossal,coalossal,839,Pedra,Fogo,8,Galar,gmax,coalossal-gmax
+Applin,applin,840,Planta,Dragão,8,Galar,especie,applin
+Flapple,flapple,841,Planta,Dragão,8,Galar,especie,flapple
+Gigantamax Flapple,flapple,841,Planta,Dragão,8,Galar,gmax,flapple-gmax
+Appletun,appletun,842,Planta,Dragão,8,Galar,especie,appletun
+Gigantamax Appletun,appletun,842,Planta,Dragão,8,Galar,gmax,appletun-gmax
+Silicobra,silicobra,843,Terrestre,,8,Galar,especie,silicobra
+Sandaconda,sandaconda,844,Terrestre,,8,Galar,especie,sandaconda
+Gigantamax Sandaconda,sandaconda,844,Terrestre,,8,Galar,gmax,sandaconda-gmax
+Cramorant,cramorant,845,Voador,Água,8,Galar,especie,cramorant
+Cramorant (Gulping),cramorant,845,Voador,Água,8,Galar,forma,cramorant-gulping
+Cramorant (Gorging),cramorant,845,Voador,Água,8,Galar,forma,cramorant-gorging
+Arrokuda,arrokuda,846,Água,,8,Galar,especie,arrokuda
+Barraskewda,barraskewda,847,Água,,8,Galar,especie,barraskewda
+Toxel,toxel,848,Elétrico,Veneno,8,Galar,especie,toxel
+Toxtricity,toxtricity,849,Elétrico,Veneno,8,Galar,especie,toxtricity
+Toxtricity (Low Key),toxtricity,849,Elétrico,Veneno,8,Galar,forma,toxtricity-lowkey
+Gigantamax Toxtricity Amped,toxtricity,849,Elétrico,Veneno,8,Galar,gmax,toxtricity-ampedgmax
+Gigantamax Toxtricity Low Key,toxtricity,849,Elétrico,Veneno,8,Galar,gmax,toxtricity-lowkeygmax
+Sizzlipede,sizzlipede,850,Fogo,Inseto,8,Galar,especie,sizzlipede
+Centiskorch,centiskorch,851,Fogo,Inseto,8,Galar,especie,centiskorch
+Gigantamax Centiskorch,centiskorch,851,Fogo,Inseto,8,Galar,gmax,centiskorch-gmax
+Clobbopus,clobbopus,852,Lutador,,8,Galar,especie,clobbopus
+Grapploct,grapploct,853,Lutador,,8,Galar,especie,grapploct
+Sinistea,sinistea,854,Fantasma,,8,Galar,especie,sinistea
+Polteageist,polteageist,855,Fantasma,,8,Galar,especie,polteageist
+Hatenna,hatenna,856,Psíquico,,8,Galar,especie,hatenna
+Hattrem,hattrem,857,Psíquico,,8,Galar,especie,hattrem
+Hatterene,hatterene,858,Psíquico,Fada,8,Galar,especie,hatterene
+Gigantamax Hatterene,hatterene,858,Psíquico,Fada,8,Galar,gmax,hatterene-gmax
+Impidimp,impidimp,859,Sombrio,Fada,8,Galar,especie,impidimp
+Morgrem,morgrem,860,Sombrio,Fada,8,Galar,especie,morgrem
+Grimmsnarl,grimmsnarl,861,Sombrio,Fada,8,Galar,especie,grimmsnarl
+Gigantamax Grimmsnarl,grimmsnarl,861,Sombrio,Fada,8,Galar,gmax,grimmsnarl-gmax
+Obstagoon,obstagoon,862,Sombrio,Normal,8,Galar,especie,obstagoon
+Perrserker,perrserker,863,Aço,,8,Galar,especie,perrserker
+Cursola,cursola,864,Fantasma,,8,Galar,especie,cursola
+Sirfetch’d,sirfetchd,865,Lutador,,8,Galar,especie,sirfetchd
+Mr. Rime,mrrime,866,Gelo,Psíquico,8,Galar,especie,mrrime
+Runerigus,runerigus,867,Terrestre,Fantasma,8,Galar,especie,runerigus
+Milcery,milcery,868,Fada,,8,Galar,especie,milcery
+Alcremie,alcremie,869,Fada,,8,Galar,especie,alcremie
+Gigantamax Alcremie,alcremie,869,Fada,,8,Galar,gmax,alcremie-gmax
+Falinks,falinks,870,Lutador,,8,Galar,especie,falinks
+Mega Falinks,falinks,870,Lutador,,8,Galar,mega,falinks-mega
+Pincurchin,pincurchin,871,Elétrico,,8,Galar,especie,pincurchin
+Snom,snom,872,Gelo,Inseto,8,Galar,especie,snom
+Frosmoth,frosmoth,873,Gelo,Inseto,8,Galar,especie,frosmoth
+Stonjourner,stonjourner,874,Pedra,,8,Galar,especie,stonjourner
+Eiscue,eiscue,875,Gelo,,8,Galar,especie,eiscue
+Eiscue (Noice),eiscue,875,Gelo,,8,Galar,forma,eiscue-noice
+Indeedee,indeedee,876,Psíquico,Normal,8,Galar,especie,indeedee
+Indeedee (Female),indeedee,876,Psíquico,Normal,8,Galar,forma,indeedee-female
+Morpeko,morpeko,877,Elétrico,Sombrio,8,Galar,especie,morpeko
+Morpeko (Hangry),morpeko,877,Elétrico,Sombrio,8,Galar,forma,morpeko-hangry
+Cufant,cufant,878,Aço,,8,Galar,especie,cufant
+Copperajah,copperajah,879,Aço,,8,Galar,especie,copperajah
+Gigantamax Copperajah,copperajah,879,Aço,,8,Galar,gmax,copperajah-gmax
+Dracozolt,dracozolt,880,Elétrico,Dragão,8,Galar,especie,dracozolt
+Arctozolt,arctozolt,881,Elétrico,Gelo,8,Galar,especie,arctozolt
+Dracovish,dracovish,882,Água,Dragão,8,Galar,especie,dracovish
+Arctovish,arctovish,883,Água,Gelo,8,Galar,especie,arctovish
+Duraludon,duraludon,884,Aço,Dragão,8,Galar,especie,duraludon
+Gigantamax Duraludon,duraludon,884,Aço,Dragão,8,Galar,gmax,duraludon-gmax
+Dreepy,dreepy,885,Dragão,Fantasma,8,Galar,especie,dreepy
+Drakloak,drakloak,886,Dragão,Fantasma,8,Galar,especie,drakloak
+Dragapult,dragapult,887,Dragão,Fantasma,8,Galar,especie,dragapult
+Zacian,zacian,888,Fada,,8,Galar,especie,zacian
+Zacian (Crowned),zacian,888,Fada,Aço,8,Galar,forma,zacian-crowned
+Zamazenta,zamazenta,889,Lutador,,8,Galar,especie,zamazenta
+Zamazenta (Crowned),zamazenta,889,Lutador,Aço,8,Galar,forma,zamazenta-crowned
+Eternatus,eternatus,890,Veneno,Dragão,8,Galar,especie,eternatus
+Eternatus (Eternamax),eternatus,890,Veneno,Dragão,8,Galar,forma,eternatus-eternamax
+Kubfu,kubfu,891,Lutador,,8,Galar,especie,kubfu
+Urshifu,urshifu,892,Lutador,Sombrio,8,Galar,especie,urshifu
+Urshifu (Rapid Strike),urshifu,892,Lutador,Água,8,Galar,forma,urshifu-rapidstrike
+Gigantamax Urshifu Single Strike,urshifu,892,Lutador,Sombrio,8,Galar,gmax,urshifu-singlestrikegmax
+Gigantamax Urshifu Rapid Strike,urshifu,892,Lutador,Água,8,Galar,gmax,urshifu-rapidstrikegmax
+Zarude,zarude,893,Sombrio,Planta,8,Galar,especie,zarude
+Zarude (Dada),zarude,893,Sombrio,Planta,8,Galar,forma,zarude-dada
+Regieleki,regieleki,894,Elétrico,,8,Galar,especie,regieleki
+Regidrago,regidrago,895,Dragão,,8,Galar,especie,regidrago
+Glastrier,glastrier,896,Gelo,,8,Galar,especie,glastrier
+Spectrier,spectrier,897,Fantasma,,8,Galar,especie,spectrier
+Calyrex,calyrex,898,Psíquico,Planta,8,Galar,especie,calyrex
+Calyrex (Ice),calyrex,898,Psíquico,Gelo,8,Galar,forma,calyrex-ice
+Calyrex (Shadow),calyrex,898,Psíquico,Fantasma,8,Galar,forma,calyrex-shadow
+Wyrdeer,wyrdeer,899,Normal,Psíquico,8,Hisui,especie,wyrdeer
+Kleavor,kleavor,900,Inseto,Pedra,8,Hisui,especie,kleavor
+Ursaluna,ursaluna,901,Terrestre,Normal,8,Hisui,especie,ursaluna
+Ursaluna (Bloodmoon),ursaluna,901,Terrestre,Normal,8,Hisui,forma,ursaluna-bloodmoon
+Basculegion,basculegion,902,Água,Fantasma,8,Hisui,especie,basculegion
+Basculegion (Female),basculegion,902,Água,Fantasma,8,Hisui,forma,basculegion-female
+Sneasler,sneasler,903,Lutador,Veneno,8,Hisui,especie,sneasler
+Overqwil,overqwil,904,Sombrio,Veneno,8,Hisui,especie,overqwil
+Enamorus,enamorus,905,Fada,Voador,8,Hisui,especie,enamorus
+Enamorus (Therian),enamorus,905,Fada,Voador,8,Hisui,forma,enamorus-therian
+Sprigatito,sprigatito,906,Planta,,9,Paldea,especie,sprigatito
+Floragato,floragato,907,Planta,,9,Paldea,especie,floragato
+Meowscarada,meowscarada,908,Planta,Sombrio,9,Paldea,especie,meowscarada
+Fuecoco,fuecoco,909,Fogo,,9,Paldea,especie,fuecoco
+Crocalor,crocalor,910,Fogo,,9,Paldea,especie,crocalor
+Skeledirge,skeledirge,911,Fogo,Fantasma,9,Paldea,especie,skeledirge
+Quaxly,quaxly,912,Água,,9,Paldea,especie,quaxly
+Quaxwell,quaxwell,913,Água,,9,Paldea,especie,quaxwell
+Quaquaval,quaquaval,914,Água,Lutador,9,Paldea,especie,quaquaval
+Lechonk,lechonk,915,Normal,,9,Paldea,especie,lechonk
+Oinkologne,oinkologne,916,Normal,,9,Paldea,especie,oinkologne
+Oinkologne (Female),oinkologne,916,Normal,,9,Paldea,forma,oinkologne-female
+Tarountula,tarountula,917,Inseto,,9,Paldea,especie,tarountula
+Spidops,spidops,918,Inseto,,9,Paldea,especie,spidops
+Nymble,nymble,919,Inseto,,9,Paldea,especie,nymble
+Lokix,lokix,920,Inseto,Sombrio,9,Paldea,especie,lokix
+Pawmi,pawmi,921,Elétrico,,9,Paldea,especie,pawmi
+Pawmo,pawmo,922,Elétrico,Lutador,9,Paldea,especie,pawmo
+Pawmot,pawmot,923,Elétrico,Lutador,9,Paldea,especie,pawmot
+Tandemaus,tandemaus,924,Normal,,9,Paldea,especie,tandemaus
+Maushold,maushold,925,Normal,,9,Paldea,especie,maushold
+Maushold (Family Of Three),maushold,925,Normal,,9,Paldea,forma,maushold-familyofthree
+Fidough,fidough,926,Fada,,9,Paldea,especie,fidough
+Dachsbun,dachsbun,927,Fada,,9,Paldea,especie,dachsbun
+Smoliv,smoliv,928,Planta,Normal,9,Paldea,especie,smoliv
+Dolliv,dolliv,929,Planta,Normal,9,Paldea,especie,dolliv
+Arboliva,arboliva,930,Planta,Normal,9,Paldea,especie,arboliva
+Squawkabilly,squawkabilly,931,Normal,Voador,9,Paldea,especie,squawkabilly
+Squawkabilly (Blue Plumage),squawkabilly,931,Normal,Voador,9,Paldea,forma,squawkabilly-blueplumage
+Squawkabilly (Yellow Plumage),squawkabilly,931,Normal,Voador,9,Paldea,forma,squawkabilly-yellowplumage
+Squawkabilly (White Plumage),squawkabilly,931,Normal,Voador,9,Paldea,forma,squawkabilly-whiteplumage
+Nacli,nacli,932,Pedra,,9,Paldea,especie,nacli
+Naclstack,naclstack,933,Pedra,,9,Paldea,especie,naclstack
+Garganacl,garganacl,934,Pedra,,9,Paldea,especie,garganacl
+Charcadet,charcadet,935,Fogo,,9,Paldea,especie,charcadet
+Armarouge,armarouge,936,Fogo,Psíquico,9,Paldea,especie,armarouge
+Ceruledge,ceruledge,937,Fogo,Fantasma,9,Paldea,especie,ceruledge
+Tadbulb,tadbulb,938,Elétrico,,9,Paldea,especie,tadbulb
+Bellibolt,bellibolt,939,Elétrico,,9,Paldea,especie,bellibolt
+Wattrel,wattrel,940,Elétrico,Voador,9,Paldea,especie,wattrel
+Kilowattrel,kilowattrel,941,Elétrico,Voador,9,Paldea,especie,kilowattrel
+Maschiff,maschiff,942,Sombrio,,9,Paldea,especie,maschiff
+Mabosstiff,mabosstiff,943,Sombrio,,9,Paldea,especie,mabosstiff
+Shroodle,shroodle,944,Veneno,Normal,9,Paldea,especie,shroodle
+Grafaiai,grafaiai,945,Veneno,Normal,9,Paldea,especie,grafaiai
+Bramblin,bramblin,946,Planta,Fantasma,9,Paldea,especie,bramblin
+Brambleghast,brambleghast,947,Planta,Fantasma,9,Paldea,especie,brambleghast
+Toedscool,toedscool,948,Terrestre,Planta,9,Paldea,especie,toedscool
+Toedscruel,toedscruel,949,Terrestre,Planta,9,Paldea,especie,toedscruel
+Klawf,klawf,950,Pedra,,9,Paldea,especie,klawf
+Capsakid,capsakid,951,Planta,,9,Paldea,especie,capsakid
+Scovillain,scovillain,952,Planta,Fogo,9,Paldea,especie,scovillain
+Mega Scovillain,scovillain,952,Planta,Fogo,9,Paldea,mega,scovillain-mega
+Rellor,rellor,953,Inseto,,9,Paldea,especie,rellor
+Rabsca,rabsca,954,Inseto,Psíquico,9,Paldea,especie,rabsca
+Flittle,flittle,955,Psíquico,,9,Paldea,especie,flittle
+Espathra,espathra,956,Psíquico,,9,Paldea,especie,espathra
+Tinkatink,tinkatink,957,Fada,Aço,9,Paldea,especie,tinkatink
+Tinkatuff,tinkatuff,958,Fada,Aço,9,Paldea,especie,tinkatuff
+Tinkaton,tinkaton,959,Fada,Aço,9,Paldea,especie,tinkaton
+Wiglett,wiglett,960,Água,,9,Paldea,especie,wiglett
+Wugtrio,wugtrio,961,Água,,9,Paldea,especie,wugtrio
+Bombirdier,bombirdier,962,Voador,Sombrio,9,Paldea,especie,bombirdier
+Finizen,finizen,963,Água,,9,Paldea,especie,finizen
+Palafin,palafin,964,Água,,9,Paldea,especie,palafin
+Palafin (Hero),palafin,964,Água,,9,Paldea,forma,palafin-hero
+Varoom,varoom,965,Aço,Veneno,9,Paldea,especie,varoom
+Revavroom,revavroom,966,Aço,Veneno,9,Paldea,especie,revavroom
+Cyclizar,cyclizar,967,Dragão,Normal,9,Paldea,especie,cyclizar
+Orthworm,orthworm,968,Aço,,9,Paldea,especie,orthworm
+Glimmet,glimmet,969,Pedra,Veneno,9,Paldea,especie,glimmet
+Glimmora,glimmora,970,Pedra,Veneno,9,Paldea,especie,glimmora
+Mega Glimmora,glimmora,970,Pedra,Veneno,9,Paldea,mega,glimmora-mega
+Greavard,greavard,971,Fantasma,,9,Paldea,especie,greavard
+Houndstone,houndstone,972,Fantasma,,9,Paldea,especie,houndstone
+Flamigo,flamigo,973,Voador,Lutador,9,Paldea,especie,flamigo
+Cetoddle,cetoddle,974,Gelo,,9,Paldea,especie,cetoddle
+Cetitan,cetitan,975,Gelo,,9,Paldea,especie,cetitan
+Veluza,veluza,976,Água,Psíquico,9,Paldea,especie,veluza
+Dondozo,dondozo,977,Água,,9,Paldea,especie,dondozo
+Tatsugiri,tatsugiri,978,Dragão,Água,9,Paldea,especie,tatsugiri
+Tatsugiri (Droopy),tatsugiri,978,Dragão,Água,9,Paldea,forma,tatsugiri-droopy
+Tatsugiri (Stretchy),tatsugiri,978,Dragão,Água,9,Paldea,forma,tatsugiri-stretchy
+Mega Tatsugiri Curly,tatsugiri,978,Dragão,Água,9,Paldea,mega,tatsugiri-curlymega
+Mega Tatsugiri Droopy,tatsugiri,978,Dragão,Água,9,Paldea,mega,tatsugiri-droopymega
+Mega Tatsugiri Stretchy,tatsugiri,978,Dragão,Água,9,Paldea,mega,tatsugiri-stretchymega
+Annihilape,annihilape,979,Lutador,Fantasma,9,Paldea,especie,annihilape
+Clodsire,clodsire,980,Veneno,Terrestre,9,Paldea,especie,clodsire
+Farigiraf,farigiraf,981,Normal,Psíquico,9,Paldea,especie,farigiraf
+Dudunsparce,dudunsparce,982,Normal,,9,Paldea,especie,dudunsparce
+Dudunsparce (Three Segment),dudunsparce,982,Normal,,9,Paldea,forma,dudunsparce-threesegment
+Kingambit,kingambit,983,Sombrio,Aço,9,Paldea,especie,kingambit
+Great Tusk,greattusk,984,Terrestre,Lutador,9,Paldea,especie,greattusk
+Scream Tail,screamtail,985,Fada,Psíquico,9,Paldea,especie,screamtail
+Brute Bonnet,brutebonnet,986,Planta,Sombrio,9,Paldea,especie,brutebonnet
+Flutter Mane,fluttermane,987,Fantasma,Fada,9,Paldea,especie,fluttermane
+Slither Wing,slitherwing,988,Inseto,Lutador,9,Paldea,especie,slitherwing
+Sandy Shocks,sandyshocks,989,Elétrico,Terrestre,9,Paldea,especie,sandyshocks
+Iron Treads,irontreads,990,Terrestre,Aço,9,Paldea,especie,irontreads
+Iron Bundle,ironbundle,991,Gelo,Água,9,Paldea,especie,ironbundle
+Iron Hands,ironhands,992,Lutador,Elétrico,9,Paldea,especie,ironhands
+Iron Jugulis,ironjugulis,993,Sombrio,Voador,9,Paldea,especie,ironjugulis
+Iron Moth,ironmoth,994,Fogo,Veneno,9,Paldea,especie,ironmoth
+Iron Thorns,ironthorns,995,Pedra,Elétrico,9,Paldea,especie,ironthorns
+Frigibax,frigibax,996,Dragão,Gelo,9,Paldea,especie,frigibax
+Arctibax,arctibax,997,Dragão,Gelo,9,Paldea,especie,arctibax
+Baxcalibur,baxcalibur,998,Dragão,Gelo,9,Paldea,especie,baxcalibur
+Mega Baxcalibur,baxcalibur,998,Dragão,Gelo,9,Paldea,mega,baxcalibur-mega
+Gimmighoul,gimmighoul,999,Fantasma,,9,Paldea,especie,gimmighoul
+Gimmighoul (Roaming),gimmighoul,999,Fantasma,,9,Paldea,forma,gimmighoul-roaming
+Gholdengo,gholdengo,1000,Aço,Fantasma,9,Paldea,especie,gholdengo
+Wo-Chien,wochien,1001,Sombrio,Planta,9,Paldea,especie,wochien
+Chien-Pao,chienpao,1002,Sombrio,Gelo,9,Paldea,especie,chienpao
+Ting-Lu,tinglu,1003,Sombrio,Terrestre,9,Paldea,especie,tinglu
+Chi-Yu,chiyu,1004,Sombrio,Fogo,9,Paldea,especie,chiyu
+Roaring Moon,roaringmoon,1005,Dragão,Sombrio,9,Paldea,especie,roaringmoon
+Iron Valiant,ironvaliant,1006,Fada,Lutador,9,Paldea,especie,ironvaliant
+Koraidon,koraidon,1007,Lutador,Dragão,9,Paldea,especie,koraidon
+Koraidon (Limited Build),koraidon,1007,Lutador,Dragão,9,Paldea,forma,koraidon-limitedbuild
+Koraidon (Sprinting Build),koraidon,1007,Lutador,Dragão,9,Paldea,forma,koraidon-sprintingbuild
+Koraidon (Swimming Build),koraidon,1007,Lutador,Dragão,9,Paldea,forma,koraidon-swimmingbuild
+Koraidon (Gliding Build),koraidon,1007,Lutador,Dragão,9,Paldea,forma,koraidon-glidingbuild
+Miraidon,miraidon,1008,Elétrico,Dragão,9,Paldea,especie,miraidon
+Miraidon (Low Power Mode),miraidon,1008,Elétrico,Dragão,9,Paldea,forma,miraidon-lowpowermode
+Miraidon (Drive Mode),miraidon,1008,Elétrico,Dragão,9,Paldea,forma,miraidon-drivemode
+Miraidon (Aquatic Mode),miraidon,1008,Elétrico,Dragão,9,Paldea,forma,miraidon-aquaticmode
+Miraidon (Glide Mode),miraidon,1008,Elétrico,Dragão,9,Paldea,forma,miraidon-glidemode
+Walking Wake,walkingwake,1009,Água,Dragão,9,Paldea,especie,walkingwake
+Iron Leaves,ironleaves,1010,Planta,Psíquico,9,Paldea,especie,ironleaves
+Dipplin,dipplin,1011,Planta,Dragão,9,Paldea,especie,dipplin
+Poltchageist,poltchageist,1012,Planta,Fantasma,9,Paldea,especie,poltchageist
+Sinistcha,sinistcha,1013,Planta,Fantasma,9,Paldea,especie,sinistcha
+Okidogi,okidogi,1014,Veneno,Lutador,9,Paldea,especie,okidogi
+Munkidori,munkidori,1015,Veneno,Psíquico,9,Paldea,especie,munkidori
+Fezandipiti,fezandipiti,1016,Veneno,Fada,9,Paldea,especie,fezandipiti
+Ogerpon,ogerpon,1017,Planta,,9,Paldea,especie,ogerpon
+Ogerpon (Wellspring Mask),ogerpon,1017,Planta,Água,9,Paldea,forma,ogerpon-wellspringmask
+Ogerpon (Hearthflame Mask),ogerpon,1017,Planta,Fogo,9,Paldea,forma,ogerpon-hearthflamemask
+Ogerpon (Cornerstone Mask),ogerpon,1017,Planta,Pedra,9,Paldea,forma,ogerpon-cornerstonemask
+Archaludon,archaludon,1018,Aço,Dragão,9,Paldea,especie,archaludon
+Hydrapple,hydrapple,1019,Planta,Dragão,9,Paldea,especie,hydrapple
+Gouging Fire,gougingfire,1020,Fogo,Dragão,9,Paldea,especie,gougingfire
+Raging Bolt,ragingbolt,1021,Elétrico,Dragão,9,Paldea,especie,ragingbolt
+Iron Boulder,ironboulder,1022,Pedra,Psíquico,9,Paldea,especie,ironboulder
+Iron Crown,ironcrown,1023,Aço,Psíquico,9,Paldea,especie,ironcrown
+Terapagos,terapagos,1024,Normal,,9,Paldea,especie,terapagos
+Terapagos (Terastal),terapagos,1024,Normal,,9,Paldea,forma,terapagos-terastal
+Terapagos (Stellar),terapagos,1024,Normal,,9,Paldea,forma,terapagos-stellar
+Pecharunt,pecharunt,1025,Veneno,Fantasma,9,Paldea,especie,pecharunt

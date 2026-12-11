@@ -189,6 +189,38 @@ button:disabled {
     border: 1.5px solid rgba(255, 255, 255, 0.45);
 }
 
+/* Link para o PokéQuiz (e de volta à Pokédex), ao lado do selo */
+.topo-acoes {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.topo-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 0 16px;
+    border-radius: 999px;
+    background: #ffcb05;
+    border: 2px solid var(--linha);
+    box-shadow: 0 3px 0 rgba(0, 0, 0, 0.25);
+    color: var(--linha);
+    font-size: 0.9rem;
+    font-weight: 800;
+    text-decoration: none;
+    transition: transform 0.12s;
+}
+
+.topo-link:hover {
+    transform: translateY(-1px);
+}
+
+.topo-link:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 2px;
+}
+
 /* ---------- Pesquisa ---------- */
 .pesquisa-conteudo {
     position: relative;

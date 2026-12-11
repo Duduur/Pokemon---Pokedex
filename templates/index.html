@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pokédex</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='23') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='24') }}">
 </head>
 <body data-somente-leitura="{{ 'true' if somente_leitura else 'false' }}">
 
@@ -15,7 +15,10 @@
                 <span class="marca-icone" aria-hidden="true"></span>
                 <span class="titulo">Pokédex</span>
             </a>
-            <span class="topo-selo">Catálogo Nacional</span>
+            <div class="topo-acoes">
+                <a href="/quiz" class="topo-link">PokéQuiz</a>
+                <span class="topo-selo">Catálogo Nacional</span>
+            </div>
         </div>
 
         <div class="pesquisa-conteudo">

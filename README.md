@@ -22,6 +22,7 @@ O projeto nasceu como uma atividade acadêmica de Programação Orientada a Obje
 - Fraquezas, resistências e imunidades.
 - Atributos, habilidades e informações de golpes.
 - Paginação e carregamento otimizado.
+- PokéQuiz: nomear todos os Pokémon, por geração, por tipo, Mega Evoluções, Gigantamax e formas regionais.
 
 ## Tecnologias utilizadas
 
@@ -69,7 +70,7 @@ O projeto nasceu como uma atividade acadêmica de Programação Orientada a Obje
 ### Minigames
 
 - [ ] PokéDoku.
-- [ ] PokéQuiz — desafio de memória.
+- [x] PokéQuiz — desafio de memória (nomear todos os Pokémon).
 - [ ] Adivinhe o Pokémon pela silhueta.
 - [ ] Multiplayer.
 - [ ] Rankings e conquistas.

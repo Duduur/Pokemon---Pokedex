@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PokéQuiz · Pokédex</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='24') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='quiz.css', v='2') }}">
+</head>
+<body class="pagina-quiz">
+
+    <!-- Cabeçalho: mesmo da Pokédex -->
+    <header class="cabecalho">
+        <div class="cabecalho-barra">
+            <a href="/" class="marca">
+                <span class="marca-icone" aria-hidden="true"></span>
+                <span class="titulo">Pokédex</span>
+            </a>
+            <div class="topo-acoes">
+                <a href="/" class="topo-link">Voltar à Pokédex</a>
+                <span class="topo-selo">PokéQuiz</span>
+            </div>
+        </div>
+
+        <div class="pesquisa-conteudo">
+            <h1 class="pesquisa-titulo">Quantos Pokémon você <span>consegue nomear?</span></h1>
+            <p class="pesquisa-sub">Escolha um desafio e digite os nomes em inglês. Cada acerto revela o Pokémon.</p>
+
+            <div class="tipos-painel quiz-painel">
+                <div class="tipos-topo">
+                    <span class="tipos-titulo" id="modos-titulo">
+                        <span class="tipos-titulo-icone" aria-hidden="true"></span>
+                        Desafio
+                    </span>
+                </div>
+
+                <div class="quiz-escolha" role="group" aria-labelledby="modos-titulo">
+                    <button type="button" class="quiz-modo quiz-modo-destaque" data-modo="todos" aria-pressed="false">{{ modos["todos"] }}</button>
+
+                    <div class="quiz-geracoes">
+                        {% for geracao in geracoes %}
+                        <button type="button" class="quiz-modo quiz-geracao" data-modo="geracao" data-valor="{{ geracao.numero }}" aria-pressed="false">
+                            <span class="quiz-geracao-texto">
+                                <b>Gen {{ geracao.numero }}</b>
+                                <small>{{ geracao.regiao }}</small>
+                            </span>
+                            <img src="{{ geracao.icone }}" alt="" width="40" height="40" loading="lazy" onerror="this.remove()">
+                        </button>
+                        {% endfor %}
+                    </div>
+
+                    <button type="button" class="quiz-modo quiz-modo-destaque quiz-modo-tipo" data-modo="tipo" aria-pressed="false">{{ modos["tipo"] }}</button>
+                    <div id="quiz-opcoes" class="quiz-opcoes quiz-opcoes-tipos" role="group" aria-label="Tipo do desafio" hidden>
+                        {% for tipo in tipos %}
+                        <button type="button" class="quiz-opcao" data-valor="{{ tipo }}" aria-pressed="false">{{ tipo }}</button>
+                        {% endfor %}
+                    </div>
+
+                    <div class="quiz-especiais">
+                        <span class="quiz-especiais-titulo">Especiais</span>
+                        {% for modo in ["regional", "mega", "gmax", "completo"] %}
+                        <button type="button" class="quiz-modo" data-modo="{{ modo }}" aria-pressed="false">{{ modos[modo] }}</button>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="conteudo quiz-conteudo">
+        <!-- Barra do jogo: fica presa no topo ao rolar a página -->
+        <div class="quiz-barra">
+            <label for="quiz-resposta" class="visualmente-oculto">Nome do Pokémon</label>
+            <div class="quiz-campo">
+                <svg class="pesquisa-lupa" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                    <path d="M4 20l4-1 11-11-3-3L5 16z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+                </svg>
+                <input type="text" id="quiz-resposta" autocomplete="off" autocapitalize="off" spellcheck="false"
+                       placeholder="Nomeie um Pokémon..." disabled>
+            </div>
+            <div class="quiz-placar" aria-live="polite">
+                <span class="quiz-placar-item"><b id="quiz-acertos">0</b> / <span id="quiz-total">0</span></span>
+                <span class="quiz-placar-item quiz-tempo" title="Tempo">
+                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                        <circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2.4"/>
+                        <path d="M12 9v4l2.5 2M9.5 2.5h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+                    </svg>
+                    <span id="quiz-tempo">00:00</span>
+                </span>
+            </div>
+            <div class="quiz-botoes">
+                <button type="button" id="quiz-desistir" class="botao botao-vermelho" disabled>Desistir</button>
+                <button type="button" id="quiz-reiniciar" class="botao botao-cinza" aria-label="Reiniciar" title="Reiniciar">
+                    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                        <path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4v4.5H9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span class="quiz-botao-texto">Reiniciar</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="quiz-linha-status">
+            <p id="quiz-status" class="quiz-status" aria-live="polite">Carregando desafio...</p>
+            <label class="quiz-alternar">
+                <input type="checkbox" id="quiz-alternar" checked>
+                <span>Alternar formas</span>
+            </label>
+        </div>
+        <div id="quiz-progresso" class="quiz-progresso" aria-hidden="true"><span></span></div>
+
+        <div id="quiz-secoes" class="quiz-secoes"></div>
+    </main>
+
+    <footer class="rodape">
+        <div class="rodape-conteudo">
+            <a href="/" class="marca">
+                <span class="marca-icone" aria-hidden="true"></span>
+                <span class="titulo">Pokédex</span>
+            </a>
+            <p class="rodape-texto">Imagens: PokéAPI e Pokémon Showdown. Projeto feito com Flask.</p>
+            <button type="button" id="botao-topo" class="rodape-topo">
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                    <polyline points="6 15 12 9 18 15" fill="none" stroke="currentColor" stroke-width="3"/>
+                </svg>
+                Voltar ao topo
+            </button>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='quiz.js', v='2') }}"></script>
+</body>
+</html>

@@ -338,9 +338,12 @@ def sugestoes():
     except (requests.RequestException, KeyError, ValueError):
         return jsonify({"erro": "Não foi possível carregar a lista de Pokémon da PokéAPI."}), 503
 
+    icones = icones_por_nome()
     for sugestao in encontrados:
         sugestao["cadastrado"] = catalogo.buscar_por_numero(
             sugestao["numero_pokedex"], sugestao["nome"]) is not None
+        # Ícone pequeno do JSON da PokéAPI (lista do PokéQuiz); None quando não houver
+        sugestao["icone"] = icones.get((sugestao["numero_pokedex"], chave_de_nome(sugestao["nome"])))
     return jsonify(encontrados)
 
 
@@ -537,6 +540,39 @@ def carregar_quiz():
     return quiz
 
 
+def chave_de_nome(nome):
+    try:
+        return normalizar_nome(nome)
+    except ValueError:
+        return ""
+
+
+# Nomes oficiais (espécies e formas regionais) com o número nacional e o ícone, para o
+# "Ajudar a escrever". Vêm do quiz_pokemons.csv e ficam em memória enquanto o servidor roda.
+@lru_cache(maxsize=1)
+def nomes_oficiais():
+    return carregar_quiz().nomes_para_ajuda()
+
+
+def icones_por_nome():
+    try:
+        return {(item["numero_pokedex"], chave_de_nome(item["nome"])): item["icone"]
+                for item in nomes_oficiais() if item["icone"]}
+    except FileNotFoundError:
+        return {}
+
+
+# Lista completa de nomes: o navegador baixa uma vez e compara com Levenshtein.
+# Se está no catálogo é perguntado depois, só para o nome sugerido (o catálogo muda).
+@app.route("/api/nomes")
+def nomes():
+    try:
+        return jsonify(nomes_oficiais())
+    except FileNotFoundError:
+        return jsonify({"erro": "A lista de nomes ainda não foi gerada. "
+                                "Rode: python scripts/gerar_quiz.py"}), 503
+
+
 def pokemon_quiz_para_dict(pokemon):
     return {
         "nome": pokemon.nome,
@@ -549,6 +585,10 @@ def pokemon_quiz_para_dict(pokemon):
         "foto_estatica": pokemon.foto_estatica,
         "foto_shiny": pokemon.foto_shiny,
         "foto_shiny_estatica": pokemon.foto_shiny_estatica,
+        # Do JSON da PokéAPI: ícone pequeno, silhueta cinza (1ª geração) e região de origem da Mega
+        "icone": pokemon.icone,
+        "silhueta": pokemon.silhueta,
+        "origem": pokemon.origem,
     }
 
 

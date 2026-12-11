@@ -36,8 +36,20 @@ ICONES_GERACOES = {1: "Squirtle", 2: "Chikorita", 3: "Torchic", 4: "Piplup", 5: 
                    6: "Fennekin", 7: "Popplio", 8: "Grookey", 9: "Fuecoco"}
 
 # Mesmos sufixos que buscar_informacoes e validar_pokemon_api tratam como formas especiais
-SUFIXOS_MEGA = {"-mega-x": " X", "-mega-y": " Y", "-mega": ""}
+SUFIXOS_MEGA = {"-mega-x": " X", "-mega-y": " Y", "-mega-z": " Z", "-mega": ""}
 SUFIXO_GMAX = "-gmax"
+
+# Região de origem de cada Mega (etiqueta no card), pelo version_group da forma na PokéAPI
+# (pokemon-form/<nome>). A PokéAPI marca todas as Megas de Legends: Z-A como "mega-dimension",
+# então as da DLC Mega Dimension (Hyperspace) são separadas pela espécie, na lista abaixo.
+ORIGEM_MEGA = {"x-y": "Kalos", "omega-ruby-alpha-sapphire": "Hoenn", "mega-dimension": "Lumiose"}
+ESPECIES_MEGA_HYPERSPACE = {"raichu", "chimecho", "absol", "staraptor", "garchomp", "lucario",
+                            "heatran", "darkrai", "golurk", "meowstic", "crabominable", "golisopod",
+                            "magearna", "zeraora", "scovillain", "glimmora", "tatsugiri", "baxcalibur"}
+
+# Colunas do quiz_pokemons.csv. As três últimas vêm do JSON da PokéAPI e podem ficar vazias.
+COLUNAS_CSV = ["nome", "chave", "numero_pokedex", "tipo1", "tipo2", "geracao", "regiao",
+               "categoria", "sprite", "icone", "silhueta", "origem"]
 
 
 def somente_letras_e_numeros(texto):
@@ -65,7 +77,8 @@ def foto_showdown(sprite, animado=True, shiny=False):
 
 
 class PokemonQuiz:
-    def __init__(self, nome, chave, numero_pokedex, tipo1, tipo2, geracao, regiao, categoria, sprite):
+    def __init__(self, nome, chave, numero_pokedex, tipo1, tipo2, geracao, regiao, categoria, sprite,
+                 icone=None, silhueta=None, origem=None):
         # Mesmas validações da classe Jogo
         self._nome = Jogo._validar_string(nome, "nome")
         self._chave = Jogo._validar_string(chave, "chave")
@@ -78,6 +91,11 @@ class PokemonQuiz:
             raise ValueError(f"A categoria deve ser uma destas: {', '.join(CATEGORIAS)}.")
         self._categoria = categoria
         self._sprite = Jogo._validar_string(sprite, "sprite")
+        # URLs do JSON da PokéAPI (ícone pequeno e silhueta da 1ª geração) e a região
+        # de origem das Megas. Vazios quando a PokéAPI não tem o campo.
+        self._icone = icone or None
+        self._silhueta = silhueta or None
+        self._origem = origem or None
 
     # Propriedades de leitura
     @property
@@ -115,6 +133,18 @@ class PokemonQuiz:
     @property
     def sprite(self):
         return self._sprite
+
+    @property
+    def icone(self):
+        return self._icone
+
+    @property
+    def silhueta(self):
+        return self._silhueta
+
+    @property
+    def origem(self):
+        return self._origem
 
     @property
     def foto(self):
@@ -276,12 +306,12 @@ class Quiz:
     def exportar_csv(self, caminho):
         with open(caminho, "w", encoding="utf-8", newline="") as arquivo:
             escrever = csv.writer(arquivo)
-            escrever.writerow(["nome", "chave", "numero_pokedex", "tipo1", "tipo2",
-                               "geracao", "regiao", "categoria", "sprite"])
+            escrever.writerow(COLUNAS_CSV)
             for pokemon in self.pokemons:
                 escrever.writerow([pokemon.nome, pokemon.chave, pokemon.numero_pokedex,
                                    pokemon.tipo1, pokemon.tipo2, pokemon.geracao,
-                                   pokemon.regiao, pokemon.categoria, pokemon.sprite])
+                                   pokemon.regiao, pokemon.categoria, pokemon.sprite,
+                                   pokemon.icone, pokemon.silhueta, pokemon.origem])
 
     def importar_csv(self, caminho):
         with open(caminho, "r", encoding="utf-8", newline="") as arquivo:
@@ -289,7 +319,15 @@ class Quiz:
                 self.adicionar_pokemon(PokemonQuiz(
                     linha["nome"], linha["chave"], int(linha["numero_pokedex"]),
                     linha["tipo1"], linha["tipo2"] or None, int(linha["geracao"]),
-                    linha["regiao"], linha["categoria"], linha["sprite"]))
+                    linha["regiao"], linha["categoria"], linha["sprite"],
+                    # Colunas novas: um CSV antigo, sem elas, continua sendo lido
+                    linha.get("icone"), linha.get("silhueta"), linha.get("origem")))
+
+    # Nomes que existem de verdade (espécies e formas regionais), para o "Ajudar a escrever"
+    def nomes_para_ajuda(self):
+        return [{"nome": p.nome, "numero_pokedex": p.numero_pokedex, "icone": p.icone}
+                for p in sorted(self.pokemons, key=lambda p: p.numero_pokedex)
+                if p.categoria in ("especie", "regional")]
 
 
 # ---------- Geração da lista a partir da PokéAPI (scripts/gerar_quiz.py) ----------
@@ -301,11 +339,57 @@ def listar_especies_api():
     return [especie["name"] for especie in resposta.json()["results"]]
 
 
-def tipos_da_forma(nome_api):
+def caminho_json(dados, *chaves):
+    # dados["a"]["b"]["c"] sem quebrar quando um nível falta ou vem null
+    for chave in chaves:
+        if not isinstance(dados, dict):
+            return None
+        dados = dados.get(chave)
+    return dados
+
+
+def icone_do_json(dados):
+    """Ícone pequeno (PNG estático) do JSON da PokéAPI.
+
+    Os ícones só existem nas gerações 7 e 8. Na 8ª eles ficam por jogo
+    (versions.generation-viii.sword-shield.icons...); na 7ª, em versions.generation-vii.icons.
+    """
+    versoes = caminho_json(dados, "sprites", "versions")
+    for caminho in (("generation-viii", "sword-shield", "icons", "front_default"),
+                    ("generation-viii", "brilliant-diamond-shining-pearl", "icons", "front_default"),
+                    ("generation-vii", "icons", "front_default")):
+        url = caminho_json(versoes, *caminho)
+        if url:
+            return url
+    return None
+
+
+def silhueta_do_json(dados, numero_pokedex):
+    # Pokémon 1 a 151: o sprite cinza de Red/Blue, do próprio JSON. Os demais ficam sem.
+    if not 1 <= numero_pokedex <= 151:
+        return None
+    return caminho_json(dados, "sprites", "versions", "generation-i", "red-blue", "front_gray")
+
+
+def origem_da_mega(nome_api, especie_api):
+    forma = consultar_api("pokemon-form", nome_api)
+    grupo = caminho_json(forma, "version_group", "name")
+    if grupo == "mega-dimension" and especie_api in ESPECIES_MEGA_HYPERSPACE:
+        return "Hyperspace"
+    return ORIGEM_MEGA.get(grupo)
+
+
+def dados_da_forma(nome_api, numero_pokedex):
+    """Tipos, ícone e silhueta de uma forma: uma consulta a pokemon/<nome>."""
     dados = consultar_api("pokemon", nome_api)
     tipos = [TIPOS_API.get(tipo["type"]["name"], tipo["type"]["name"].title())
              for tipo in sorted(dados["types"], key=lambda tipo: tipo["slot"])]
-    return tipos[0], tipos[1] if len(tipos) > 1 else None
+    return (tipos[0], tipos[1] if len(tipos) > 1 else None,
+            icone_do_json(dados), silhueta_do_json(dados, numero_pokedex))
+
+
+def tipos_da_forma(nome_api):
+    return dados_da_forma(nome_api, 0)[:2]
 
 
 def nome_oficial_da_especie(especie):
@@ -408,16 +492,19 @@ def gerar_quiz(especies=None, mostrar_progresso=print):
 
         padrao = next((v["pokemon"]["name"] for v in especie["varieties"] if v["is_default"]),
                       especie["name"])
-        tipo1, tipo2 = tipos_da_forma(padrao)
+        tipo1, tipo2, icone, silhueta = dados_da_forma(padrao, especie["id"])
         # Sprite da espécie pela regra de buscar_foto (normalizar_nome do nome oficial)
         quiz.adicionar_pokemon(PokemonQuiz(nome_oficial, chave, especie["id"], tipo1, tipo2,
-                                           geracao, regiao, "especie", normalizar_nome(nome_oficial)))
+                                           geracao, regiao, "especie", normalizar_nome(nome_oficial),
+                                           icone, silhueta))
 
         for forma, nome, categoria, geracao_forma, regiao_forma, sprite in formas_da_especie(
                 especie, nome_oficial, geracao, regiao):
-            tipo1, tipo2 = tipos_da_forma(forma)
+            tipo1, tipo2, icone, silhueta = dados_da_forma(forma, especie["id"])
+            origem = origem_da_mega(forma, especie["name"]) if categoria == "mega" else None
             quiz.adicionar_pokemon(PokemonQuiz(nome, chave, especie["id"], tipo1, tipo2,
-                                               geracao_forma, regiao_forma, categoria, sprite))
+                                               geracao_forma, regiao_forma, categoria, sprite,
+                                               icone, silhueta, origem))
 
         if mostrar_progresso and (posicao % 50 == 0 or posicao == len(especies)):
             mostrar_progresso(f"{posicao}/{len(especies)} espécies consultadas...")

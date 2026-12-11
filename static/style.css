@@ -4467,3 +4467,19 @@ body.sem-rolagem {
         white-space: nowrap;
     }
 }
+
+/* Ícones pequenos da PokéAPI (versions.generation-viii/vii icons, PNG estático 68x68):
+   nas sugestões do cadastro e na dica do "Ajudar a escrever" */
+.opcao-icone,
+.dica-escrita-icone {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+    image-rendering: pixelated;
+}
+
+.dica-escrita-icone {
+    margin: -6px 6px -6px -4px;
+    vertical-align: middle;
+}

@@ -657,6 +657,7 @@ function mostrarSugestoes(lista) {
     listaSugestoes.innerHTML = `<li class="dropdown-titulo" role="presentation">${titulo}</li>` +
         lista.map((s, i) => `
             <li role="option" id="sugestao-${i}" aria-selected="false" data-indice="${i}">
+                ${s.icone ? `<img class="opcao-icone" src="${escapar(s.icone)}" alt="" width="40" height="40" loading="lazy" onerror="this.remove()">` : ""}
                 <span class="opcao-textos">
                     <span class="opcao-nome">${escapar(s.nome)}</span>
                     <small>${formatarNumero(s.numero_pokedex)}${/-(alola|galar|hisui|paldea)$/i.test(s.nome) ? " · forma regional" : ""}</small>
@@ -1163,15 +1164,44 @@ function alternarShinyTodos() {
 botaoShinyTodos.addEventListener("click", alternarShinyTodos);
 
 // ---------- "Ajudar a escrever" (busca) ----------
-// Os candidatos vêm da mesma lista do autocomplete do cadastro (sugerir_pokemon, via
-// /api/sugestoes): nomes que contêm o que foi digitado ou, num erro de digitação, os
-// mais parecidos. Entre eles, vence o de menor distância de Levenshtein.
+// Compara o texto com TODOS os nomes oficiais (espécies e formas regionais), que vêm de
+// /api/nomes e são baixados uma única vez. Vence o de menor distância de Levenshtein.
 const botaoAjudarEscrever = document.getElementById("botao-ajudar-escrever");
 const dicaEscrita = document.getElementById("dica-escrita");
 const dicaEscritaTexto = document.getElementById("dica-escrita-texto");
 const dicaEscritaUsar = document.getElementById("dica-escrita-usar");
 let nomeSugerido = "";
 let consultaEscrita = 0;
+let promessaNomes = null;
+
+// Lista completa, baixada na primeira ajuda e guardada; se falhar, a próxima ajuda tenta de novo
+function carregarNomesOficiais() {
+    if (!promessaNomes) {
+        promessaNomes = fetch("/api/nomes")
+            .then((resposta) => {
+                if (!resposta.ok) throw new Error();
+                return resposta.json();
+            })
+            .then((lista) => lista.map((item) => ({ ...item, chave: chaveNome(item.nome) })))
+            .catch((erro) => {
+                promessaNomes = null;
+                throw erro;
+            });
+    }
+    return promessaNomes;
+}
+
+// true / false; null quando não deu para conferir (a dica sai sem o aviso)
+async function estaNoCatalogo(candidato) {
+    try {
+        const resposta = await fetch(`/api/pokemons/${candidato.numero_pokedex}?` +
+                                     new URLSearchParams({ nome: candidato.nome }));
+        if (resposta.status === 404) return false;
+        return resposta.ok ? true : null;
+    } catch {
+        return null;
+    }
+}
 
 // Número mínimo de inserções, remoções e trocas de letra para transformar a em b
 function distanciaLevenshtein(a, b) {
@@ -1190,15 +1220,15 @@ function distanciaLevenshtein(a, b) {
     return anterior[b.length];
 }
 
-// Nome mais próximo; no empate, o que já está no catálogo e depois a ordem da lista
+// Nome mais próximo; no empate, vale a ordem da lista (número da Pokédex)
 function nomeMaisProximo(texto, candidatos) {
     const alvo = chaveNome(texto);
     let melhor = null;
     for (const candidato of candidatos) {
-        const distancia = distanciaLevenshtein(alvo, chaveNome(candidato.nome));
-        if (!melhor || distancia < melhor.distancia
-            || (distancia === melhor.distancia && candidato.cadastrado && !melhor.candidato.cadastrado)) {
+        const distancia = distanciaLevenshtein(alvo, candidato.chave ?? chaveNome(candidato.nome));
+        if (!melhor || distancia < melhor.distancia) {
             melhor = { candidato, distancia };
+            if (distancia === 0) break;
         }
     }
     return melhor;
@@ -1238,14 +1268,7 @@ async function ajudarAEscrever() {
     mostrarDicaEscrita("Procurando o nome mais parecido...");
     botaoAjudarEscrever.disabled = true;
     try {
-        const chave = texto.toLowerCase();
-        let candidatos = cacheSugestoes.get(chave);
-        if (!candidatos) {
-            const resposta = await fetch("/api/sugestoes?" + new URLSearchParams({ nome: texto }));
-            if (!resposta.ok) throw new Error();
-            candidatos = await resposta.json();
-            cacheSugestoes.set(chave, candidatos);
-        }
+        const candidatos = await carregarNomesOficiais();
         if (id !== consultaEscrita) return;
 
         const melhor = nomeMaisProximo(texto, candidatos);
@@ -1254,12 +1277,17 @@ async function ajudarAEscrever() {
             return;
         }
         const nome = melhor.candidato.nome;
-        const fora = melhor.candidato.cadastrado ? "" : " <small>(ainda não está no catálogo)</small>";
+        const cadastrado = await estaNoCatalogo(melhor.candidato);
+        if (id !== consultaEscrita) return;
+        const fora = cadastrado === false ? " <small>(ainda não está no catálogo)</small>" : "";
+        const icone = melhor.candidato.icone
+            ? `<img class="dica-escrita-icone" src="${escapar(melhor.candidato.icone)}" alt="" width="40" height="40" onerror="this.remove()">`
+            : "";
         // Distância 0 compara sem acentos, espaços e hífens: "meowth galar" = "Meowth-Galar"
         const mensagem = melhor.distancia > 0 ? `Você quis dizer <b>${escapar(nome)}</b>?`
             : texto === nome ? `<b>${escapar(nome)}</b> já está escrito certo.`
             : `O nome oficial é <b>${escapar(nome)}</b>.`;
-        mostrarDicaEscrita(mensagem + fora, nome);
+        mostrarDicaEscrita(icone + mensagem + fora, nome);
         dicaEscritaUsar.focus();
     } catch {
         if (id === consultaEscrita) {

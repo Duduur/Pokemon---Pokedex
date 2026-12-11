@@ -108,15 +108,6 @@
                     Shiny: todos
                     <span class="botao-alternar-estado" aria-hidden="true">OFF</span>
                 </button>
-                <button type="button" id="botao-silhueta" class="botao-favoritos botao-alternar botao-silhueta" aria-pressed="false"
-                        aria-controls="barra-silhueta" title="Esconder os cards e adivinhar pelas silhuetas">
-                    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-                        <circle cx="12" cy="7.5" r="4" fill="currentColor"/>
-                        <path d="M4 21c0-4.6 3.6-8 8-8s8 3.4 8 8z" fill="currentColor"/>
-                    </svg>
-                    Modo silhueta
-                    <span class="botao-alternar-estado" aria-hidden="true">OFF</span>
-                </button>
                 <div class="dropdown dropdown-compacto" data-rotulo="Ordenar" data-icone="funil">
                     <select id="ordem" class="dropdown-nativo" tabindex="-1" aria-hidden="true">
                         <option value="numero-asc" data-detalhe="Nº 0001 → 1025">Menor número primeiro</option>
@@ -126,15 +117,6 @@
                     </select>
                 </div>
             </div>
-        </div>
-
-        <!-- Modo silhueta: aparece só com o modo ligado -->
-        <div id="barra-silhueta" class="barra-silhueta" hidden>
-            <p class="barra-silhueta-dica">
-                Pressione <kbd>,</kbd> para revelar a silhueta de um card ao acaso.
-                <span id="silhuetas-progresso" class="silhuetas-progresso" aria-live="polite"></span>
-            </p>
-            <button type="button" id="botao-mostrar-silhuetas" class="botao-mostrar-silhuetas">Mostrar todas as silhuetas</button>
         </div>
 
         <div class="contador-linha">

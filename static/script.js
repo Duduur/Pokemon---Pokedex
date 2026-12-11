@@ -1033,8 +1033,6 @@ function criarCard(pokemon, indice) {
     item.innerHTML = `
         <div class="card-imagem">
             <img class="card-sprite" src="${escapar(shinyCard ? pokemon.foto_shiny : pokemon.foto)}" alt="${escapar(pokemon.nome)}" loading="lazy" decoding="async">
-            <span class="card-interrogacao" aria-hidden="true">?</span>
-            <img class="card-sombra" alt="" decoding="async">
             <button type="button" class="card-favorito ${pokemon.favorito ? "ativo" : ""}"
                     title="${pokemon.favorito ? "Desfavoritar" : "Favoritar"}">
                 <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
@@ -1088,7 +1086,7 @@ function criarCard(pokemon, indice) {
     });
 
     // Alterna entre o sprite normal e o shiny sem alterar o cadastro.
-    // animar = false troca na hora (cards fora da tela ou ocultos no modo silhueta).
+    // animar = false troca na hora (cards fora da tela: podem ser centenas).
     const botaoShinyCard = item.querySelector(".card-shiny");
     const caixaImagem = item.querySelector(".card-imagem");
     function definirShiny(ativar, animar = true) {
@@ -1114,39 +1112,13 @@ function criarCard(pokemon, indice) {
         animarShiny(caixaImagem, imagemCard, ativar, carregarImagem([animado, estatico]), trocar);
     }
     botaoShinyCard.addEventListener("click", () => definirShiny(!shinyCard));
+    controlesCard.set(item, { definirShiny });
 
-    // Modo silhueta: "?" enquanto oculto; depois, a sombra do PNG estático (filter: brightness(0) no CSS)
-    const sombra = item.querySelector(".card-sombra");
-    sombra.addEventListener("error", () => {
-        // Sem PNG estático: tenta o GIF (também escurecido); sem nenhum, volta ao "?"
-        if (pokemon.foto && sombra.getAttribute("src") !== pokemon.foto) sombra.src = pokemon.foto;
-        else item.classList.add("sem-sombra");
-    });
-    function aplicarSilhueta() {
-        const revelada = silhuetasReveladas.has(chave);
-        const oculto = modoSilhueta && !revelada;
-        const silhueta = modoSilhueta && revelada;
-        item.classList.toggle("card-oculto", oculto);
-        item.classList.toggle("card-silhueta", silhueta);
-        if (silhueta && !sombra.getAttribute("src")) {
-            sombra.src = pokemon.foto_estatica || pokemon.foto;
-        }
-        if (!modoSilhueta) item.classList.remove("sem-sombra");
-        // Nome, número e tipo não aparecem (nem para leitores de tela) enquanto o modo estiver ligado
-        item.setAttribute("aria-label", oculto ? "Pokémon oculto"
-            : silhueta ? "Silhueta de um Pokémon oculto"
-            : `Ver detalhes de ${pokemon.nome}`);
-    }
-    aplicarSilhueta();
-    controlesCard.set(item, { definirShiny, aplicarSilhueta, chave });
-
-    // Clique no card (fora dos botões) abre os detalhes; no modo silhueta, não (revelaria o nome)
+    // Clique no card (fora dos botões) abre os detalhes
     item.addEventListener("click", (evento) => {
-        if (modoSilhueta) return;
         if (!evento.target.closest("button")) abrirDetalhes(pokemon, item);
     });
     item.addEventListener("keydown", (evento) => {
-        if (modoSilhueta) return;
         if (evento.target === item && (evento.key === "Enter" || evento.key === " ")) {
             evento.preventDefault();
             abrirDetalhes(pokemon, item);
@@ -1156,18 +1128,11 @@ function criarCard(pokemon, indice) {
     return item;
 }
 
-// ---------- "Shiny: todos" e modo silhueta (só visual, nada vai para o CSV ou o banco) ----------
-const controlesCard = new WeakMap(); // card -> { definirShiny, aplicarSilhueta, chave }
+// ---------- "Shiny: todos" (só visual, nada vai para o CSV ou o banco) ----------
+// O modo silhueta e a tecla "," ficam no PokéQuiz (quiz.js).
+const controlesCard = new WeakMap(); // card -> { definirShiny }
 const botaoShinyTodos = document.getElementById("botao-shiny-todos");
-const botaoSilhueta = document.getElementById("botao-silhueta");
-const barraSilhueta = document.getElementById("barra-silhueta");
-const botaoMostrarSilhuetas = document.getElementById("botao-mostrar-silhuetas");
-const silhuetasProgresso = document.getElementById("silhuetas-progresso");
 let shinyTodos = false;
-let modoSilhueta = false;
-// Cards já revelados (número + nome). Valem até desligar o modo ou recarregar a página,
-// inclusive se o card sair e voltar à grade com outro filtro.
-const silhuetasReveladas = new Set();
 
 function marcarAlternador(botao, ligado) {
     botao.setAttribute("aria-pressed", String(ligado));
@@ -1191,79 +1156,11 @@ function alternarShinyTodos() {
     for (const item of lista.children) {
         const controle = controlesCard.get(item);
         if (!controle) continue;
-        const animar = cardNaTela(item) && !item.classList.contains("card-oculto")
-            && !item.classList.contains("card-silhueta");
-        controle.definirShiny(shinyTodos, animar);
+        controle.definirShiny(shinyTodos, cardNaTela(item));
     }
 }
-
-function atualizarBarraSilhueta() {
-    barraSilhueta.hidden = !modoSilhueta;
-    if (!modoSilhueta) return;
-    const cards = lista.children.length;
-    const ocultos = lista.querySelectorAll(".card.card-oculto").length;
-    silhuetasProgresso.textContent = cards ? `${cards - ocultos} de ${cards} reveladas.` : "";
-    botaoMostrarSilhuetas.disabled = ocultos === 0;
-}
-
-function alternarModoSilhueta() {
-    modoSilhueta = !modoSilhueta;
-    marcarAlternador(botaoSilhueta, modoSilhueta);
-    // Ao desligar, as silhuetas reveladas também somem: religar começa tudo oculto de novo
-    if (!modoSilhueta) silhuetasReveladas.clear();
-    for (const item of lista.children) controlesCard.get(item)?.aplicarSilhueta();
-    atualizarBarraSilhueta();
-}
-
-function revelarSilhueta(item) {
-    const controle = controlesCard.get(item);
-    if (!controle) return;
-    silhuetasReveladas.add(controle.chave);
-    controle.aplicarSilhueta();
-}
-
-function revelarSilhuetaAleatoria() {
-    const ocultos = [...lista.querySelectorAll(".card.card-oculto")];
-    if (!ocultos.length) {
-        mostrarAviso(lista.children.length
-            ? "Todas as silhuetas desta grade já foram reveladas."
-            : "Nenhum card na grade para revelar.");
-        return;
-    }
-    const item = ocultos[Math.floor(Math.random() * ocultos.length)];
-    revelarSilhueta(item);
-    // Destaca o card na posição dele; rola só se estiver fora da tela
-    item.classList.remove("silhueta-surgindo");
-    void item.offsetWidth;
-    item.classList.add("silhueta-surgindo");
-    const reduzir = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    item.scrollIntoView({ block: "nearest", behavior: reduzir ? "auto" : "smooth" });
-    atualizarBarraSilhueta();
-}
-
-function mostrarTodasSilhuetas() {
-    for (const item of lista.querySelectorAll(".card.card-oculto")) revelarSilhueta(item);
-    atualizarBarraSilhueta();
-}
-
-// Tecla "," revela uma silhueta, só fora de campos de texto e com os modais fechados
-function focoEmCampo(alvo) {
-    return alvo instanceof Element
-        && Boolean(alvo.closest("input, textarea, select, [contenteditable]:not([contenteditable='false'])"));
-}
-
-document.addEventListener("keydown", (evento) => {
-    if (evento.key !== "," || !modoSilhueta) return;
-    if (evento.ctrlKey || evento.metaKey || evento.altKey || evento.repeat) return;
-    if (focoEmCampo(evento.target) || focoEmCampo(document.activeElement)) return;
-    if (!modal.hidden || !modalDetalhes.hidden) return;
-    evento.preventDefault();
-    revelarSilhuetaAleatoria();
-});
 
 botaoShinyTodos.addEventListener("click", alternarShinyTodos);
-botaoSilhueta.addEventListener("click", alternarModoSilhueta);
-botaoMostrarSilhuetas.addEventListener("click", mostrarTodasSilhuetas);
 
 // ---------- "Ajudar a escrever" (busca) ----------
 // Os candidatos vêm da mesma lista do autocomplete do cadastro (sugerir_pokemon, via
@@ -1426,7 +1323,6 @@ function atualizarContador() {
         contador.textContent += ` · exibindo ${exibidos}`;
     }
     botaoCarregarMais.hidden = !temMais;
-    atualizarBarraSilhueta(); // cards novos começam ocultos no modo silhueta
 }
 
 function cardDe(pokemon) {

@@ -94,9 +94,49 @@ def chave_resposta(nome):
         return ""
 
 
-def foto_showdown(sprite, animado=True, shiny=False):
-    # Mesmas pastas de buscar_foto (jogo.py); aqui o nome do sprite já vem pronto
-    pasta, extensao = ("gen5ani", "gif") if animado else ("gen5", "png")
+# Formas em que o nome montado a partir da PokéAPI não é o do Showdown (todas testadas: as
+# URLs gen5 respondem 200). Formas iguais na aparência usam o sprite da forma base.
+SPRITES_SHOWDOWN = {
+    "greninja-battlebond": "greninja-bond",
+    "meowstic-female": "meowstic-f", "meowstic-femalemega": "meowstic-fmega",
+    "zygarde-10powerconstruct": "zygarde-10", "zygarde-50powerconstruct": "zygarde",
+    "rockruff-owntempo": "rockruff",
+    **{f"minior-{cor}meteor": "minior-meteor"
+       for cor in ("orange", "yellow", "green", "blue", "indigo", "violet")},
+    "minior-red": "minior",
+    "necrozma-dusk": "necrozma-duskmane", "necrozma-dawn": "necrozma-dawnwings",
+    "toxtricity-ampedgmax": "toxtricity-gmax", "toxtricity-lowkeygmax": "toxtricity-gmax",
+    "indeedee-female": "indeedee-f", "urshifu-singlestrikegmax": "urshifu-gmax",
+    "basculegion-female": "basculegion-f", "oinkologne-female": "oinkologne-f",
+    "maushold-familyofthree": "maushold",
+    "squawkabilly-blueplumage": "squawkabilly-blue", "squawkabilly-yellowplumage": "squawkabilly-yellow",
+    "squawkabilly-whiteplumage": "squawkabilly-white",
+    **{f"koraidon-{forma}build": "koraidon" for forma in ("limited", "sprinting", "swimming", "gliding")},
+    **{f"miraidon-{forma}mode": "miraidon" for forma in ("lowpower", "drive", "aquatic", "glide")},
+    "ogerpon-wellspringmask": "ogerpon-wellspring", "ogerpon-hearthflamemask": "ogerpon-hearthflame",
+    "ogerpon-cornerstonemask": "ogerpon-cornerstone",
+}
+
+# Megas de Legends: Z-A que o Showdown ainda não tem: sprite 96x96 da PokéAPI (id do pokemon/<nome>)
+IDS_POKEAPI = {"darkrai-mega": 10312, "zygarde-mega": 10301, "magearna-mega": 10317,
+               "magearna-originalmega": 10318, "zeraora-mega": 10319, "meowstic-malemega": 10314}
+
+
+def foto_pokeapi(sprite, shiny=False):
+    numero = IDS_POKEAPI.get(sprite)
+    if numero is None:
+        return None
+    pasta = "shiny/" if shiny else ""
+    return f"https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/{pasta}{numero}.png"
+
+
+def foto_showdown(sprite, animado=True, shiny=False, pasta=None):
+    # Mesmas pastas de buscar_foto (jogo.py); aqui o nome do sprite já vem pronto.
+    # pasta="ani": GIFs animados dos jogos 3D (cobrem as gerações e Megas que o gen5ani não tem)
+    if pasta:
+        extensao = "gif"
+    else:
+        pasta, extensao = ("gen5ani", "gif") if animado else ("gen5", "png")
     if shiny:
         pasta += "-shiny"
     return f"https://play.pokemonshowdown.com/sprites/{pasta}/{sprite}.{extensao}"
@@ -116,7 +156,7 @@ class PokemonQuiz:
         if categoria not in CATEGORIAS:
             raise ValueError(f"A categoria deve ser uma destas: {', '.join(CATEGORIAS)}.")
         self._categoria = categoria
-        self._sprite = Jogo._validar_string(sprite, "sprite")
+        self._sprite = SPRITES_SHOWDOWN.get(Jogo._validar_string(sprite, "sprite"), sprite)
         # URLs do JSON da PokéAPI (ícone pequeno e silhueta da 1ª geração) e a região
         # de origem das Megas. Vazios quando a PokéAPI não tem o campo.
         self._icone = icone or None
@@ -195,6 +235,22 @@ class PokemonQuiz:
     @property
     def foto_shiny_estatica(self):
         return foto_showdown(self.sprite, False, True)
+
+    @property
+    def foto_ani(self):
+        return foto_showdown(self.sprite, pasta="ani")
+
+    @property
+    def foto_ani_shiny(self):
+        return foto_showdown(self.sprite, shiny=True, pasta="ani")
+
+    @property
+    def foto_api(self):
+        return foto_pokeapi(self.sprite)
+
+    @property
+    def foto_api_shiny(self):
+        return foto_pokeapi(self.sprite, True)
 
     def tem_tipo(self, tipo):
         tipo = tipo.strip().lower()
@@ -278,6 +334,15 @@ class Quiz:
         regional = quadro.formas[0].categoria == "regional"
         return (secao, regional, quadro.numero_pokedex)
 
+    # Megas e Gigantamax: um quadro por espécie em cada card, com as formas alternando
+    # (Mega Charizard X e Y, Mega Raichu X e Y, Toxtricity Amped e Low Key...)
+    @staticmethod
+    def _quadros_especiais(pokemons):
+        grupos = {}
+        for pokemon in pokemons:
+            grupos.setdefault((secao_do_especial(pokemon), pokemon.numero_pokedex), []).append(pokemon)
+        return [Quadro(secao, formas) for (secao, _), formas in grupos.items()]
+
     # Quadros de uma partida, já na ordem das seções
     def montar_desafio(self, modo, valor=""):
         especies = self.filtrar_por_categoria("especie")
@@ -300,8 +365,7 @@ class Quiz:
                     quadros.append(Quadro(forma.regiao, [forma]))
 
             if modo == "completo":
-                quadros += [Quadro(secao_do_especial(p), [p])
-                            for p in self.pokemons if p.categoria in ("mega", "gmax")]
+                quadros += self._quadros_especiais(p for p in self.pokemons if p.categoria in ("mega", "gmax"))
 
         elif modo == "lendarios":
             # Como "Todos os Pokémon" (formas alternando, regionais à parte), só lendários e míticos
@@ -328,7 +392,7 @@ class Quiz:
             quadros = [Quadro(p.regiao, [p]) for p in self.filtrar_por_categoria("regional")]
 
         elif modo in ("mega", "gmax"):
-            quadros = [Quadro(secao_do_especial(p), [p]) for p in self.filtrar_por_categoria(modo)]
+            quadros = self._quadros_especiais(self.filtrar_por_categoria(modo))
 
         else:
             raise ValueError("Modo de jogo inválido.")

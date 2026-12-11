@@ -918,9 +918,15 @@
     background: radial-gradient(circle at 50% 45%, #fff 0 35%, #eceef2 75%);
 }
 
-/* GIF animado (usado quando o PNG falta): vem recortado rente ao Pokémon, então fica um
-   pouco menor para ter o mesmo tamanho dos PNGs, que têm margem */
-.quiz-quadro img[src*="/gen5ani"] {
+/* GIF que se mexe: o tamanho e a posição vêm do quiz.js (ajustarTamanho), proporcionais ao
+   tamanho real do Pokémon. Os GIFs têm o desenho reduzido, então não ficam pixelados. */
+.quiz-quadro img.quiz-sprite-gif {
+    object-fit: fill;
+    image-rendering: auto;
+}
+
+/* Sombra em GIF (sem PNG): fica no quadro, como antes */
+.quiz-quadro img.quiz-sombra[src$=".gif"] {
     inset: 8%;
     width: 84%;
     height: 84%;

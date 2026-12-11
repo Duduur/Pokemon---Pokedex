@@ -359,7 +359,8 @@ function desenharOculto(indice) {
     elemento.classList.remove("oculto", "silhueta", "sem-sombra");
 
     if (modoSilhueta || (modoVirgula && silhuetasVirgula.has(indice))) {
-        const fontes = [forma.foto_estatica, forma.foto].filter(Boolean);
+        // A sombra usa o PNG parado (pode ser a tela inteira); sem ele, a PokéAPI e os GIFs
+        const fontes = [forma.foto_estatica, forma.foto_api, forma.foto, forma.foto_ani].filter(Boolean);
         if (!fontes.length) {
             desenharInterrogacao(elemento, true);
         } else {
@@ -420,11 +421,43 @@ function mostrarStatus(texto, tipo = "") {
     textoStatus.className = "quiz-status" + (tipo ? " " + tipo : "");
 }
 
-// Sprites a tentar, em ordem. Estático (gen5) primeiro: são centenas na tela; se faltar, o GIF.
+// Sprites a tentar, em ordem: os que se mexem primeiro (gen5ani; sem ele, a pasta "ani" dos
+// jogos 3D), depois o PNG parado (gen5) e, para as Megas novas, o PNG da PokéAPI.
 // Com "Shiny: todos", tenta o shiny antes e, se ele não existir, cai no normal.
 function urlsDaForma(forma, shiny = shinyTodos) {
-    const normais = [forma.foto_estatica, forma.foto];
-    return (shiny ? [forma.foto_shiny_estatica, forma.foto_shiny, ...normais] : normais).filter(Boolean);
+    const normais = [forma.foto, forma.foto_ani, forma.foto_estatica, forma.foto_api];
+    const brilhantes = [forma.foto_shiny, forma.foto_ani_shiny, forma.foto_shiny_estatica, forma.foto_api_shiny];
+    return (shiny ? [...brilhantes, ...normais] : normais).filter(Boolean);
+}
+
+// Os PNGs (Showdown e PokéAPI) são 96x96 com o Pokémon no tamanho dele: o CSS aumenta a imagem
+// inteira. Os GIFs vêm recortados rente ao Pokémon, no tamanho real em pixels (Bulbasaur 37px,
+// Venusaur 86px): cada um ganha o tamanho que teria num quadro de 96, na mesma escala dos PNGs,
+// então os pequenos continuam pequenos e os grandes, grandes.
+const ESCALA_SPRITE = 150; // % do quadro ocupado por um canvas de 96px (acompanha o quiz.css)
+const LIMITE_SPRITE = 175; // % do quadro: Lugia, Wailord e companhia não cobrem a seção inteira
+
+function ajustarTamanho(imagem) {
+    const animado = /\.gif(\?|$)/.test(imagem.currentSrc || imagem.src);
+    imagem.classList.toggle("quiz-sprite-gif", animado);
+    if (!animado || !imagem.naturalWidth) {
+        imagem.style.removeProperty("width");
+        imagem.style.removeProperty("height");
+        imagem.style.removeProperty("inset");
+        return;
+    }
+    // A pasta "ani" (jogos 3D) desenha um pouco maior que a gen5ani
+    const fator = /\/sprites\/ani(-shiny)?\//.test(imagem.src) ? 0.85 : 1;
+    let largura = imagem.naturalWidth * fator / 96 * ESCALA_SPRITE;
+    let altura = imagem.naturalHeight * fator / 96 * ESCALA_SPRITE;
+    const maior = Math.max(largura, altura);
+    if (maior > LIMITE_SPRITE) {
+        largura *= LIMITE_SPRITE / maior;
+        altura *= LIMITE_SPRITE / maior;
+    }
+    imagem.style.width = `${largura}%`;
+    imagem.style.height = `${altura}%`;
+    imagem.style.inset = `${50 - altura / 2}% auto auto ${50 - largura / 2}%`;
 }
 
 // Alguns PNGs do Showdown ficam pendurados sem responder (ex.: gen5/charmander.png), e aí o
@@ -476,7 +509,10 @@ function criarImagem(forma, quadro) {
     imagem.loading = "lazy";
     imagem.classList.add("quiz-sprite");
     imagem.addEventListener("error", () => tentarProximaUrl(imagem));
-    imagem.addEventListener("load", () => clearTimeout(imagem.vigia));
+    imagem.addEventListener("load", () => {
+        clearTimeout(imagem.vigia);
+        ajustarTamanho(imagem);
+    });
     imagem.formaQuiz = forma;
     imagem.chaveQuadro = quadro.chave;
     aplicarUrls(imagem, urlsDaForma(forma));

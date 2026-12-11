@@ -585,6 +585,11 @@ def pokemon_quiz_para_dict(pokemon):
         "foto_estatica": pokemon.foto_estatica,
         "foto_shiny": pokemon.foto_shiny,
         "foto_shiny_estatica": pokemon.foto_shiny_estatica,
+        # GIF animado da pasta "ani" (quando o gen5ani não tem) e o PNG da PokéAPI (Megas novas)
+        "foto_ani": pokemon.foto_ani,
+        "foto_ani_shiny": pokemon.foto_ani_shiny,
+        "foto_api": pokemon.foto_api,
+        "foto_api_shiny": pokemon.foto_api_shiny,
         # Do JSON da PokéAPI: ícone pequeno, silhueta cinza (1ª geração) e região de origem da Mega
         "icone": pokemon.icone,
         "silhueta": pokemon.silhueta,

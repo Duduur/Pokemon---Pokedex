@@ -236,6 +236,26 @@ class TestGeracao(unittest.TestCase):
                          [("Mega Absol", "mega", "absol-mega"), ("Mega Absol Z", "mega", "absol-megaz")])
 
 
+class TestSprites(unittest.TestCase):
+    def test_nomes_do_showdown_corrigidos(self):
+        casos = {"necrozma-dusk": "necrozma-duskmane", "ogerpon-wellspringmask": "ogerpon-wellspring",
+                 "meowstic-female": "meowstic-f", "minior-bluemeteor": "minior-meteor",
+                 "koraidon-glidingbuild": "koraidon", "charizard-megax": "charizard-megax"}
+        for sprite, esperado in casos.items():
+            pokemon = PokemonQuiz("Teste", "teste", 1, "Fogo", None, 1, "Kanto", "forma", sprite)
+            self.assertEqual(pokemon.sprite, esperado, sprite)
+            self.assertTrue(pokemon.foto_estatica.endswith(f"/gen5/{esperado}.png"))
+
+    def test_fontes_extras(self):
+        raichu = PokemonQuiz("Mega Raichu X", "raichu", 26, "Elétrico", None, 1, "Kanto", "mega", "raichu-megax")
+        self.assertEqual(raichu.foto_ani, "https://play.pokemonshowdown.com/sprites/ani/raichu-megax.gif")
+        self.assertEqual(raichu.foto_ani_shiny, "https://play.pokemonshowdown.com/sprites/ani-shiny/raichu-megax.gif")
+        self.assertIsNone(raichu.foto_api)
+        darkrai = PokemonQuiz("Mega Darkrai", "darkrai", 491, "Sombrio", None, 4, "Sinnoh", "mega", "darkrai-mega")
+        self.assertTrue(darkrai.foto_api.endswith("/sprites/pokemon/10312.png"))
+        self.assertTrue(darkrai.foto_api_shiny.endswith("/sprites/pokemon/shiny/10312.png"))
+
+
 class TestLendarios(unittest.TestCase):
     def test_raridade_pela_pokeapi(self):
         self.assertEqual(raridade_da_especie({"is_legendary": True, "is_mythical": False}), "lendario")
@@ -326,14 +346,20 @@ class TestDesafios(unittest.TestCase):
 
     def test_especiais(self):
         self.assertEqual(len(self.quiz.montar_desafio("regional")), 10)
-        self.assertEqual(len(self.quiz.montar_desafio("mega")), 2)
-        self.assertEqual(len(self.quiz.montar_desafio("gmax")), 5)
+        # Mega Charizard X e Y num quadro só, alternando (como as formas do Darmanitan)
+        megas = self.quiz.montar_desafio("mega")
+        self.assertEqual([nomes(q) for q in megas], [["Mega Charizard X", "Mega Charizard Y"]])
+        # Gigantamax: os dois Urshifu também dividem o quadro
+        gmax = self.quiz.montar_desafio("gmax")
+        self.assertEqual(len(gmax), 4)
+        self.assertIn(["Gigantamax Urshifu Single Strike", "Gigantamax Urshifu Rapid Strike"],
+                      [nomes(q) for q in gmax])
         completo = self.quiz.montar_desafio("completo")
-        self.assertEqual(len(completo), len(ESPECIES) + 10 + 2 + 5)
+        self.assertEqual(len(completo), len(ESPECIES) + 10 + 1 + 4)
         # Megas no card do jogo de origem (aqui, X e Y), depois o Gigantamax
         self.assertEqual(secoes(completo)[-2:], ["Megas de Kalos (X e Y)", "Gigantamax"])
         # Uma resposta revela a espécie, as formas regionais, as Megas e o Gigantamax
-        self.assertEqual(len(self.quiz.verificar_resposta("Mega Charizard X", completo)), 4)
+        self.assertEqual(len(self.quiz.verificar_resposta("Mega Charizard X", completo)), 3)
 
     def test_desafios_invalidos(self):
         for modo, valor in [("xyz", ""), ("tipo", ""), ("tipo", "  "), ("geracao", ""),
@@ -418,7 +444,7 @@ class TestRotasQuiz(unittest.TestCase):
         self.assertIn("foto_estatica", meowth["formas"][0])
         self.assertTrue(meowth["formas"][0]["foto_shiny_estatica"].endswith(".png"))
         self.assertIn("-shiny/", meowth["formas"][0]["foto_shiny"])
-        self.assertEqual(self.cliente.get("/api/quiz?modo=mega").get_json()["total"], 2)
+        self.assertEqual(self.cliente.get("/api/quiz?modo=mega").get_json()["total"], 1)
         self.assertEqual(self.cliente.get("/api/quiz?modo=abc").status_code, 400)
         lendarios = self.cliente.get("/api/quiz?modo=lendarios").get_json()
         self.assertEqual(lendarios["total"], 1)
@@ -432,9 +458,10 @@ class TestRotasQuiz(unittest.TestCase):
         self.assertTrue(formas["Charizard"]["silhueta"].endswith("/red-blue/gray/6.png"))
         self.assertEqual(formas["Mega Charizard X"]["origem"], "Kalos")
         self.assertIsNone(formas["Vulpix"]["icone"])
-        # Megas: uma lista só, na ordem do número nacional
+        # Megas: um quadro por espécie, na ordem do número nacional
         megas = [q for q in dados["quadros"] if q["secao"] == "Megas de Kalos (X e Y)"]
-        self.assertEqual(len(megas), 2)
+        self.assertEqual(len(megas), 1)
+        self.assertEqual([f["nome"] for f in megas[0]["formas"]], ["Mega Charizard X", "Mega Charizard Y"])
         # Colunas da tela: Megas de Kalos debaixo de Kalos; Lumiose e Hyperspace debaixo de Paldea
         self.assertEqual(dados["colunas"][2][1:3], ["Kalos", "Megas de Kalos (X e Y)"])
         self.assertEqual(dados["colunas"][4][:4], ["Hisui", "Paldea", "Megas de Lumiose (Legends: Z-A)",

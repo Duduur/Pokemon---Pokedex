@@ -589,6 +589,7 @@ def pokemon_quiz_para_dict(pokemon):
         "icone": pokemon.icone,
         "silhueta": pokemon.silhueta,
         "origem": pokemon.origem,
+        "raridade": pokemon.raridade,  # "lendario", "mitico" ou None (is_legendary/is_mythical)
     }
 
 
@@ -611,7 +612,7 @@ def pagina_quiz():
     return render_template("quiz.html", modos=MODOS, geracoes=geracoes, tipos=list(TIPOS_API.values()))
 
 
-# Quadros de uma partida: ?modo=todos|geracao|tipo|regional|mega|gmax|completo&valor=
+# Quadros de uma partida: ?modo=todos|geracao|tipo|regional|mega|gmax|completo|lendarios&valor=
 @app.route("/api/quiz")
 def desafio_quiz():
     modo = request.args.get("modo", "todos")

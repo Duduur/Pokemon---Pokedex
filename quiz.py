@@ -25,7 +25,11 @@ CATEGORIAS = {"especie": "Espécies", "forma": "Outras formas", "regional": "For
 # Modos de jogo. "valor" é a geração ou o tipo escolhido.
 MODOS = {"todos": "Todos os Pokémon", "geracao": "Por geração", "tipo": "Por tipo",
          "regional": "Formas regionais", "mega": "Mega Evoluções", "gmax": "Gigantamax",
-         "completo": "Tudo (com Megas e Gigantamax)"}
+         "completo": "Tudo (com Megas e Gigantamax)", "lendarios": "Lendários e míticos"}
+
+# Raridade da espécie, pelos campos is_legendary e is_mythical da PokéAPI (pokemon-species).
+# Vale para a espécie e todas as formas dela. Ultra Beasts e Paradoxos não são marcados.
+RARIDADES = {"lendario": "Lendário", "mitico": "Mítico"}
 
 # Megas: um card por jogo de origem (coluna "origem" do CSV). Sem origem, ficam no card geral.
 SECOES_MEGA = {"Kalos": "Megas de Kalos (X e Y)",
@@ -71,7 +75,7 @@ ESPECIES_MEGA_HYPERSPACE = {"raichu", "chimecho", "absol", "staraptor", "garchom
 
 # Colunas do quiz_pokemons.csv. As três últimas vêm do JSON da PokéAPI e podem ficar vazias.
 COLUNAS_CSV = ["nome", "chave", "numero_pokedex", "tipo1", "tipo2", "geracao", "regiao",
-               "categoria", "sprite", "icone", "silhueta", "origem"]
+               "categoria", "sprite", "icone", "silhueta", "origem", "raridade"]
 
 
 def somente_letras_e_numeros(texto):
@@ -100,7 +104,7 @@ def foto_showdown(sprite, animado=True, shiny=False):
 
 class PokemonQuiz:
     def __init__(self, nome, chave, numero_pokedex, tipo1, tipo2, geracao, regiao, categoria, sprite,
-                 icone=None, silhueta=None, origem=None):
+                 icone=None, silhueta=None, origem=None, raridade=None):
         # Mesmas validações da classe Jogo
         self._nome = Jogo._validar_string(nome, "nome")
         self._chave = Jogo._validar_string(chave, "chave")
@@ -118,6 +122,9 @@ class PokemonQuiz:
         self._icone = icone or None
         self._silhueta = silhueta or None
         self._origem = origem or None
+        if raridade and raridade not in RARIDADES:
+            raise ValueError(f"A raridade deve ser uma destas: {', '.join(RARIDADES)}.")
+        self._raridade = raridade or None
 
     # Propriedades de leitura
     @property
@@ -167,6 +174,10 @@ class PokemonQuiz:
     @property
     def origem(self):
         return self._origem
+
+    @property
+    def raridade(self):
+        return self._raridade
 
     @property
     def foto(self):
@@ -292,6 +303,14 @@ class Quiz:
                 quadros += [Quadro(secao_do_especial(p), [p])
                             for p in self.pokemons if p.categoria in ("mega", "gmax")]
 
+        elif modo == "lendarios":
+            # Como "Todos os Pokémon" (formas alternando, regionais à parte), só lendários e míticos
+            for especie in especies:
+                if especie.raridade:
+                    formas = [especie] + self.formas_da_especie(especie, "forma")
+                    quadros.append(Quadro(especie.regiao, formas))
+            quadros += [Quadro(p.regiao, [p]) for p in self.filtrar_por_categoria("regional") if p.raridade]
+
         elif modo == "geracao":
             try:
                 geracao = int(valor)
@@ -333,7 +352,8 @@ class Quiz:
                 escrever.writerow([pokemon.nome, pokemon.chave, pokemon.numero_pokedex,
                                    pokemon.tipo1, pokemon.tipo2, pokemon.geracao,
                                    pokemon.regiao, pokemon.categoria, pokemon.sprite,
-                                   pokemon.icone, pokemon.silhueta, pokemon.origem])
+                                   pokemon.icone, pokemon.silhueta, pokemon.origem,
+                                   pokemon.raridade])
 
     def importar_csv(self, caminho):
         with open(caminho, "r", encoding="utf-8", newline="") as arquivo:
@@ -343,7 +363,8 @@ class Quiz:
                     linha["tipo1"], linha["tipo2"] or None, int(linha["geracao"]),
                     linha["regiao"], linha["categoria"], linha["sprite"],
                     # Colunas novas: um CSV antigo, sem elas, continua sendo lido
-                    linha.get("icone"), linha.get("silhueta"), linha.get("origem")))
+                    linha.get("icone"), linha.get("silhueta"), linha.get("origem"),
+                    linha.get("raridade")))
 
     # Nomes que existem de verdade (espécies e formas regionais), para o "Ajudar a escrever"
     def nomes_para_ajuda(self):
@@ -500,6 +521,14 @@ def formas_da_especie(especie, nome_oficial, geracao, regiao):
     return formas
 
 
+def raridade_da_especie(especie):
+    if especie.get("is_mythical"):
+        return "mitico"
+    if especie.get("is_legendary"):
+        return "lendario"
+    return None
+
+
 def gerar_quiz(especies=None, mostrar_progresso=print):
     """Monta o Quiz consultando a PokéAPI (com o cache de consultar_api)."""
     if especies is None:
@@ -511,6 +540,7 @@ def gerar_quiz(especies=None, mostrar_progresso=print):
         nome_oficial = nome_oficial_da_especie(especie)
         chave = chave_resposta(nome_oficial)
         geracao, regiao = geracao_e_regiao(especie)
+        raridade = raridade_da_especie(especie)
 
         padrao = next((v["pokemon"]["name"] for v in especie["varieties"] if v["is_default"]),
                       especie["name"])
@@ -518,7 +548,7 @@ def gerar_quiz(especies=None, mostrar_progresso=print):
         # Sprite da espécie pela regra de buscar_foto (normalizar_nome do nome oficial)
         quiz.adicionar_pokemon(PokemonQuiz(nome_oficial, chave, especie["id"], tipo1, tipo2,
                                            geracao, regiao, "especie", normalizar_nome(nome_oficial),
-                                           icone, silhueta))
+                                           icone, silhueta, None, raridade))
 
         for forma, nome, categoria, geracao_forma, regiao_forma, sprite in formas_da_especie(
                 especie, nome_oficial, geracao, regiao):
@@ -526,7 +556,7 @@ def gerar_quiz(especies=None, mostrar_progresso=print):
             origem = origem_da_mega(forma, especie["name"]) if categoria == "mega" else None
             quiz.adicionar_pokemon(PokemonQuiz(nome, chave, especie["id"], tipo1, tipo2,
                                                geracao_forma, regiao_forma, categoria, sprite,
-                                               icone, silhueta, origem))
+                                               icone, silhueta, origem, raridade))
 
         if mostrar_progresso and (posicao % 50 == 0 or posicao == len(especies)):
             mostrar_progresso(f"{posicao}/{len(especies)} espécies consultadas...")

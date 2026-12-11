@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PokéQuiz · Pokédex</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='26') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='quiz.css', v='9') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='quiz.css', v='11') }}">
 </head>
 <body class="pagina-quiz">
 
@@ -105,6 +105,12 @@
                                     <svg viewBox="0 0 24 24" width="20" height="20"><path d="M6.5 18.5a4.5 4.5 0 0 1-.6-8.96A6.5 6.5 0 0 1 18.4 8.6a5 5 0 0 1-.9 9.9z" fill="currentColor"/><path d="M9 12l6 4M15 12l-6 4" stroke="var(--fundo-icone)" stroke-width="2" stroke-linecap="round"/></svg>
                                 </span>
                                 <span class="quiz-especial-texto"><b>{{ modos["gmax"] }}</b><small>Formas gigantes de Galar</small></span>
+                            </button>
+                            <button type="button" class="quiz-modo quiz-especial quiz-especial-lendarios" data-modo="lendarios" aria-pressed="false">
+                                <span class="quiz-especial-icone" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="20" height="20"><path d="M3 8l4.5 3.5L12 4l4.5 7.5L21 8l-2 11H5z" fill="currentColor"/><circle cx="12" cy="15" r="1.8" fill="var(--fundo-icone)"/></svg>
+                                </span>
+                                <span class="quiz-especial-texto"><b>{{ modos["lendarios"] }}</b><small>De Mewtwo a Terapagos, com Mew</small></span>
                             </button>
                         </div>
                     </div>

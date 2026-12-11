@@ -10,7 +10,7 @@ from unittest.mock import patch
 
 from app import app
 from quiz import (COLUNAS_CSV, PokemonQuiz, Quiz, chave_resposta, formas_da_especie, gerar_quiz,
-                  icone_do_json, origem_da_mega)
+                  icone_do_json, origem_da_mega, raridade_da_especie)
 
 
 servidor = importlib.import_module("app")
@@ -20,9 +20,11 @@ def variedade(nome, padrao=False):
     return {"is_default": padrao, "pokemon": {"name": nome}}
 
 
-def especie(nome, numero, geracao, formas, oficial=None, pokedexes=("national",), padrao=None):
+def especie(nome, numero, geracao, formas, oficial=None, pokedexes=("national",), padrao=None,
+            lendario=False):
     variedades = [variedade(padrao or nome, True)] + [variedade(forma) for forma in formas]
     return {"id": numero, "name": nome, "varieties": variedades,
+            "is_legendary": lendario, "is_mythical": False,
             "generation": {"name": "generation-" + geracao},
             "names": [{"language": {"name": "ja"}, "name": "?"},
                       {"language": {"name": "en"}, "name": oficial or nome.title()}],
@@ -45,7 +47,8 @@ ESPECIES = {
     "wyrdeer": especie("wyrdeer", 899, "viii", [], pokedexes=("national", "hisui")),
     "urshifu": especie("urshifu", 892, "viii", ["urshifu-rapid-strike", "urshifu-single-strike-gmax",
                                                 "urshifu-rapid-strike-gmax"],
-                       pokedexes=("national", "isle-of-armor"), padrao="urshifu-single-strike"),
+                       pokedexes=("national", "isle-of-armor"), padrao="urshifu-single-strike",
+                       lendario=True),  # na PokéAPI, Urshifu é is_legendary
     "nidoran-f": especie("nidoran-f", 29, "i", [], oficial="Nidoran♀"),
 }
 
@@ -233,6 +236,51 @@ class TestGeracao(unittest.TestCase):
                          [("Mega Absol", "mega", "absol-mega"), ("Mega Absol Z", "mega", "absol-megaz")])
 
 
+class TestLendarios(unittest.TestCase):
+    def test_raridade_pela_pokeapi(self):
+        self.assertEqual(raridade_da_especie({"is_legendary": True, "is_mythical": False}), "lendario")
+        self.assertEqual(raridade_da_especie({"is_legendary": False, "is_mythical": True}), "mitico")
+        self.assertIsNone(raridade_da_especie({"is_legendary": False, "is_mythical": False}))
+        self.assertIsNone(raridade_da_especie({}))
+        with self.assertRaises(ValueError):
+            PokemonQuiz("Mew", "mew", 151, "Psíquico", None, 1, "Kanto", "especie", "mew", raridade="raro")
+
+    def test_especie_e_formas_herdam_a_raridade(self):
+        quiz = gerar_falso()
+        raridades = {p.nome: p.raridade for p in quiz.pokemons}
+        self.assertEqual(raridades["Urshifu"], "lendario")
+        self.assertEqual(raridades["Urshifu (Rapid Strike)"], "lendario")
+        self.assertIsNone(raridades["Charizard"])
+        self.assertIsNone(raridades["Mega Charizard X"])
+
+    def test_modo_lendarios(self):
+        quadros = gerar_falso().montar_desafio("lendarios")
+        # Só o Urshifu, com as formas alternando; Gigantamax fica de fora, como em "Todos"
+        self.assertEqual([(q.secao, nomes(q)) for q in quadros],
+                         [("Galar", ["Urshifu", "Urshifu (Rapid Strike)"])])
+
+    def test_modo_lendarios_com_formas_regionais_e_miticos(self):
+        quiz = Quiz()
+        for dados in [("Articuno", "articuno", 144, "Gelo", "Voador", 1, "Kanto", "especie", "articuno",
+                       None, None, None, "lendario"),
+                      ("Articuno-Galar", "articuno", 144, "Psíquico", "Voador", 8, "Galar", "regional",
+                       "articuno-galar", None, None, None, "lendario"),
+                      ("Mew", "mew", 151, "Psíquico", None, 1, "Kanto", "especie", "mew",
+                       None, None, None, "mitico"),
+                      ("Pidgey", "pidgey", 16, "Normal", "Voador", 1, "Kanto", "especie", "pidgey")]:
+            quiz.adicionar_pokemon(PokemonQuiz(*dados))
+        quadros = quiz.montar_desafio("lendarios")
+        self.assertEqual([(q.secao, nomes(q)) for q in quadros],
+                         [("Kanto", ["Articuno"]), ("Kanto", ["Mew"]), ("Galar", ["Articuno-Galar"])])
+
+    def test_sem_lendarios(self):
+        quiz = Quiz()
+        quiz.adicionar_pokemon(PokemonQuiz("Pidgey", "pidgey", 16, "Normal", "Voador", 1, "Kanto",
+                                           "especie", "pidgey"))
+        with self.assertRaises(ValueError):
+            quiz.montar_desafio("lendarios")
+
+
 class TestDesafios(unittest.TestCase):
     def setUp(self):
         self.quiz = gerar_falso()
@@ -303,8 +351,8 @@ class TestDesafios(unittest.TestCase):
         self.assertEqual([(str(p), p.sprite) for p in copia.pokemons],
                          [(str(p), p.sprite) for p in self.quiz.pokemons])
         self.assertFalse(copia.adicionar_pokemon(copia.pokemons[0]))
-        self.assertEqual([(p.icone, p.silhueta, p.origem) for p in copia.pokemons],
-                         [(p.icone, p.silhueta, p.origem) for p in self.quiz.pokemons])
+        self.assertEqual([(p.icone, p.silhueta, p.origem, p.raridade) for p in copia.pokemons],
+                         [(p.icone, p.silhueta, p.origem, p.raridade) for p in self.quiz.pokemons])
 
     def test_csv_antigo_sem_as_colunas_novas(self):
         with TemporaryDirectory() as pasta:
@@ -314,7 +362,8 @@ class TestDesafios(unittest.TestCase):
             quiz = Quiz()
             quiz.importar_csv(caminho)
         self.assertEqual((quiz.pokemons[0].nome, quiz.pokemons[0].icone), ("Pikachu", None))
-        self.assertEqual(COLUNAS_CSV[-3:], ["icone", "silhueta", "origem"])
+        self.assertIsNone(quiz.pokemons[0].raridade)
+        self.assertEqual(COLUNAS_CSV[-4:], ["icone", "silhueta", "origem", "raridade"])
 
     def test_nomes_para_ajuda(self):
         nomes_ajuda = self.quiz.nomes_para_ajuda()
@@ -371,6 +420,10 @@ class TestRotasQuiz(unittest.TestCase):
         self.assertIn("-shiny/", meowth["formas"][0]["foto_shiny"])
         self.assertEqual(self.cliente.get("/api/quiz?modo=mega").get_json()["total"], 2)
         self.assertEqual(self.cliente.get("/api/quiz?modo=abc").status_code, 400)
+        lendarios = self.cliente.get("/api/quiz?modo=lendarios").get_json()
+        self.assertEqual(lendarios["total"], 1)
+        self.assertEqual({f["raridade"] for f in lendarios["quadros"][0]["formas"]}, {"lendario"})
+        self.assertIn("Lendários e míticos".encode(), self.cliente.get("/quiz").data)
 
     def test_desafio_traz_icone_silhueta_e_origem(self):
         dados = self.cliente.get("/api/quiz?modo=completo").get_json()

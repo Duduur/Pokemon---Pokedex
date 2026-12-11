@@ -418,16 +418,17 @@
     box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.35), 0 3px 0 rgba(0, 0, 0, 0.25);
 }
 
-/* ----- Especiais: três blocos iguais, cada um com seu ícone ----- */
+/* ----- Especiais: quatro blocos iguais (2 x 2), cada um com seu ícone ----- */
 .quiz-especiais {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
 }
 
 .quiz-especial-regional { --cor-especial: #16a34a; --fundo-icone: #16a34a; }
 .quiz-especial-mega { --cor-especial: linear-gradient(135deg, #ff6fd2, #7b5cff); --fundo-icone: #b15cf0; }
 .quiz-especial-gmax { --cor-especial: linear-gradient(135deg, #ff4d6a, #b3122e); --fundo-icone: #d81f3f; }
+.quiz-especial-lendarios { --cor-especial: linear-gradient(135deg, #f7c948, #c98a06); --fundo-icone: #d99a0b; }
 
 .quiz-especial {
     display: flex;

@@ -154,6 +154,9 @@ class TestGeracao(unittest.TestCase):
             self.assertEqual(self.porNome[nome].sprite, sprite, nome)
         self.assertTrue(self.porNome["Meowth-Galar"].foto.endswith("/gen5ani/meowth-galar.gif"))
         self.assertTrue(self.porNome["Meowth-Galar"].foto_estatica.endswith("/gen5/meowth-galar.png"))
+        # Shiny: mesmas pastas de buscar_foto (gen5ani-shiny / gen5-shiny)
+        self.assertTrue(self.porNome["Meowth-Galar"].foto_shiny.endswith("/gen5ani-shiny/meowth-galar.gif"))
+        self.assertTrue(self.porNome["Meowth-Galar"].foto_shiny_estatica.endswith("/gen5-shiny/meowth-galar.png"))
 
 
 class TestDesafios(unittest.TestCase):
@@ -264,6 +267,8 @@ class TestRotasQuiz(unittest.TestCase):
         self.assertEqual(meowth["secao"], "Kanto")
         self.assertEqual([f["nome"] for f in meowth["formas"]], ["Meowth", "Meowth-Alola", "Meowth-Galar"])
         self.assertIn("foto_estatica", meowth["formas"][0])
+        self.assertTrue(meowth["formas"][0]["foto_shiny_estatica"].endswith(".png"))
+        self.assertIn("-shiny/", meowth["formas"][0]["foto_shiny"])
         self.assertEqual(self.cliente.get("/api/quiz?modo=mega").get_json()["total"], 2)
         self.assertEqual(self.cliente.get("/api/quiz?modo=abc").status_code, 400)
 

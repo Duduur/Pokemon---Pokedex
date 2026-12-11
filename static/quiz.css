@@ -738,3 +738,239 @@
         display: block;
     }
 }
+
+/* ---------- "Shiny: todos" e modo silhueta ---------- */
+.quiz-opcoes-jogo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+}
+
+/* Chaves ON/OFF: pílulas brancas, como os botões da Pokédex */
+.quiz-chave {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 34px;
+    padding: 0 6px 0 12px;
+    border: 2px solid #e4e4ea;
+    border-radius: 999px;
+    background: #f7f7fa;
+    color: #23232b;
+    font-size: 0.85rem;
+    font-weight: 700;
+    white-space: nowrap;
+    transition: border-color 0.15s, background 0.15s;
+}
+
+.quiz-chave svg {
+    color: #b4b4c0;
+    flex: none;
+}
+
+.quiz-chave:focus-visible {
+    outline: 3px solid #ffcb05;
+    outline-offset: 2px;
+}
+
+.quiz-chave-estado {
+    min-width: 32px;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: #e4e4ea;
+    color: #6d6d78;
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    text-align: center;
+}
+
+.quiz-chave-shiny:hover { border-color: #f5b301; }
+.quiz-chave-shiny[aria-pressed="true"] {
+    background:
+        radial-gradient(circle at 15% 20%, rgba(255, 214, 228, 0.9), transparent 55%),
+        linear-gradient(135deg, #fff4c2, #ffcb05);
+    border-color: #e0a800;
+}
+.quiz-chave-shiny[aria-pressed="true"] svg { color: #23232b; }
+.quiz-chave-shiny[aria-pressed="true"] .quiz-chave-estado { background: #23232b; color: #ffcb05; }
+
+.quiz-chave-silhueta:hover { border-color: var(--linha); }
+.quiz-chave-silhueta[aria-pressed="true"] {
+    background: var(--linha);
+    border-color: var(--linha);
+    color: #fff;
+}
+.quiz-chave-silhueta[aria-pressed="true"] svg { color: #fff; }
+.quiz-chave-silhueta[aria-pressed="true"] .quiz-chave-estado { background: #ffcb05; color: var(--linha); }
+
+/* Faixa do modo silhueta (dica da tecla, progresso e "Mostrar todas as silhuetas") */
+.quiz-barra-silhueta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+    margin: 0 0 14px;
+    padding: 10px 10px 10px 16px;
+    border: 2px solid var(--linha);
+    border-radius: 14px;
+    background: linear-gradient(135deg, #2a2a30, var(--linha));
+    color: #fff;
+    box-shadow: 0 4px 0 rgba(0, 0, 0, 0.18);
+}
+
+.quiz-barra-silhueta[hidden] {
+    display: none;
+}
+
+.quiz-barra-silhueta-dica {
+    margin: 0;
+    font-weight: 600;
+}
+
+.quiz-barra-silhueta kbd {
+    display: inline-grid;
+    place-items: center;
+    min-width: 26px;
+    height: 26px;
+    margin: 0 2px;
+    border-radius: 6px;
+    border: 2px solid #fff;
+    border-bottom-width: 4px;
+    background: #3a3a42;
+    font: 800 1rem/1 inherit;
+}
+
+.quiz-silhuetas-progresso {
+    margin-left: 6px;
+    color: #ffcb05;
+    font-variant-numeric: tabular-nums;
+}
+
+.quiz-mostrar-silhuetas {
+    height: 38px;
+    padding: 0 18px;
+    border: 2px solid var(--linha);
+    border-radius: 999px;
+    background: #ffcb05;
+    color: var(--linha);
+    font-weight: 800;
+    transition: transform 0.12s, background 0.15s;
+}
+.quiz-mostrar-silhuetas:hover { transform: translateY(-1px); background: #ffd93b; }
+.quiz-mostrar-silhuetas:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.quiz-mostrar-silhuetas:disabled {
+    background: #6d6d78;
+    color: #d4d4dc;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* Quadro oculto no modo silhueta: "?" no lugar da Pokébola */
+.quiz-interrogacao {
+    width: 64%;
+    aspect-ratio: 1 / 1;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 2px dashed #c4c4cc;
+    background: #fff;
+    color: #b4b4c0;
+    font-size: clamp(0.8rem, 1.6vw, 1.05rem);
+    font-weight: 900;
+    line-height: 1;
+}
+
+.quiz-quadro.oculto,
+.quiz-quadro.silhueta {
+    background: radial-gradient(circle at 50% 45%, #fff 0 35%, #eceef2 75%);
+}
+
+/* GIF animado (usado quando o PNG falta): vem recortado rente ao Pokémon, então fica um
+   pouco menor para ter o mesmo tamanho dos PNGs, que têm margem */
+.quiz-quadro img[src*="/gen5ani"] {
+    inset: 8%;
+    width: 84%;
+    height: 84%;
+}
+
+/* Silhueta: o sprite estático todo preto (por cima do quadro, como os sprites revelados) */
+.quiz-quadro img.quiz-sombra {
+    filter: brightness(0);
+    user-select: none;
+    -webkit-user-drag: none;
+}
+
+/* Revelada pela tecla ",": o quadro pisca em amarelo */
+.quiz-quadro.silhueta-surgindo {
+    animation: quiz-silhueta-destaque 1.2s ease-out;
+}
+
+@keyframes quiz-silhueta-destaque {
+    0%, 40% { box-shadow: 0 0 0 3px #ffcb05, 0 0 14px rgba(255, 203, 5, 0.8); }
+    100% { box-shadow: 0 0 0 0 transparent; }
+}
+
+/* Shiny: fundo rosado-dourado e brilho rápido na troca (leve: pode haver mais de mil quadros) */
+.quiz-quadro.e-shiny {
+    background:
+        radial-gradient(circle at 25% 25%, rgba(255, 214, 228, 0.9), transparent 55%),
+        radial-gradient(circle at 80% 80%, rgba(255, 240, 190, 0.9), transparent 55%),
+        #fbf6f8;
+}
+
+.quiz-quadro img.sem-entrada {
+    animation: none;
+}
+
+.quiz-quadro.brilho-ativando img.quiz-sprite,
+.quiz-quadro.brilho-desativando img.quiz-sprite {
+    animation: quiz-brilho 0.8s ease-in-out;
+}
+
+.quiz-quadro.brilho-ativando::before {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    z-index: 1;
+    pointer-events: none;
+    background:
+        radial-gradient(circle at 20% 25%, #fff 0 1.5px, transparent 2.5px),
+        radial-gradient(circle at 78% 20%, #ffe680 0 2px, transparent 3px),
+        radial-gradient(circle at 70% 80%, #fff 0 1.5px, transparent 2.5px),
+        radial-gradient(circle at 25% 78%, #ffd1e6 0 2px, transparent 3px);
+    animation: quiz-faiscas 0.8s ease-out both;
+}
+
+@keyframes quiz-brilho {
+    0% { filter: none; transform: none; }
+    37% { filter: brightness(2.2) saturate(0.3); transform: scale(1.12); }
+    100% { filter: none; transform: none; }
+}
+
+@keyframes quiz-faiscas {
+    0% { opacity: 0; transform: scale(0.6) rotate(0deg); }
+    35% { opacity: 1; }
+    100% { opacity: 0; transform: scale(1.25) rotate(25deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .quiz-quadro.silhueta-surgindo,
+    .quiz-quadro.brilho-ativando img.quiz-sprite,
+    .quiz-quadro.brilho-desativando img.quiz-sprite,
+    .quiz-quadro.brilho-ativando::before {
+        animation: none;
+    }
+}
+
+@media (max-width: 760px) {
+    .quiz-opcoes-jogo {
+        width: 100%;
+    }
+
+    .quiz-mostrar-silhuetas {
+        width: 100%;
+    }
+}

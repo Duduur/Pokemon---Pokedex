@@ -56,9 +56,11 @@ def chave_resposta(nome):
         return ""
 
 
-def foto_showdown(sprite, animado=True):
+def foto_showdown(sprite, animado=True, shiny=False):
     # Mesmas pastas de buscar_foto (jogo.py); aqui o nome do sprite já vem pronto
     pasta, extensao = ("gen5ani", "gif") if animado else ("gen5", "png")
+    if shiny:
+        pasta += "-shiny"
     return f"https://play.pokemonshowdown.com/sprites/{pasta}/{sprite}.{extensao}"
 
 
@@ -121,6 +123,15 @@ class PokemonQuiz:
     @property
     def foto_estatica(self):
         return foto_showdown(self.sprite, False)
+
+    # Shiny é só visual no quiz ("Shiny: todos"): o sprite é montado na hora, como na Pokédex
+    @property
+    def foto_shiny(self):
+        return foto_showdown(self.sprite, shiny=True)
+
+    @property
+    def foto_shiny_estatica(self):
+        return foto_showdown(self.sprite, False, True)
 
     def tem_tipo(self, tipo):
         tipo = tipo.strip().lower()

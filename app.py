@@ -547,6 +547,8 @@ def pokemon_quiz_para_dict(pokemon):
         "categoria": pokemon.categoria,
         "foto": pokemon.foto,
         "foto_estatica": pokemon.foto_estatica,
+        "foto_shiny": pokemon.foto_shiny,
+        "foto_shiny_estatica": pokemon.foto_shiny_estatica,
     }
 
 

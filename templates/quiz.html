@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PokéQuiz · Pokédex</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='26') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='quiz.css', v='8') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='quiz.css', v='9') }}">
 </head>
 <body class="pagina-quiz">
 
@@ -168,6 +168,11 @@
                 <img class="quiz-ilustra-sombra" src="https://play.pokemonshowdown.com/sprites/gen5/charizard.png"
                      alt="" width="48" height="48" onerror="this.remove()">
             </button>
+            <button type="button" id="quiz-virgula" class="quiz-ferramenta quiz-ferramenta-virgula" aria-pressed="false"
+                    aria-label="Silhueta aleatória com a tecla vírgula"
+                    title="Ligado: cada vez que você aperta &quot;,&quot; aparece a sombra de um Pokémon ainda não nomeado, ao acaso">
+                <kbd class="quiz-tecla-virgula" aria-hidden="true">,</kbd>
+            </button>
             <button type="button" id="quiz-por-tipo" class="quiz-ferramenta quiz-ferramenta-tipo" aria-pressed="false"
                     aria-controls="quiz-painel-tipo" title="Nomear os Pokémon um tipo por vez">
                 <span class="quiz-ferramenta-nome">Modo por tipo</span>
@@ -221,6 +226,6 @@
         </div>
     </footer>
 
-    <script src="{{ url_for('static', filename='quiz.js', v='8') }}"></script>
+    <script src="{{ url_for('static', filename='quiz.js', v='9') }}"></script>
 </body>
 </html>

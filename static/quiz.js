@@ -43,6 +43,8 @@ let passoFormas = 0;
 // Só visual (nada conta como acerto nem é salvo)
 let shinyTodos = false;         // "Shiny: todos": sprites shiny nos quadros revelados
 let modoSilhueta = false;       // "Silhuetas": todos os quadros ainda não nomeados mostram a sombra
+let modoVirgula = false;        // botão ",": cada "," mostra a sombra de um quadro oculto ao acaso
+let silhuetasVirgula = new Set(); // posições com a sombra mostrada pela "," (até desligar ou trocar de desafio)
 
 // Modo por tipo: um tipo por vez, só com as espécies do desafio (Megas, Gigantamax e formas
 // regionais ficam de fora). Cada espécie ganha um quadro em cada um dos seus tipos; nomear
@@ -264,6 +266,7 @@ function quadrosPorTipo(lista) {
 function montarTela() {
     porChave = new Map();
     acertados = new Set();
+    silhuetasVirgula = new Set(); // desafio novo: as sombras sorteadas do anterior não valem
     especiesAcertadas = new Set();
     avisoTipo = false;
     filaTipos = [];
@@ -355,7 +358,7 @@ function desenharOculto(indice) {
     const forma = quadros[indice].formas[0];
     elemento.classList.remove("oculto", "silhueta", "sem-sombra");
 
-    if (modoSilhueta) {
+    if (modoSilhueta || (modoVirgula && silhuetasVirgula.has(indice))) {
         const fontes = [forma.foto_estatica, forma.foto].filter(Boolean);
         if (!fontes.length) {
             desenharInterrogacao(elemento, true);
@@ -802,6 +805,68 @@ function alternarModoSilhueta() {
         if (!revelado(elemento)) desenharOculto(indice);
     });
 }
+
+// ---------- Botão ",": uma silhueta aleatória a cada vírgula ----------
+const botaoVirgula = document.getElementById("quiz-virgula");
+
+function alternarModoVirgula() {
+    modoVirgula = !modoVirgula;
+    marcarChave(botaoVirgula, modoVirgula);
+    if (!modoVirgula) {
+        // Desligou: as sombras sorteadas voltam a ser Pokébola (a não ser com "Silhuetas" ligado)
+        const sorteadas = [...silhuetasVirgula];
+        silhuetasVirgula = new Set();
+        for (const indice of sorteadas) {
+            if (elementos[indice] && !revelado(elementos[indice])) desenharOculto(indice);
+        }
+        mostrarStatus("Vírgula desligada.");
+    } else {
+        mostrarStatus('Aperte "," para ver a sombra de um Pokémon ao acaso.');
+    }
+    campoResposta.focus();
+}
+
+// Sorteia entre os quadros ainda ocultos e visíveis na tela (no modo por tipo, só os do tipo atual)
+function revelarSilhuetaAleatoria() {
+    if (terminado || !elementos.length) return;
+    const candidatos = [];
+    elementos.forEach((elemento, indice) => {
+        if (revelado(elemento) || silhuetasVirgula.has(indice)) return;
+        if (porTipo && quadros[indice].secao !== tipoAtual) return;
+        if (!elemento.getClientRects().length) return; // seção escondida
+        candidatos.push(indice);
+    });
+    if (!candidatos.length) {
+        mostrarStatus("Todas as sombras já estão à mostra.");
+        return;
+    }
+    const indice = candidatos[Math.floor(Math.random() * candidatos.length)];
+    silhuetasVirgula.add(indice);
+    iniciarRelogio();
+    const elemento = elementos[indice];
+    desenharOculto(indice);
+    elemento.classList.remove("silhueta-surgindo");
+    void elemento.offsetWidth; // reinicia o destaque
+    elemento.classList.add("silhueta-surgindo");
+    elemento.addEventListener("animationend", () => elemento.classList.remove("silhueta-surgindo"), { once: true });
+    if (!quadroNaTela(elemento)) {
+        elemento.scrollIntoView({ block: "center", behavior: reduzirMovimento() ? "auto" : "smooth" });
+    }
+    mostrarStatus(`Sombra nova em ${quadros[indice].secao}.`);
+}
+
+botaoVirgula.addEventListener("click", alternarModoVirgula);
+
+// Com o botão ligado, "," em qualquer lugar (até no campo de resposta: nenhum nome tem vírgula)
+document.addEventListener("keydown", (evento) => {
+    if (evento.key !== "," || !modoVirgula) return;
+    if (evento.ctrlKey || evento.metaKey || evento.altKey) return;
+    const alvo = evento.target;
+    if (alvo instanceof Element && alvo !== campoResposta
+        && alvo.closest("input, textarea, select, [contenteditable]:not([contenteditable='false'])")) return;
+    evento.preventDefault();
+    if (!evento.repeat) revelarSilhuetaAleatoria();
+});
 
 // ---------- "Ajudar a escrever" ----------
 // Corrige a grafia do que está no campo: troca pelo nome mais parecido (distância de

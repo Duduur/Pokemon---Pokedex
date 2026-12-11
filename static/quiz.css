@@ -1361,6 +1361,50 @@
     filter: brightness(0) opacity(0.75);
 }
 
+/* Botão ",": cartão quadrado com uma tecla de teclado */
+.quiz-ferramenta-virgula {
+    justify-content: center;
+    width: 56px;
+    padding: 0;
+}
+
+.quiz-tecla-virgula {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 7px;
+    background: linear-gradient(180deg, #fff, #eef1ea);
+    box-shadow: inset 0 0 0 1px #cfd6c6, 0 3px 0 #b8c2ad;
+    color: #2d3a24;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 2.2rem;
+    font-weight: 900;
+    line-height: 0.5;
+    padding-bottom: 10px;
+    box-sizing: border-box;
+    transition: transform 0.1s, box-shadow 0.1s, opacity 0.15s;
+}
+
+.quiz-ferramenta-virgula[aria-pressed="false"] .quiz-tecla-virgula {
+    opacity: 0.6;
+}
+
+.quiz-ferramenta-virgula[aria-pressed="true"] .quiz-tecla-virgula {
+    transform: translateY(2px);
+    box-shadow: inset 0 0 0 2px #3d8a24, 0 1px 0 #8fbf6f;
+}
+
+/* Sombra sorteada pela ",": destaque amarelo rápido */
+.quiz-quadro.silhueta-surgindo {
+    animation: quiz-silhueta-destaque 1.2s ease-out;
+}
+
+@keyframes quiz-silhueta-destaque {
+    0%, 40% { box-shadow: 0 0 0 3px #ffcb05, 0 0 14px rgba(255, 203, 5, 0.8); }
+    100% { box-shadow: 0 0 0 0 transparent; }
+}
+
 /* "Modo por tipo": quatro bolinhas com as cores de tipos */
 .quiz-ilustra-tipos {
     display: grid;
@@ -1387,8 +1431,13 @@
 @media (prefers-reduced-motion: reduce) {
     .quiz-ferramenta,
     .quiz-ferramenta::after,
-    .quiz-ilustra-sombra {
+    .quiz-ilustra-sombra,
+    .quiz-tecla-virgula {
         transition: none;
+    }
+
+    .quiz-quadro.silhueta-surgindo {
+        animation: none;
     }
 }
 
@@ -1406,7 +1455,8 @@
         font-size: 0.85rem;
     }
 
-    .quiz-ferramenta-shiny {
+    .quiz-ferramenta-shiny,
+    .quiz-ferramenta-virgula {
         flex: 0 0 50px;
         width: 50px;
         justify-content: center;

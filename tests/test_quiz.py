@@ -11,7 +11,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from app import app
-from quiz import (COLUNAS_CSV, PokemonQuiz, Quiz, chave_resposta, formas_da_especie, gerar_quiz,
+from quiz import (COLUNAS_CSV, SECAO_LENDARIOS, PokemonQuiz, Quiz, chave_resposta, formas_da_especie, gerar_quiz,
                   icone_do_json, origem_da_mega, raridade_da_especie)
 
 
@@ -279,9 +279,9 @@ class TestLendarios(unittest.TestCase):
         quadros = gerar_falso().montar_desafio("lendarios")
         # Só o Urshifu, com as formas alternando; Gigantamax fica de fora, como em "Todos"
         self.assertEqual([(q.secao, nomes(q)) for q in quadros],
-                         [("Galar", ["Urshifu", "Urshifu (Rapid Strike)"])])
+                         [(SECAO_LENDARIOS, ["Urshifu", "Urshifu (Rapid Strike)"])])
 
-    def test_modo_lendarios_com_formas_regionais_e_miticos(self):
+    def test_modo_lendarios_com_regionais_ultra_beasts_e_paradoxos(self):
         quiz = Quiz()
         for dados in [("Articuno", "articuno", 144, "Gelo", "Voador", 1, "Kanto", "especie", "articuno",
                        None, None, None, "lendario"),
@@ -289,11 +289,18 @@ class TestLendarios(unittest.TestCase):
                        "articuno-galar", None, None, None, "lendario"),
                       ("Mew", "mew", 151, "Psíquico", None, 1, "Kanto", "especie", "mew",
                        None, None, None, "mitico"),
-                      ("Pidgey", "pidgey", 16, "Normal", "Voador", 1, "Kanto", "especie", "pidgey")]:
+                      ("Pidgey", "pidgey", 16, "Normal", "Voador", 1, "Kanto", "especie", "pidgey"),
+                      ("Nihilego", "nihilego", 793, "Pedra", "Veneno", 7, "Alola", "especie", "nihilego"),
+                      ("Great Tusk", "greattusk", 984, "Terrestre", "Lutador", 9, "Paldea", "especie",
+                       "greattusk"),
+                      ("Iron Crown", "ironcrown", 1023, "Aço", "Psíquico", 9, "Paldea", "especie",
+                       "ironcrown")]:
             quiz.adicionar_pokemon(PokemonQuiz(*dados))
         quadros = quiz.montar_desafio("lendarios")
-        self.assertEqual([(q.secao, nomes(q)) for q in quadros],
-                         [("Kanto", ["Articuno"]), ("Kanto", ["Mew"]), ("Galar", ["Articuno-Galar"])])
+        # Tudo num card só, na ordem da Pokédex; Articuno-Galar alterna no quadro do Articuno
+        self.assertEqual({q.secao for q in quadros}, {SECAO_LENDARIOS})
+        self.assertEqual([nomes(q) for q in quadros],
+                         [["Articuno", "Articuno-Galar"], ["Mew"], ["Nihilego"], ["Great Tusk"], ["Iron Crown"]])
 
     def test_sem_lendarios(self):
         quiz = Quiz()

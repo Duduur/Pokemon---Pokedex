@@ -163,7 +163,9 @@ class Catalogo:
                                numero_pokedex, estagio_evolucao, regiao, descricao)
                 existente = self.buscar_por_numero(numero_pokedex, nome)
                 if existente is None:
-                    self.adicionar_pokemon(pokemon)
+                    # Sem o print de adicionar_pokemon: o site lê o CSV a cada requisição, e um
+                    # print por Pokémon deixava tudo lento (e quebrava em terminais sem UTF-8, no "♀")
+                    self.pokemons.append(pokemon)
                     existente = pokemon
 
                 if favorito == 1:

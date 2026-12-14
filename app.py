@@ -79,20 +79,36 @@ def com_catalogo(funcao):
     return executar
 
 
+# Arquivos estáticos: os com versão na URL (?v=, CSS e JS) nunca mudam naquele endereço e ficam
+# um ano no cache do navegador; os outros (ícones) ficam um dia. Antes, cada visita perguntava
+# de novo ao servidor por cada arquivo.
+CACHE_ESTATICO_VERSIONADO = "public, max-age=31536000, immutable"
+CACHE_ESTATICO = "public, max-age=86400"
+
+
 @app.after_request
-def evitar_cache_da_api(resposta):
+def ajustar_cache_e_compressao(resposta):
     if request.path.startswith("/api/"):
         resposta.headers["Cache-Control"] = "no-store"
-        comprimir_json(resposta)
+        comprimir(resposta)
+    elif request.path.startswith("/static/"):
+        if resposta.status_code in (200, 304):
+            resposta.headers["Cache-Control"] = (CACHE_ESTATICO_VERSIONADO if request.args.get("v")
+                                                 else CACHE_ESTATICO)
+    else:
+        comprimir(resposta)  # páginas HTML
     return resposta
 
 
-# JSON grande (o desafio "Todos os Pokémon" passa de 1 MB, quase tudo URLs repetidas) vai com
-# gzip quando o navegador aceita: cai para algumas dezenas de KB.
-def comprimir_json(resposta):
-    if (resposta.mimetype != "application/json" or resposta.direct_passthrough
-            or "Content-Encoding" in resposta.headers
-            or "gzip" not in request.headers.get("Accept-Encoding", "").lower()):
+def aceita_gzip():
+    return "gzip" in request.headers.get("Accept-Encoding", "").lower()
+
+
+# JSON grande (o desafio "Todos os Pokémon" passa de 1 MB, quase tudo URLs repetidas) e as
+# páginas vão com gzip quando o navegador aceita: caem para algumas dezenas de KB.
+def comprimir(resposta):
+    if (resposta.mimetype not in ("application/json", "text/html") or resposta.direct_passthrough
+            or "Content-Encoding" in resposta.headers or not aceita_gzip()):
         return
     dados = resposta.get_data()
     if len(dados) < 1024:
@@ -648,18 +664,32 @@ def desafio_quiz():
                                 "Rode: python scripts/gerar_quiz.py"}), 503
 
     try:
-        quadros = quiz.montar_desafio(modo, valor)
+        json_puro, json_gzip = desafio_pronto(modo, valor)
     except ValueError as erro:
         return jsonify({"erro": str(erro)}), 400
 
-    return jsonify({
+    resposta = app.response_class(json_gzip if aceita_gzip() else json_puro, mimetype="application/json")
+    if aceita_gzip():
+        resposta.headers["Content-Encoding"] = "gzip"
+    resposta.headers.add("Vary", "Accept-Encoding")
+    return resposta
+
+
+# A lista do quiz não muda enquanto o servidor roda: cada desafio é montado, convertido em JSON e
+# comprimido uma vez só (antes, ~80 ms a cada pedido do "Todos os Pokémon"). Erros não ficam no
+# cache (lru_cache não guarda exceções).
+@lru_cache(maxsize=64)
+def desafio_pronto(modo, valor):
+    quadros = carregar_quiz().montar_desafio(modo, valor)
+    dados = app.json.dumps({
         "modo": modo,
         "valor": valor,
         "total": len(quadros),
         "quadros": [quadro_para_dict(q) for q in quadros],
         # Em que coluna cada seção fica na tela (de cima para baixo)
         "colunas": COLUNAS_SECOES,
-    })
+    }).encode("utf-8")
+    return dados, gzip.compress(dados, compresslevel=6)
 
 
 if __name__ == "__main__":

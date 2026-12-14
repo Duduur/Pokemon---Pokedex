@@ -63,6 +63,14 @@ def secao_do_especial(pokemon):
 ICONES_GERACOES = {1: "Squirtle", 2: "Chikorita", 3: "Torchic", 4: "Piplup", 5: "Snivy",
                    6: "Fennekin", 7: "Popplio", 8: "Grookey", 9: "Fuecoco"}
 
+# Quiz dos lendários: além dos lendários e míticos (raridade da PokéAPI), as Ultra Beasts e os
+# Paradoxos, que a PokéAPI não marca. Pelo número da Pokédex Nacional.
+ULTRA_BEASTS = {793, 794, 795, 796, 797, 798, 799, 803, 804, 805, 806}  # Nihilego a Blacephalon
+PARADOXOS = {984, 985, 986, 987, 988, 989, 1005, 1009, 1020, 1021,      # antigos (Great Tusk...)
+             990, 991, 992, 993, 994, 995, 1006, 1010, 1022, 1023}      # futuros (Iron Treads...)
+# Koraidon e Miraidon também são Paradoxos, mas já entram como lendários
+SECAO_LENDARIOS = "Lendários, míticos, Ultra Beasts e Paradoxos"
+
 # Arceus (493) e Silvally (773) mudam de tipo (placas e memórias): valem para qualquer tipo
 NUMEROS_TODOS_OS_TIPOS = {493, 773}
 
@@ -262,6 +270,10 @@ class PokemonQuiz:
         return tipo == self.tipo1.lower() or (self.tipo2 is not None and tipo == self.tipo2.lower())
 
     @property
+    def entra_nos_lendarios(self):
+        return bool(self.raridade) or self.numero_pokedex in ULTRA_BEASTS | PARADOXOS
+
+    @property
     def todos_os_tipos(self):
         return self.numero_pokedex in NUMEROS_TODOS_OS_TIPOS
 
@@ -384,12 +396,14 @@ class Quiz:
                     if p.categoria in ("mega", "gmax") and (modo == "completo" or p.pode_ter_tipo(valor)))
 
         elif modo == "lendarios":
-            # Como "Todos os Pokémon" (formas alternando, regionais à parte), só lendários e míticos
+            # Lendários, míticos, Ultra Beasts e Paradoxos num card só, na ordem da Pokédex. Formas
+            # regionais e as outras alternam no quadro da espécie (Articuno e Articuno-Galar, como
+            # Dialga e Dialga Origem). Megas e Gigantamax ficam de fora, como em "Todos".
             for especie in especies:
-                if especie.raridade:
-                    formas = [especie] + self.formas_da_especie(especie, "forma")
-                    quadros.append(Quadro(especie.regiao, formas))
-            quadros += [Quadro(p.regiao, [p]) for p in self.filtrar_por_categoria("regional") if p.raridade]
+                if especie.entra_nos_lendarios:
+                    formas = ([especie] + self.formas_da_especie(especie, "regional")
+                              + self.formas_da_especie(especie, "forma"))
+                    quadros.append(Quadro(SECAO_LENDARIOS, formas))
 
         elif modo == "geracao":
             try:

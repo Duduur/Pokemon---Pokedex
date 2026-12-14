@@ -4,7 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pokédex</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='28') }}">
+    <!-- Sprites vêm do Showdown e do GitHub (PokéAPI): abre a conexão antes da primeira imagem -->
+    <link rel="preconnect" href="https://play.pokemonshowdown.com">
+    <link rel="preconnect" href="https://raw.githubusercontent.com">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='29') }}">
 </head>
 <body data-somente-leitura="{{ 'true' if somente_leitura else 'false' }}">
 

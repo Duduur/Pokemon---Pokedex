@@ -3,6 +3,14 @@ import requests
 from functools import lru_cache
 from deep_translator import GoogleTranslator, MyMemoryTranslator
 
+# Uma sessão HTTP para todas as consultas à PokéAPI: a conexão fica aberta entre uma consulta e
+# outra (sem refazer a conexão segura a cada pedido), o que deixa as abas de detalhes mais rápidas.
+SESSAO_HTTP = requests.Session()
+
+
+def requisitar(url, timeout=10):
+    return SESSAO_HTTP.get(url, timeout=timeout)
+
 
 
 def normalizar_nome(nome):
@@ -136,7 +144,7 @@ def buscar_informacoes(nome, traduzir=True):
 @lru_cache(maxsize=512)
 def consultar_api(recurso, nome):
     url = f"https://pokeapi.co/api/v2/{recurso}/{nome}/"
-    resposta = requests.get(url, timeout=10)
+    resposta = requisitar(url)
     resposta.raise_for_status()
     return resposta.json()
 
@@ -204,9 +212,9 @@ def validar_pokemon_api(nome, numero_pokedex=None):
 # Mega, Gigantamax e Shiny ficam de fora. Duas consultas, guardadas enquanto o servidor roda.
 @lru_cache(maxsize=1)
 def listar_nomes_api():
-    especies = requests.get("https://pokeapi.co/api/v2/pokemon-species/?limit=2000", timeout=10)
+    especies = requisitar("https://pokeapi.co/api/v2/pokemon-species/?limit=2000")
     especies.raise_for_status()
-    variedades = requests.get("https://pokeapi.co/api/v2/pokemon/?limit=2000", timeout=10)
+    variedades = requisitar("https://pokeapi.co/api/v2/pokemon/?limit=2000")
     variedades.raise_for_status()
 
     numeros = {}

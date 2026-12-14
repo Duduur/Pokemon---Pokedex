@@ -546,6 +546,7 @@ function criarImagem(forma, quadro) {
     const imagem = document.createElement("img");
     imagem.alt = forma.nome;
     imagem.loading = "lazy";
+    imagem.decoding = "async"; // decodifica fora do quadro da rolagem
     imagem.classList.add("quiz-sprite");
     imagem.addEventListener("error", () => tentarProximaUrl(imagem));
     imagem.addEventListener("load", () => {

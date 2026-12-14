@@ -494,6 +494,20 @@
     transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
 }
 
+/* Ícones em imagem (Formas regionais, Megas, Gigantamax): quadro branco com contorno na cor do modo */
+.quiz-especial-icone-img {
+    width: 44px;
+    height: 44px;
+    background: #fff;
+    box-shadow: inset 0 0 0 2px var(--fundo-icone), inset 0 -4px 0 rgba(0, 0, 0, 0.12), 0 2px 0 rgba(0, 0, 0, 0.25);
+}
+
+.quiz-especial-icone-img img {
+    width: 36px;
+    height: 36px;
+    object-fit: contain;
+}
+
 .quiz-especial:hover .quiz-especial-icone {
     transform: rotate(-10deg) scale(1.1);
 }
@@ -1490,7 +1504,8 @@ body.quiz-tema-tipo {
             color-mix(in srgb, var(--tema) 8%, #fff) 0%,
             color-mix(in srgb, var(--tema) 16%, #fff) 55%,
             color-mix(in srgb, var(--tema) 30%, #fff) 100%);
-    background-attachment: fixed;
+    /* Sem background-attachment: fixed: ele obrigava o navegador a repintar o fundo inteiro a
+       cada passo da rolagem. Os desenhos do tipo (::before/::after) continuam fixos. */
 }
 
 /* Desenho grande do tipo no fundo da página (atrás do card do quiz), fixo ao rolar */

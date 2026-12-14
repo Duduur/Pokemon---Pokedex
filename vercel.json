@@ -7,5 +7,31 @@
       "maxDuration": 60,
       "excludeFiles": "{.venv/**,venv/**,env/**,ENV/**,.env,.env.*,.envrc,**/*.pem,**/*.key,**/*.p12,**/*.pfx,.aws/**,.ssh/**,secrets/**,tests/**,docs/**,catalogo_demonstracao.csv,requirements-dev.txt,**/*.ipynb,**/__pycache__/**,**/*.pyc,.tmp/**,tmp*/**,temp/**}"
     }
-  }
+  },
+  "headers": [
+    {
+      "source": "/static/(.*)",
+      "has": [
+        {
+          "type": "query",
+          "key": "v"
+        }
+      ],
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/static/img/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400"
+        }
+      ]
+    }
+  ]
 }

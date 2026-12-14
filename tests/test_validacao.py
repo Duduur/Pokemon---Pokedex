@@ -209,7 +209,7 @@ class SugestoesTests(BaseTests):
 
 class SemConsultasExternasTests(BaseTests):
     def test_importacao_csv_e_postgres_nao_consultam_a_api(self):
-        with patch("jogo.requests.get", side_effect=AssertionError("consulta externa")) as get:
+        with patch("jogo.requisitar", side_effect=AssertionError("consulta externa")) as get:
             catalogo = Catalogo()
             catalogo.importar_csv(CSV_ORIGINAL)
             recuperado = desserializar(serializar(catalogo))

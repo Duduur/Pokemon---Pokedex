@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://play.pokemonshowdown.com">
     <link rel="preconnect" href="https://raw.githubusercontent.com">
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='29') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='quiz.css', v='20') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='quiz.css', v='22') }}">
 </head>
 <body class="pagina-quiz">
 
@@ -126,12 +126,16 @@
         <!-- Barra do jogo: fica presa no topo ao rolar a página -->
         <div class="quiz-barra">
             <label for="quiz-resposta" class="visualmente-oculto">Nome do Pokémon</label>
-            <div class="quiz-campo">
-                <svg class="pesquisa-lupa" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-                    <path d="M4 20l4-1 11-11-3-3L5 16z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
-                </svg>
-                <input type="text" id="quiz-resposta" autocomplete="off" autocapitalize="off" spellcheck="false"
-                       placeholder="Nomeie um Pokémon..." disabled>
+            <div class="quiz-campo-area">
+                <div class="quiz-campo" id="quiz-campo">
+                    <svg class="pesquisa-lupa" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                        <path d="M4 20l4-1 11-11-3-3L5 16z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+                    </svg>
+                    <input type="text" id="quiz-resposta" autocomplete="off" autocapitalize="off" spellcheck="false"
+                           placeholder="Nomeie um Pokémon..." aria-describedby="quiz-aviso-campo" disabled>
+                </div>
+                <!-- O nome existe, mas não está neste desafio (ex.: Pikachu no desafio de Fogo) -->
+                <small id="quiz-aviso-campo" class="quiz-aviso-campo" role="alert" hidden>Não faz parte desse quiz</small>
             </div>
             <div class="quiz-placar" aria-live="polite">
                 <span class="quiz-placar-item"><b id="quiz-acertos">0</b> / <span id="quiz-total">0</span></span>
@@ -141,6 +145,16 @@
                         <path d="M12 9v4l2.5 2M9.5 2.5h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
                     </svg>
                     <span id="quiz-tempo">00:00</span>
+                    <button type="button" id="quiz-pausa" class="quiz-pausa" aria-pressed="false"
+                            aria-label="Pausar" title="Pausar" disabled>
+                        <svg class="quiz-icone-pausar" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+                            <rect x="5" y="4" width="5" height="16" rx="1.5" fill="currentColor"/>
+                            <rect x="14" y="4" width="5" height="16" rx="1.5" fill="currentColor"/>
+                        </svg>
+                        <svg class="quiz-icone-continuar" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+                            <path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z" fill="currentColor"/>
+                        </svg>
+                    </button>
                 </span>
             </div>
             <div class="quiz-botoes">
@@ -230,6 +244,6 @@
         </div>
     </footer>
 
-    <script src="{{ url_for('static', filename='quiz.js', v='21') }}"></script>
+    <script src="{{ url_for('static', filename='quiz.js', v='23') }}"></script>
 </body>
 </html>

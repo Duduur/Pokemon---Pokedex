@@ -681,12 +681,45 @@
     box-shadow: 0 5px 0 rgba(0, 0, 0, 0.2), 0 0 0 5px rgba(255, 203, 5, 0.55);
 }
 
-.quiz-campo {
+.quiz-campo-area {
     flex: 1 1 260px;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    margin-left: -10px; /* a borda do campo fica no lugar do respiro da barra */
+}
+
+.quiz-campo {
     display: flex;
     align-items: center;
     gap: 8px;
     min-width: 0;
+    padding: 0 8px;
+    border: 2px solid transparent;
+    border-radius: 14px;
+    transition: border-color 0.15s, background-color 0.15s;
+}
+
+/* Nome que existe, mas não está neste desafio */
+.quiz-campo.fora-do-quiz {
+    border-color: var(--vermelho, #e3350d);
+    background: #fff1ef;
+}
+
+.quiz-campo.fora-do-quiz input,
+.quiz-campo.fora-do-quiz .pesquisa-lupa {
+    color: var(--vermelho, #e3350d);
+}
+
+.quiz-aviso-campo {
+    padding: 4px 10px 2px;
+    color: var(--vermelho, #e3350d);
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.quiz-aviso-campo[hidden] {
+    display: none;
 }
 
 .quiz-campo input {
@@ -731,6 +764,72 @@
 
 .quiz-tempo svg {
     color: #6d6d78;
+}
+
+/* Pausar / continuar o tempo */
+.quiz-tempo {
+    padding-right: 5px;
+}
+
+.quiz-pausa {
+    display: inline-grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    margin-left: 2px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: #23232b;
+    color: #fff;
+    cursor: pointer;
+    transition: background-color 0.15s, transform 0.1s;
+}
+
+.quiz-pausa:hover:not(:disabled) {
+    background: #3d3d4a;
+}
+
+.quiz-pausa:active:not(:disabled) {
+    transform: scale(0.92);
+}
+
+.quiz-pausa:disabled {
+    background: #d4d4dc;
+    cursor: default;
+}
+
+.quiz-tempo .quiz-pausa svg {
+    color: inherit;
+    display: block;
+}
+
+.quiz-pausa .quiz-icone-continuar,
+.quiz-pausa[aria-pressed="true"] .quiz-icone-pausar {
+    display: none;
+}
+
+.quiz-pausa[aria-pressed="true"] .quiz-icone-continuar {
+    display: block;
+}
+
+.quiz-pausa[aria-pressed="true"] {
+    background: var(--vermelho, #e3350d);
+}
+
+/* Pausado: o tempo pisca e a grade fica apagada (sem desfoque: pesa com mil quadros) */
+.quiz-pausado .quiz-tempo #quiz-tempo {
+    animation: quiz-tempo-pausado 1.2s steps(2, jump-none) infinite;
+}
+
+.quiz-pausado .quiz-secoes {
+    opacity: 0.25;
+    pointer-events: none;
+}
+
+@keyframes quiz-tempo-pausado {
+    from { opacity: 1; }
+    to { opacity: 0.35; }
 }
 
 .quiz-botoes {
@@ -939,9 +1038,9 @@
         border-radius: 18px;
     }
 
-    .quiz-campo {
+    .quiz-campo-area {
         flex-basis: 100%;
-        padding-left: 6px;
+        margin-left: 0;
     }
 
     .quiz-campo input {
@@ -964,8 +1063,13 @@
         font-size: 0.9rem;
     }
 
-    .quiz-tempo svg {
+    .quiz-tempo > svg {
         display: none;
+    }
+
+    .quiz-pausa {
+        width: 26px;
+        height: 26px;
     }
 
     .quiz-botoes .botao {
@@ -1568,4 +1672,93 @@ body.quiz-tema-tipo .quiz-conteudo {
         animation: none;
     }
     body.quiz-tema-tipo::after { display: none; }
+}
+
+/* ---------- Comemoração: os Pokémon do desafio caem pela tela ---------- */
+.quiz-chuva {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    overflow: hidden;
+    cursor: pointer;
+    background: radial-gradient(circle at 50% 40%, rgba(255, 203, 5, 0.18), rgba(20, 10, 40, 0.28));
+    animation: quiz-chuva-fundo 13s ease forwards;
+}
+
+.quiz-chuva-sprite {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--tamanho);
+    height: var(--tamanho);
+    image-rendering: pixelated;
+    pointer-events: none;
+    opacity: 0;
+    will-change: transform;
+    filter: drop-shadow(0 6px 0 rgba(0, 0, 0, 0.18));
+    animation: quiz-chuva-cair var(--duracao) cubic-bezier(0.45, 0, 0.75, 1) var(--atraso) forwards;
+}
+
+@keyframes quiz-chuva-cair {
+    0% {
+        opacity: 1;
+        transform: translate(calc(var(--x) - 50%), calc(-1 * var(--tamanho) - 20px)) rotate(0deg);
+    }
+    100% {
+        opacity: 1;
+        transform: translate(calc(var(--x) + var(--deriva) - 50%), 110vh) rotate(var(--giro));
+    }
+}
+
+.quiz-chuva-faixa {
+    position: absolute;
+    top: 38%;
+    left: 50%;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 18px 34px;
+    border: 4px solid #23232b;
+    border-radius: 22px;
+    background: #ffcb05;
+    color: #23232b;
+    box-shadow: 0 8px 0 rgba(0, 0, 0, 0.3);
+    text-align: center;
+    transform: translate(-50%, -50%);
+    animation: quiz-chuva-faixa 13s cubic-bezier(0.2, 1.4, 0.4, 1) forwards;
+}
+
+.quiz-chuva-faixa b {
+    font-size: clamp(1.8rem, 5vw, 3.2rem);
+    line-height: 1.05;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+}
+
+.quiz-chuva-faixa span {
+    font-size: 1.05rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+@keyframes quiz-chuva-faixa {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(0.3) rotate(-8deg); }
+    5% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+    85% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -50%) scale(0.9); }
+}
+
+@keyframes quiz-chuva-fundo {
+    0% { opacity: 0; }
+    4%, 85% { opacity: 1; }
+    100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .quiz-chuva,
+    .quiz-chuva-faixa {
+        animation: none;
+    }
 }

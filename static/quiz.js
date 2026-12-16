@@ -26,6 +26,9 @@ const areaTipos = document.getElementById("quiz-opcoes");
 const botoesTipo = areaTipos.querySelectorAll(".quiz-opcao");
 const botaoDesistir = document.getElementById("quiz-desistir");
 const botaoReiniciar = document.getElementById("quiz-reiniciar");
+const botaoPausa = document.getElementById("quiz-pausa");
+const caixaCampo = document.getElementById("quiz-campo");
+const avisoCampo = document.getElementById("quiz-aviso-campo");
 
 let modo = "completo";          // "Todos os Pokémon": espécies, formas, Megas e Gigantamax
 let valor = "";
@@ -36,6 +39,9 @@ let elementos = [];             // <li> de cada quadro
 let contadoresSecao = new Map(); // seção -> { elemento, contador, acertos, total }
 let inicio = null;
 let relogio = null;
+let pausadoEm = null;           // momento da pausa (null = o tempo está correndo)
+let chavesExistentes = null;    // chaves de todas as espécies (de /api/nomes), para o "Não faz parte desse quiz"
+let buscandoNomes = null;
 let terminado = false;
 let consulta = 0;               // descarta respostas antigas ao trocar de desafio rápido
 let sufixoPendente = false;     // "Mega Charizard" já acertou: descarta o " X" / " Y" digitado em seguida
@@ -223,6 +229,7 @@ async function carregarDesafio() {
 // tipo, sem buscar de novo.
 function prepararPartida() {
     pararRelogio();
+    carregarNomesExistentes();
     quadros = quadrosDesafio;
     montarTela();
     if (porTipo) {
@@ -294,6 +301,7 @@ function emLotes(indices, fazer, tamanho = 60) {
 // ---------- Tela ----------
 function montarTela() {
     versaoTela++;
+    document.querySelector(".quiz-chuva")?.remove();
     if (observadorSecoes) observadorSecoes.disconnect();
     secoesVisiveis.clear();
     porChave = new Map();
@@ -305,6 +313,7 @@ function montarTela() {
     elementos = [];
     contadoresSecao = new Map();
     inicio = null;
+    pausadoEm = null;
     terminado = false;
     sufixoPendente = false;
     textoTempo.textContent = "00:00";
@@ -350,6 +359,8 @@ function montarTela() {
     areaSecoes.classList.toggle("uma-secao", listas.size === 1);
     organizarColunas();
     atualizarPlacar();
+    atualizarBotaoPausa();
+    conferirForaDoQuiz();
 }
 
 // ---------- Colunas ----------
@@ -609,8 +620,14 @@ setInterval(() => {
 
 // ---------- Partida ----------
 // Só mexe na tela quando o texto muda (uma vez por segundo, não quatro)
+// Tempo de jogo: com a partida pausada, para no momento da pausa
+function tempoDecorrido() {
+    if (inicio === null) return 0;
+    return (pausadoEm ?? Date.now()) - inicio;
+}
+
 function atualizarRelogio() {
-    const texto = formatarTempo(Date.now() - inicio);
+    const texto = formatarTempo(tempoDecorrido());
     if (textoTempo.textContent !== texto) textoTempo.textContent = texto;
 }
 
@@ -618,11 +635,74 @@ function iniciarRelogio() {
     if (inicio !== null) return;
     inicio = Date.now();
     relogio = setInterval(atualizarRelogio, 250);
+    atualizarBotaoPausa();
 }
 
 function pararRelogio() {
     clearInterval(relogio);
     relogio = null;
+}
+
+// ---------- Pausa ----------
+// Pausado: o tempo para, o campo fica bloqueado e a grade apagada até continuar.
+function estaPausado() {
+    return pausadoEm !== null;
+}
+
+function atualizarBotaoPausa() {
+    const pausado = estaPausado();
+    botaoPausa.disabled = terminado || inicio === null;
+    botaoPausa.setAttribute("aria-pressed", String(pausado));
+    const rotulo = pausado ? "Continuar" : "Pausar";
+    botaoPausa.setAttribute("aria-label", rotulo);
+    botaoPausa.title = rotulo;
+    document.body.classList.toggle("quiz-pausado", pausado);
+}
+
+function alternarPausa() {
+    if (terminado || inicio === null) return;
+    if (!estaPausado()) {
+        pausadoEm = Date.now();
+        pararRelogio();
+        atualizarRelogio();
+        campoResposta.disabled = true;
+        mostrarStatus("Partida pausada. Clique em ▶ para continuar.");
+    } else {
+        inicio += Date.now() - pausadoEm; // o tempo parado não conta
+        pausadoEm = null;
+        relogio = setInterval(atualizarRelogio, 250);
+        campoResposta.disabled = false;
+        campoResposta.focus({ preventScroll: true });
+        mostrarStatus(porTipo ? `Partida retomada. ${pedidoDoTipo()}` : "Partida retomada.");
+    }
+    atualizarBotaoPausa();
+    conferirForaDoQuiz();
+    salvarSessao();
+}
+
+// ---------- "Não faz parte desse quiz" ----------
+// A lista de todos os nomes (/api/nomes) é baixada uma vez. Se o que está escrito é um Pokémon
+// que existe, mas não está neste desafio (Pikachu no de Fogo), o campo fica vermelho com o aviso.
+function carregarNomesExistentes() {
+    if (buscandoNomes) return;
+    buscandoNomes = fetch("/api/nomes")
+        .then((resposta) => (resposta.ok ? resposta.json() : Promise.reject()))
+        .then((lista) => {
+            chavesExistentes = new Set(lista.map((item) => chaveResposta(item.nome)).filter(Boolean));
+            conferirForaDoQuiz();
+        })
+        .catch(() => {
+            buscandoNomes = null; // tenta de novo na próxima partida
+        });
+}
+
+function conferirForaDoQuiz() {
+    const chave = campoResposta.disabled ? "" : chaveResposta(campoResposta.value);
+    const fora = Boolean(chave && chavesExistentes && chavesExistentes.has(chave) && !porChave.has(chave));
+    caixaCampo.classList.toggle("fora-do-quiz", fora);
+    avisoCampo.hidden = !fora;
+    if (fora) campoResposta.setAttribute("aria-invalid", "true");
+    else campoResposta.removeAttribute("aria-invalid");
 }
 
 function conferirResposta() {
@@ -702,7 +782,7 @@ function pedidoDoTipo() {
 }
 
 function pularTipo() {
-    if (!porTipo || terminado) return;
+    if (!porTipo || terminado || estaPausado()) return;
     sortearTipo();
     mostrarStatus(`Tipo trocado. ${pedidoDoTipo()}`);
     salvarSessao();
@@ -748,7 +828,7 @@ function salvarSessao() {
         if (porTipo && !terminado && acertados.size) {
             estado.indices = [...acertados];
             estado.tipo = tipoAtual;
-            estado.tempo = inicio === null ? 0 : Date.now() - inicio;
+            estado.tempo = tempoDecorrido();
         }
         sessionStorage.setItem(CHAVE_SESSAO, JSON.stringify(estado));
     } catch {
@@ -778,15 +858,19 @@ function retomarPartidaSalva() {
         textoTempo.textContent = formatarTempo(Date.now() - inicio);
         relogio = setInterval(atualizarRelogio, 250);
     }
+    atualizarBotaoPausa();
 }
 
 function terminar(venceu) {
     terminado = true;
     pararRelogio();
-    const tempo = inicio === null ? "00:00" : formatarTempo(Date.now() - inicio);
+    const tempo = formatarTempo(tempoDecorrido());
+    pausadoEm = null;
     textoTempo.textContent = tempo;
     campoResposta.disabled = true;
     botaoDesistir.disabled = true;
+    atualizarBotaoPausa();
+    conferirForaDoQuiz();
     salvarSessao();           // a partida acabou: não há o que retomar
 
     const [nomeados, total] = contarEspecies();
@@ -794,6 +878,7 @@ function terminar(venceu) {
 
     if (venceu) {
         mostrarStatus(`Parabéns! Você nomeou todos os ${total} Pokémon em ${tempo}.`, "vitoria");
+        chuvaDePokemon(total, tempo);
         return;
     }
 
@@ -802,6 +887,68 @@ function terminar(venceu) {
     emLotes(faltaram, (indice) => mostrarQuadro(indice, "faltou"));
     mostrarStatus(`Você nomeou ${nomeados} de ${total} Pokémon em ${tempo}. ` +
                   "Os que faltaram aparecem em destaque.", "erro");
+}
+
+// ---------- Comemoração: os Pokémon do desafio caem pela tela ----------
+// Só sprites parados (PNG pixelado) e só transform/opacity na animação, para não pesar.
+// Desafios grandes (Todos: mais de mil) sorteiam uma parte. Teste no console: chuvaDePokemon()
+const MAXIMO_CHUVA = 110;
+
+function embaralhar(lista) {
+    for (let i = lista.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [lista[i], lista[j]] = [lista[j], lista[i]];
+    }
+    return lista;
+}
+
+function chuvaDePokemon(total = contarEspecies()[1], tempo = textoTempo.textContent) {
+    document.querySelector(".quiz-chuva")?.remove();
+    const camada = document.createElement("div");
+    camada.className = "quiz-chuva";
+    camada.setAttribute("aria-hidden", "true");
+
+    const faixa = document.createElement("div");
+    faixa.className = "quiz-chuva-faixa";
+    faixa.innerHTML = `<b>Quiz completo!</b><span>${total} Pokémon em ${escapar(tempo)}</span>`;
+    camada.appendChild(faixa);
+
+    if (!reduzirMovimento()) {
+        // Uma forma ao acaso de cada quadro, com o sprite parado; Megas novas usam o da PokéAPI
+        const formas = embaralhar(quadros.map((quadro) => quadro.formas[Math.floor(Math.random() * quadro.formas.length)]))
+            .slice(0, MAXIMO_CHUVA);
+        const duracaoTotal = Math.min(6, 2 + formas.length / 25); // s em que vão surgindo
+        formas.forEach((forma) => {
+            const fontes = [forma.foto_estatica, forma.foto_api, forma.foto].filter(Boolean);
+            if (!fontes.length) return;
+            const imagem = document.createElement("img");
+            imagem.className = "quiz-chuva-sprite";
+            imagem.alt = "";
+            imagem.decoding = "async";
+            let tentativa = 0;
+            imagem.addEventListener("error", () => {
+                if (++tentativa < fontes.length) imagem.src = fontes[tentativa];
+                else imagem.remove();
+            });
+            imagem.src = fontes[0];
+            const tamanho = 90 + Math.random() * 150;
+            imagem.style.setProperty("--x", `${Math.random() * 100}vw`);
+            imagem.style.setProperty("--tamanho", `${tamanho}px`);
+            imagem.style.setProperty("--deriva", `${(Math.random() - 0.5) * 30}vw`);
+            imagem.style.setProperty("--giro", `${(Math.random() - 0.5) * 720}deg`);
+            imagem.style.setProperty("--atraso", `${Math.random() * duracaoTotal}s`);
+            imagem.style.setProperty("--duracao", `${2.8 + Math.random() * 2.7}s`);
+            camada.appendChild(imagem);
+        });
+    }
+
+    document.body.appendChild(camada);
+    // Some sozinha depois que o último cai (ou com um clique)
+    const fim = setTimeout(() => camada.remove(), reduzirMovimento() ? 3500 : 13000);
+    camada.addEventListener("click", () => {
+        clearTimeout(fim);
+        camada.remove();
+    });
 }
 
 // ---------- "Shiny: todos" e modo silhueta ----------
@@ -903,7 +1050,7 @@ function alternarModoVirgula() {
 
 // Sorteia entre os quadros ainda ocultos e visíveis na tela (no modo por tipo, só os do tipo atual)
 function revelarSilhuetaAleatoria() {
-    if (terminado || !elementos.length) return;
+    if (terminado || estaPausado() || !elementos.length) return;
     const candidatos = [];
     elementos.forEach((elemento, indice) => {
         if (revelado(elemento) || silhuetasVirgula.has(indice)) return;
@@ -1036,16 +1183,23 @@ campoResposta.addEventListener("input", () => {
         // Só o espaço e o X/Y/Z da Mega já revelada: limpa sem contar como resposta
         if (campoResposta.value.trim()) sufixoPendente = false;
         campoResposta.value = "";
+        conferirForaDoQuiz();
         return;
     }
     sufixoPendente = false;
     if (campoResposta.value.trim()) iniciarRelogio();
     conferirResposta();
+    conferirForaDoQuiz();
 });
 
 campoResposta.addEventListener("keydown", (evento) => {
-    if (evento.key === "Escape") campoResposta.value = "";
+    if (evento.key === "Escape") {
+        campoResposta.value = "";
+        conferirForaDoQuiz();
+    }
 });
+
+botaoPausa.addEventListener("click", alternarPausa);
 
 botaoDesistir.addEventListener("click", () => {
     if (acertados.size === 0 || confirm("Desistir e ver os Pokémon que faltaram?")) terminar(false);

@@ -892,7 +892,7 @@ function terminar(venceu) {
 // ---------- Comemoração: os Pokémon do desafio caem pela tela ----------
 // Só sprites parados (PNG pixelado) e só transform/opacity na animação, para não pesar.
 // Desafios grandes (Todos: mais de mil) sorteiam uma parte. Teste no console: chuvaDePokemon()
-const MAXIMO_CHUVA = 110;
+const MAXIMO_CHUVA = 140;
 
 function embaralhar(lista) {
     for (let i = lista.length - 1; i > 0; i--) {
@@ -908,16 +908,42 @@ function chuvaDePokemon(total = contarEspecies()[1], tempo = textoTempo.textCont
     camada.className = "quiz-chuva";
     camada.setAttribute("aria-hidden", "true");
 
+    // Raios de luz girando atrás do cartão
+    const raios = document.createElement("div");
+    raios.className = "quiz-chuva-raios";
+    camada.appendChild(raios);
+
+    // Cartão em forma de Pokébola: topo vermelho com o título, faixa preta com o botão, base com o placar
     const faixa = document.createElement("div");
     faixa.className = "quiz-chuva-faixa";
-    faixa.innerHTML = `<b>Quiz completo!</b><span>${total} Pokémon em ${escapar(tempo)}</span>`;
+    faixa.innerHTML = `
+        <div class="quiz-chuva-topo">
+            <small>Parabéns, Treinador!</small>
+            <b>Quiz completo!</b>
+        </div>
+        <div class="quiz-chuva-cinta"><span class="quiz-chuva-botao"></span></div>
+        <div class="quiz-chuva-base">
+            <span class="quiz-chuva-dado"><b>${total}</b> Pokémon</span>
+            <span class="quiz-chuva-dado"><b>${escapar(tempo)}</b> de tempo</span>
+        </div>
+        <small class="quiz-chuva-fechar">Clique para fechar</small>`;
+    // Brilhos em volta da Pokébola
+    for (let i = 0; i < 8; i++) {
+        const brilho = document.createElement("span");
+        brilho.className = "quiz-chuva-brilho";
+        const angulo = (i / 8) * Math.PI * 2;
+        brilho.style.setProperty("--bx", `calc(${Math.cos(angulo).toFixed(3)} * min(235px, 47vw))`);
+        brilho.style.setProperty("--by", `${(Math.sin(angulo) * 130).toFixed(1)}px`);
+        brilho.style.setProperty("--atraso", `${1.1 + (i % 4) * 0.25}s`);
+        faixa.appendChild(brilho);
+    }
     camada.appendChild(faixa);
 
     if (!reduzirMovimento()) {
         // Uma forma ao acaso de cada quadro, com o sprite parado; Megas novas usam o da PokéAPI
         const formas = embaralhar(quadros.map((quadro) => quadro.formas[Math.floor(Math.random() * quadro.formas.length)]))
             .slice(0, MAXIMO_CHUVA);
-        const duracaoTotal = Math.min(6, 2 + formas.length / 25); // s em que vão surgindo
+        const duracaoTotal = Math.min(9, 2.5 + formas.length / 16); // s em que vão surgindo
         formas.forEach((forma) => {
             const fontes = [forma.foto_estatica, forma.foto_api, forma.foto].filter(Boolean);
             if (!fontes.length) return;
@@ -931,13 +957,13 @@ function chuvaDePokemon(total = contarEspecies()[1], tempo = textoTempo.textCont
                 else imagem.remove();
             });
             imagem.src = fontes[0];
-            const tamanho = 90 + Math.random() * 150;
+            const tamanho = 72 + Math.random() * 110;
             imagem.style.setProperty("--x", `${Math.random() * 100}vw`);
             imagem.style.setProperty("--tamanho", `${tamanho}px`);
             imagem.style.setProperty("--deriva", `${(Math.random() - 0.5) * 30}vw`);
             imagem.style.setProperty("--giro", `${(Math.random() - 0.5) * 720}deg`);
             imagem.style.setProperty("--atraso", `${Math.random() * duracaoTotal}s`);
-            imagem.style.setProperty("--duracao", `${2.8 + Math.random() * 2.7}s`);
+            imagem.style.setProperty("--duracao", `${1.2 + Math.random() * 1.1}s`); // queda rápida
             camada.appendChild(imagem);
         });
     }

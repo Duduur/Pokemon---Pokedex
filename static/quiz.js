@@ -902,42 +902,75 @@ function embaralhar(lista) {
     return lista;
 }
 
+// Pokébola em pixel art (12x12): K contorno, R vermelho, W branco, H brilho
+const POKEBOLA_PIXEL = [
+    "....KKKK....",
+    "..KKRRRRKK..",
+    ".KRHHRRRRRK.",
+    ".KRHRRRRRRK.",
+    "KRRRRKKRRRRK",
+    "KKKKKWWKKKKK",
+    "KKKKKWWKKKKK",
+    "KWWWWKKWWWWK",
+    ".KWWWWWWWWK.",
+    ".KWWWWWWWWK.",
+    "..KKWWWWKK..",
+    "....KKKK....",
+];
+const CORES_PIXEL = { K: "#181818", R: "#e83018", W: "#f8f8f8", H: "#f8a088" };
+
+function pokebolaPixel() {
+    let quadrados = "";
+    POKEBOLA_PIXEL.forEach((linha, y) => {
+        [...linha].forEach((letra, x) => {
+            if (CORES_PIXEL[letra]) quadrados += `<rect x="${x}" y="${y}" width="1" height="1" fill="${CORES_PIXEL[letra]}"/>`;
+        });
+    });
+    return `<svg class="quiz-chuva-bola" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">${quadrados}</svg>`;
+}
+
+// Escreve o texto letra por letra, como nas caixas de diálogo dos jogos
+function datilografar(elemento, texto, aoTerminar) {
+    if (reduzirMovimento()) {
+        elemento.textContent = texto;
+        aoTerminar();
+        return;
+    }
+    let posicao = 0;
+    const passo = setInterval(() => {
+        if (!elemento.isConnected) return clearInterval(passo);
+        elemento.textContent = texto.slice(0, ++posicao);
+        if (posicao >= texto.length) {
+            clearInterval(passo);
+            aoTerminar();
+        }
+    }, 40);
+}
+
 function chuvaDePokemon(total = contarEspecies()[1], tempo = textoTempo.textContent) {
     document.querySelector(".quiz-chuva")?.remove();
     const camada = document.createElement("div");
     camada.className = "quiz-chuva";
     camada.setAttribute("aria-hidden", "true");
 
-    // Raios de luz girando atrás do cartão
-    const raios = document.createElement("div");
-    raios.className = "quiz-chuva-raios";
-    camada.appendChild(raios);
-
-    // Cartão em forma de Pokébola: topo vermelho com o título, faixa preta com o botão, base com o placar
+    // Caixa de diálogo dos jogos: borda dupla, texto letra por letra e a setinha piscando
     const faixa = document.createElement("div");
     faixa.className = "quiz-chuva-faixa";
     faixa.innerHTML = `
-        <div class="quiz-chuva-topo">
-            <small>Parabéns, Treinador!</small>
-            <b>Quiz completo!</b>
-        </div>
-        <div class="quiz-chuva-cinta"><span class="quiz-chuva-botao"></span></div>
-        <div class="quiz-chuva-base">
-            <span class="quiz-chuva-dado"><b>${total}</b> Pokémon</span>
-            <span class="quiz-chuva-dado"><b>${escapar(tempo)}</b> de tempo</span>
-        </div>
-        <small class="quiz-chuva-fechar">Clique para fechar</small>`;
-    // Brilhos em volta da Pokébola
-    for (let i = 0; i < 8; i++) {
-        const brilho = document.createElement("span");
-        brilho.className = "quiz-chuva-brilho";
-        const angulo = (i / 8) * Math.PI * 2;
-        brilho.style.setProperty("--bx", `calc(${Math.cos(angulo).toFixed(3)} * min(235px, 47vw))`);
-        brilho.style.setProperty("--by", `${(Math.sin(angulo) * 130).toFixed(1)}px`);
-        brilho.style.setProperty("--atraso", `${1.1 + (i % 4) * 0.25}s`);
-        faixa.appendChild(brilho);
-    }
+        ${pokebolaPixel()}
+        <p class="quiz-chuva-linha1"></p>
+        <p class="quiz-chuva-linha2"></p>
+        <span class="quiz-chuva-seta" hidden>▼</span>`;
     camada.appendChild(faixa);
+    const linha1 = faixa.querySelector(".quiz-chuva-linha1");
+    const linha2 = faixa.querySelector(".quiz-chuva-linha2");
+    const seta = faixa.querySelector(".quiz-chuva-seta");
+    // Espera a caixa abrir para começar a escrever
+    setTimeout(() => {
+        datilografar(linha1, "QUIZ COMPLETO!", () => {
+            datilografar(linha2, `${total} POKéMON em ${tempo}.`, () => { seta.hidden = false; });
+        });
+    }, reduzirMovimento() ? 0 : 450);
 
     if (!reduzirMovimento()) {
         // Uma forma ao acaso de cada quadro, com o sprite parado; Megas novas usam o da PokéAPI
@@ -957,11 +990,11 @@ function chuvaDePokemon(total = contarEspecies()[1], tempo = textoTempo.textCont
                 else imagem.remove();
             });
             imagem.src = fontes[0];
-            const tamanho = 72 + Math.random() * 110;
+            const tamanho = 96 * (1 + Math.floor(Math.random() * 2)); // 96 ou 192 px: pixels inteiros
             imagem.style.setProperty("--x", `${Math.random() * 100}vw`);
             imagem.style.setProperty("--tamanho", `${tamanho}px`);
             imagem.style.setProperty("--deriva", `${(Math.random() - 0.5) * 30}vw`);
-            imagem.style.setProperty("--giro", `${(Math.random() - 0.5) * 720}deg`);
+            imagem.style.setProperty("--giro", `${Math.round((Math.random() - 0.5) * 4) * 90}deg`); // só de 90 em 90
             imagem.style.setProperty("--atraso", `${Math.random() * duracaoTotal}s`);
             imagem.style.setProperty("--duracao", `${1.2 + Math.random() * 1.1}s`); // queda rápida
             camada.appendChild(imagem);
